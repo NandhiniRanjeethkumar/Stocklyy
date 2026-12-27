@@ -2772,7 +2772,7 @@ const currentRecords = sortedHistoricalData.slice(
                         'PERIOD',
                         'STATUS',
                         'REQUESTED AT',
-                      'RETRIEVED AT',
+                      'RETRIEVED AT', 'REPORT',
                       ].map(item => (
                         <th key={item} style={tableHeaderStyle}>
                           {item}
@@ -2823,6 +2823,24 @@ const currentRecords = sortedHistoricalData.slice(
     : '—'}
 </td>
 
+<td style={tableCellStyle}>
+  <button
+    type="button"
+    onClick={() => handleOpenHistoryReport(task.task_id)}
+    style={{
+      padding: '6px 12px',
+      borderRadius: '8px',
+      border: '1px solid #CFE0FA',
+      background: '#EAF2FF',
+      color: '#2167E8',
+      fontSize: '11.5px',
+      fontWeight: 800,
+      cursor: 'pointer',
+    }}
+  >
+    Open / Download
+  </button>
+</td>
                       </tr>
                     ))}
                   </tbody>

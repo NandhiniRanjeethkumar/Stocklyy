@@ -2104,11 +2104,15 @@ def post_watchlist_technical_overlay(payload: WatchlistOverlayRequest):
 
 import json
 from fastapi.responses import Response
-from ml.supervisor.graph import run_langgraph_supervisor, answer_stock_question, generate_report_pdf_bytes
+from ml.supervisor.graph import run_langgraph_supervisor, answer_stock_question, generate_report_pdf_bytes, generate_report_markdown
 
 class SupervisorQuestionRequest(BaseModel):
     question: str
     report: dict
+
+class ReportExportRequest(BaseModel):
+    report: dict
+    selected_sections: List[str] = []
 
 @app.get("/api/report/{ticker}")
 def get_supervisor_report(
@@ -2156,6 +2160,26 @@ def get_supervisor_report(
 
     return report
 
+@app.get("/api/report/by-task/{task_id}")
+def get_report_by_task(
+    task_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    task = db.query(models.ResearchTask).filter(
+        models.ResearchTask.task_id == task_id,
+        models.ResearchTask.user_id == current_user.user_id,
+    ).first()
+    if not task:
+        raise HTTPException(status_code=404, detail="Research task not found.")
+    saved = db.query(models.ResearchReport).filter(models.ResearchReport.task_id == task_id).first()
+    if saved and saved.report_data:
+        rep = dict(saved.report_data)
+        rep["report_id"] = saved.report_id
+        rep["task_id"] = task.task_id
+        return rep
+    return run_langgraph_supervisor(task.ticker)
+
 @app.post("/api/report/ask")
 def post_supervisor_question(payload: SupervisorQuestionRequest):
     if not payload.question.strip():
@@ -2163,12 +2187,21 @@ def post_supervisor_question(payload: SupervisorQuestionRequest):
     return answer_stock_question(payload.question, payload.report)
 
 @app.post("/api/report/pdf")
-def post_supervisor_pdf(report: dict):
-    pdf_bytes = generate_report_pdf_bytes(report)
-    tk = str(report.get("ticker", "STOCK")).upper()
+def post_supervisor_pdf(payload: ReportExportRequest):
+    pdf_bytes = generate_report_pdf_bytes(payload.report, payload.selected_sections)
+    tk = str(payload.report.get("ticker", "STOCK")).upper()
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{tk}_Research_Report.pdf"'},
     )
 
+@app.post("/api/report/markdown")
+def post_supervisor_markdown(payload: ReportExportRequest):
+    md_text = generate_report_markdown(payload.report, payload.selected_sections)
+    tk = str(payload.report.get("ticker", "STOCK")).upper()
+    return Response(
+        content=md_text.encode("utf-8"),
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{tk}_Research_Report.md"'},
+    )
