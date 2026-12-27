@@ -1,4 +1,4 @@
-﻿
+
 import datetime
 import logging
 import os
@@ -2117,6 +2117,7 @@ class ReportExportRequest(BaseModel):
 @app.get("/api/report/{ticker}")
 def get_supervisor_report(
     ticker: str,
+    period: str = "1y",
     db: Session = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user),
 ):
@@ -2126,7 +2127,7 @@ def get_supervisor_report(
             user_id=current_user.user_id,
             ticker=report["ticker"],
             market=report["market"],
-            requested_period="all-agents",
+            requested_period=(period[:10] if period else "1y"),
             status="COMPLETED",
             completed_at=models.utc_now(),
         )

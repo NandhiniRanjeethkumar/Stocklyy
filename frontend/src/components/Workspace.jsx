@@ -927,13 +927,59 @@ async function handleRiskSearch() {
     setRiskLoading(false);
   }
 }
+async function handleOpenHistoryReport(taskId) {
+  setActiveTab('report');
+  setReportLoading(true);
+  setReportError('');
+  setReportResult(null);
+  try {
+    const data = await apiRequest('/report/by-task/' + taskId, {}, token);
+    setReportResult(data);
+  } catch (err) {
+    setReportError(err.message || 'Unable to load report from research history.');
+  } finally {
+    setReportLoading(false);
+  }
+}
+
+async function handleDirectHistoryDownload(task, format) {
+  try {
+    const repData = await apiRequest('/report/by-task/' + task.task_id, {}, token);
+    const endpoint = format === 'md' ? '/api/report/markdown' : '/api/report/pdf';
+    const ext = format === 'md' ? '.md' : '.pdf';
+    const resp = await fetch('http://localhost:8000' + endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      },
+      body: JSON.stringify({
+        report: { ...repData, raw_agents: undefined },
+        selected_sections: [],
+      }),
+    });
+    if (!resp.ok) throw new Error('Export failed (' + resp.status + ')');
+    const blob = await resp.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (task.ticker || 'STOCK') + '_Research_Report' + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    alert(err.message || 'Unable to download report.');
+  }
+}
+
 async function handleSupervisorReport() {
   if (!searchResult?.ticker) return;
   setReportLoading(true);
   setReportError('');
   setReportResult(null);
   try {
-    const data = await apiRequest(`/report/${encodeURIComponent(searchResult.ticker)}`, {}, token);
+    const data = await apiRequest(`/report/${encodeURIComponent(searchResult.ticker)}?period=${encodeURIComponent(period || '1y')}`, {}, token);
     setReportResult(data);
     await fetchHistory();
   } catch (err) {
@@ -2824,22 +2870,56 @@ const currentRecords = sortedHistoricalData.slice(
 </td>
 
 <td style={tableCellStyle}>
-  <button
-    type="button"
-    onClick={() => handleOpenHistoryReport(task.task_id)}
-    style={{
-      padding: '6px 12px',
-      borderRadius: '8px',
-      border: '1px solid #CFE0FA',
-      background: '#EAF2FF',
-      color: '#2167E8',
-      fontSize: '11.5px',
-      fontWeight: 800,
-      cursor: 'pointer',
-    }}
-  >
-    Open / Download
-  </button>
+  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+    <button
+      type="button"
+      onClick={() => handleOpenHistoryReport(task.task_id)}
+      style={{
+        padding: '5px 10px',
+        borderRadius: '7px',
+        border: '1px solid #CFE0FA',
+        background: '#EAF2FF',
+        color: '#2167E8',
+        fontSize: '11px',
+        fontWeight: 800,
+        cursor: 'pointer',
+      }}
+    >
+      View
+    </button>
+    <button
+      type="button"
+      onClick={() => handleDirectHistoryDownload(task, 'pdf')}
+      style={{
+        padding: '5px 10px',
+        borderRadius: '7px',
+        border: 'none',
+        background: '#17345D',
+        color: '#FFFFFF',
+        fontSize: '11px',
+        fontWeight: 800,
+        cursor: 'pointer',
+      }}
+    >
+      PDF
+    </button>
+    <button
+      type="button"
+      onClick={() => handleDirectHistoryDownload(task, 'md')}
+      style={{
+        padding: '5px 10px',
+        borderRadius: '7px',
+        border: '1px solid #86EFAC',
+        background: '#DCFCE7',
+        color: '#15803D',
+        fontSize: '11px',
+        fontWeight: 800,
+        cursor: 'pointer',
+      }}
+    >
+      MD
+    </button>
+  </div>
 </td>
                       </tr>
                     ))}
