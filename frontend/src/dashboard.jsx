@@ -8,6 +8,7 @@ import TechnicalAnalysis from "./technicalanalysis";
 import NewsSentiment from "./newssentiment";
 import RiskAnalysis from "./RiskAnalysis";
 import SupervisorAgent from "./SupervisorAgent";
+import ResearchReport from "./ResearchReport";
 const API_URL = "http://127.0.0.1:8000";
 
 function Dashboard({ user, token, onLogout }) {
@@ -382,6 +383,11 @@ function Dashboard({ user, token, onLogout }) {
   {
     name: "Supervisor Agent",
     icon: "🤖",
+    section: "RESEARCH"
+  },
+  {
+    name: "AI Research Report",
+    icon: "📄",
     section: "RESEARCH"
   },
   {
@@ -954,6 +960,9 @@ function Dashboard({ user, token, onLogout }) {
           )}
           {activePage === "Supervisor Agent" && (
             <SupervisorAgent token={token} />
+          )}
+          {activePage === "AI Research Report" && (
+            <ResearchReport token={token} />
           )}
 
           {activePage === "Research History" && renderResearchHistory()}

@@ -26,10 +26,14 @@ from app.supervisor_agent import run_supervisor_research
 
 from app.report_download_service import (
     create_pdf_report,
-    register_report,
+    register_report as register_supervisor_report,
     get_owned_report
 )
-
+from app.research_report_service import (
+    create_report_files,
+    register_report as register_module8_report,
+    owned_path
+)
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -1195,7 +1199,7 @@ def supervisor_research(
         # LangGraph runs the plan, agent nodes, retries, validation and report assembly.
         report = run_supervisor_research(payload)
         report_id, filename = create_pdf_report(report)
-        register_report(report_id, current_user.id, filename)
+        register_supervisor_report(report_id, current_user.id, filename)
         return {
             "report_id": report_id,
             "filename": filename,
@@ -1224,3 +1228,49 @@ def download_supervisor_report(
         media_type="application/pdf",
         filename=path.name
     )
+
+@app.post("/module8/reports/generate")
+def module8_generate_report(payload: Dict[str, Any], current_user: User = Depends(get_authenticated_user)):
+    try:
+        source_report = run_supervisor_research(payload)
+        print(
+            "MODULE 7 TECHNICAL OUTPUT:",
+            repr(source_report.get("agent_outputs", {}).get("technical_analysis")),
+        flush=True
+        )
+        files = create_report_files(source_report)
+        print(
+            "MODULE 8 TECHNICAL OUTPUT:",
+            repr(files["report"].get("agent_outputs", {}).get("technical_analysis")),
+            flush=True
+        )
+        register_module8_report(files["report_id"], current_user.id, files["pdf_path"], files["markdown_path"])
+        return {
+            "report_id": files["report_id"],
+            "status": source_report.get("status", "completed"),
+            "pdf_filename": files["pdf_filename"],
+            "markdown_filename": files["markdown_filename"],
+            "pdf_download_url": f"/module8/reports/{files['report_id']}/pdf",
+            "markdown_download_url": f"/module8/reports/{files['report_id']}/markdown",
+            "report": files["report"]
+        }
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        print("MODULE 8 ERROR:", repr(exc), flush=True)
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Report generation failed: {exc}")
+
+@app.get("/module8/reports/{report_id}/pdf")
+def module8_download_pdf(report_id: str, current_user: User = Depends(get_authenticated_user)):
+    path = owned_path(report_id, current_user.id, "pdf")
+    if path is None:
+        raise HTTPException(status_code=404, detail="Report not found or access denied.")
+    return FileResponse(path=str(path), media_type="application/pdf", filename=path.name)
+
+@app.get("/module8/reports/{report_id}/markdown")
+def module8_download_markdown(report_id: str, current_user: User = Depends(get_authenticated_user)):
+    path = owned_path(report_id, current_user.id, "markdown")
+    if path is None:
+        raise HTTPException(status_code=404, detail="Report not found or access denied.")
+    return FileResponse(path=str(path), media_type="text/markdown; charset=utf-8", filename=path.name)

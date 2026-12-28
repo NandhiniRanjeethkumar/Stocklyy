@@ -51,23 +51,60 @@ def understand_request(state: SupervisorState) -> dict:
     }
 
 def _retry(state, name, operation):
-    attempts=dict(state.get("attempts",{})); errors=dict(state.get("errors",{}))
-    progress=list(state.get("progress",[])); value=None; last_error=None
-    for attempt in range(1, MAX_RETRIES+1):
-        attempts[name]=attempt
-        progress.append(_event(name,"running",f"Attempt {attempt} of {MAX_RETRIES}."))
+    attempts = dict(state.get("attempts", {}))
+    errors = dict(state.get("errors", {}))
+    progress = list(state.get("progress", []))
+
+    value = None
+    last_error = None
+
+    for attempt in range(1, MAX_RETRIES + 1):
+        attempts[name] = attempt
+
+        progress.append(
+            _event(name, "running", f"Attempt {attempt} of {MAX_RETRIES}.")
+        )
+
         try:
-            value=operation()
-            if value is None or value == {} or value == []:
+            value = operation()
+
+            print(f"\n===== {name.upper()} OUTPUT =====", flush=True)
+            print("Output type:", type(value), flush=True)
+            print("Output value:", repr(value), flush=True)
+
+            if value is None:
+                raise ValueError("Agent returned None.")
+
+            if isinstance(value, (dict, list)) and not value:
                 raise ValueError("Agent returned an empty result.")
-            progress.append(_event(name,"completed",f"Completed on attempt {attempt}."))
-            errors.pop(name,None)
-            return value,attempts,errors,progress
+
+            progress.append(
+                _event(name, "completed", f"Completed on attempt {attempt}.")
+            )
+
+            errors.pop(name, None)
+
+            return value, attempts, errors, progress
+
         except Exception as exc:
-            last_error=f"{type(exc).__name__}: {exc}"
-            progress.append(_event(name,"retrying" if attempt<MAX_RETRIES else "unavailable",last_error))
-    errors[name]=last_error or "Unknown error"
-    return None,attempts,errors,progress
+            last_error = f"{type(exc).__name__}: {exc}"
+
+            print(
+                f"{name} FAILED on attempt {attempt}: {last_error}",
+                flush=True
+            )
+
+            progress.append(
+                _event(
+                    name,
+                    "retrying" if attempt < MAX_RETRIES else "unavailable",
+                    last_error
+                )
+            )
+
+    errors[name] = last_error or "Unknown error"
+
+    return None, attempts, errors, progress
 
 def _save_agent(state, name, operation):
     value,attempts,errors,progress=_retry(state,name,operation)
@@ -81,9 +118,45 @@ def run_fundamental(state):
     return _save_agent(state,"fundamental_analysis",lambda:run_fundamental_analysis(state["ticker"]))
 
 def run_technical(state):
-    return _save_agent(state,"technical_analysis",lambda:technical_agent.analyze_stock(
-        state["ticker"],period=PERIOD_MAP[state["analysis_period"]],interval="1d"))
 
+    ticker = state["ticker"]
+    market = state.get("market", "").upper()
+
+    # Convert ticker into Yahoo Finance format
+    if market == "NSE" and not ticker.endswith(".NS"):
+        yahoo_ticker = ticker + ".NS"
+
+    elif market == "BSE" and not ticker.endswith(".BO"):
+        yahoo_ticker = ticker + ".BO"
+
+    else:
+        yahoo_ticker = ticker
+
+    print("\n===== TECHNICAL ANALYSIS =====", flush=True)
+    print("Original ticker:", ticker, flush=True)
+    print("Yahoo Finance ticker:", yahoo_ticker, flush=True)
+
+    def operation():
+
+        result = technical_agent.analyze_stock(
+            yahoo_ticker,
+            period=PERIOD_MAP[state["analysis_period"]],
+            interval="1d"
+        )
+
+        print(
+            "TECHNICAL ANALYSIS RESULT:",
+            repr(result),
+            flush=True
+        )
+
+        return result
+
+    return _save_agent(
+        state,
+        "technical_analysis",
+        operation
+    )
 def run_news(state):
     value,attempts,errors,progress=_retry(state,"news_analysis",lambda:run_news_sentiment_analysis(
         state["ticker"],limit=20,include_official_filings=True))
@@ -129,9 +202,23 @@ def validate_and_compile(state):
     required=["historical_data","fundamental_analysis","technical_analysis","news_analysis","risk_analysis"]
     validation={}
     for key in required:
-        valid=isinstance(outputs.get(key),dict) and bool(outputs.get(key))
-        validation[key]={"valid":valid,"status":"available" if valid else "unavailable"}
-        if not valid: errors.setdefault(key,"No validated structured output returned.")
+        value = outputs.get(key)
+
+        valid = (
+            isinstance(value, (dict, list))
+            and len(value) > 0
+        )
+
+        validation[key] = {
+            "valid": valid,
+            "status": "available" if valid else "unavailable"
+        }
+
+        if not valid:
+            errors.setdefault(
+                key,
+                "No validated structured output returned."
+            )
     progress=list(state.get("progress",[]))
     progress.append(_event("Supervisor validation","completed","Structured results checked; gaps remain explicitly unavailable."))
     report={
