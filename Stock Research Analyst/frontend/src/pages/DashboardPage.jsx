@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import {
   TrendingUp, LogOut, Plus, Search, X, ChevronDown,
   BookOpen, Star, Settings, FileText, Trash2, Eye,
-  BarChart2, Clock, CheckCircle, AlertCircle, Loader2, LineChart, Bot, Activity, Newspaper, ShieldAlert, GitBranch
+  BarChart2, Clock, CheckCircle, AlertCircle, Loader2, LineChart, Bot, Activity, Newspaper, ShieldAlert, GitBranch, Download
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
@@ -14,6 +14,7 @@ import TechnicalAgentTab from '../components/TechnicalAgentTab';
 import NewsSentimentTab from '../components/NewsSentimentTab';
 import RiskAgentTab from '../components/RiskAgentTab';
 import SupervisorAgentTab from '../components/SupervisorAgentTab';
+import ResearchReportTab from '../components/ResearchReportTab';
 import WatchlistsTab from '../components/WatchlistsTab';
 
 /* ─── Status Badge ─── */
@@ -225,6 +226,41 @@ function ResearchHistoryTab() {
     }
   };
 
+  const downloadHistoryMd = () => {
+    if (!reportModal?.reportContent) return;
+    const blob = new Blob([reportModal.reportContent], { type: 'text/markdown;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${reportModal.ticker || 'stock'}_research_report.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadHistoryPdf = async () => {
+    if (!reportModal?.reportContent) return;
+    try {
+      const res = await api.post(
+        '/reports/export/pdf',
+        {
+          title: `Research Report — ${reportModal.companyName} (${reportModal.ticker})`,
+          ticker: reportModal.ticker,
+          markdown_content: reportModal.reportContent,
+        },
+        { responseType: 'blob' }
+      );
+      const blob = new Blob([res.data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${reportModal.ticker || 'stock'}_research_report.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error('Failed to export PDF report.');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -383,7 +419,23 @@ function ResearchHistoryTab() {
                 })}
               </div>
             </div>
-            <div className="p-4 border-t border-emerald-900/30 flex-shrink-0 flex justify-end">
+            <div className="p-4 border-t border-emerald-900/30 flex-shrink-0 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={downloadHistoryPdf}
+                className="bg-rose-700 hover:bg-rose-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                Download PDF
+              </button>
+              <button
+                type="button"
+                onClick={downloadHistoryMd}
+                className="bg-gray-800 hover:bg-gray-700 text-gray-200 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors border border-gray-700"
+              >
+                <Download className="w-4 h-4 text-cyan-400" />
+                Download .MD
+              </button>
               <button
                 onClick={() => setReportModal(null)}
                 className="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
@@ -483,6 +535,7 @@ export default function DashboardPage() {
   const [selectedStockForNews, setSelectedStockForNews] = useState(null);
   const [selectedStockForRisk, setSelectedStockForRisk] = useState(null);
   const [selectedStockForSupervisor, setSelectedStockForSupervisor] = useState(null);
+  const [selectedStockForReport, setSelectedStockForReport] = useState(null);
   const [showResearchModal, setShowResearchModal] = useState(false);
   const [researchPrefill, setResearchPrefill] = useState(null);
   const [tasks, setTasks] = useState([]);
@@ -555,6 +608,16 @@ export default function DashboardPage() {
     setActiveTab('supervisor-agent');
   };
 
+  const handleGenerateReport = (stock) => {
+    setSelectedStockForReport({
+      ticker: stock.ticker,
+      market: stock.market || 'NSE',
+      company_name: stock.company_name || '',
+      requestKey: Date.now(),
+    });
+    setActiveTab('report-gen');
+  };
+
   const handleStartResearch = (stock) => {
     setResearchPrefill(stock);
     setShowResearchModal(true);
@@ -588,6 +651,7 @@ export default function DashboardPage() {
     { id: 'news-agent', label: 'News & Sentiment Agent', icon: Newspaper },
     { id: 'risk-agent', label: 'Risk Analysis Agent', icon: ShieldAlert },
     { id: 'supervisor-agent', label: 'Supervisor AI', icon: GitBranch },
+    { id: 'report-gen', label: 'Research Report', icon: FileText },
     { id: 'preferences', label: 'Preferences', icon: Settings },
   ];
 
@@ -645,6 +709,7 @@ export default function DashboardPage() {
                 if (id === 'news-agent') setSelectedStockForNews(null);
                 if (id === 'risk-agent') setSelectedStockForRisk(null);
                 if (id === 'supervisor-agent') setSelectedStockForSupervisor(null);
+                if (id === 'report-gen') setSelectedStockForReport(null);
                 setActiveTab(id);
               }}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
@@ -681,6 +746,7 @@ export default function DashboardPage() {
               onAnalyzeNews={handleAnalyzeNews}
               onAnalyzeRisk={handleAnalyzeRisk}
               onAnalyzeSupervisor={handleAnalyzeSupervisor}
+              onGenerateReport={handleGenerateReport}
               onOpenResearch={handleStartResearch}
             />
           )}
@@ -712,6 +778,13 @@ export default function DashboardPage() {
             <SupervisorAgentTab
               key={selectedStockForSupervisor?.requestKey || 'supervisor-manual'}
               initialStock={selectedStockForSupervisor}
+              onTaskSaved={refreshTasks}
+            />
+          )}
+          {activeTab === 'report-gen' && (
+            <ResearchReportTab
+              key={selectedStockForReport?.requestKey || 'report-manual'}
+              initialStock={selectedStockForReport}
               onTaskSaved={refreshTasks}
             />
           )}

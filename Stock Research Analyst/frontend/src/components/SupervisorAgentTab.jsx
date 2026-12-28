@@ -239,6 +239,32 @@ export default function SupervisorAgentTab({ initialStock = null, onTaskSaved = 
     URL.revokeObjectURL(url);
   };
 
+  const downloadPdfReport = async () => {
+    const md = data?.final_report?.markdown_content;
+    if (!md) return;
+    try {
+      const res = await api.post(
+        '/reports/export/pdf',
+        {
+          title: data?.final_report?.title || 'Multi-Agent Stock Research Report',
+          ticker: data?.parsed_request?.ticker || 'STOCK',
+          markdown_content: md,
+        },
+        { responseType: 'blob' }
+      );
+      const blob = new Blob([res.data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${data?.parsed_request?.ticker || 'stock'}_research_report.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Downloaded PDF report!');
+    } catch {
+      toast.error('Failed to export PDF report.');
+    }
+  };
+
   const parsed = data?.parsed_request || {};
   const plan = data?.plan || [];
   const valMap = data?.validation_results || {};
@@ -595,6 +621,14 @@ export default function SupervisorAgentTab({ initialStock = null, onTaskSaved = 
                       Saved to Research History (#{data.saved_task_id})
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={downloadPdfReport}
+                    className="bg-rose-700 hover:bg-rose-600 text-white text-xs px-3 py-1 rounded-lg flex items-center gap-1.5 transition-colors font-medium"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download PDF
+                  </button>
                   <button
                     type="button"
                     onClick={downloadMarkdownReport}

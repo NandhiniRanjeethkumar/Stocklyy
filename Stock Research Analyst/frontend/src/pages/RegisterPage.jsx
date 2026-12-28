@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { UserPlus, Mail, Lock, User, Eye, EyeOff, TrendingUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -22,6 +22,7 @@ const schema = z
 export default function RegisterPage() {
   const { register: authRegister } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -29,13 +30,16 @@ export default function RegisterPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(schema) });
+  } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { email: location.state?.email || '' },
+  });
 
   const onSubmit = async (data) => {
     try {
       await authRegister(data);
       toast.success('Account created! Please log in.');
-      navigate('/login');
+      navigate('/login', { state: { email: data.email } });
     } catch (err) {
       const msg = err.response?.data?.detail || 'Registration failed. Please try again.';
       toast.error(msg);
@@ -60,6 +64,12 @@ export default function RegisterPage() {
             <h1 className="text-2xl font-bold text-white">Create Account</h1>
           </div>
           <p className="text-gray-400 mb-6 text-sm">Join thousands of investors making smarter decisions.</p>
+
+          {location.state?.fromLogin && location.state?.email && (
+            <div className="mb-5 rounded-lg border border-emerald-700/60 bg-emerald-950/60 px-3.5 py-2.5 text-xs text-emerald-300">
+              No account exists yet for <span className="font-semibold text-white">{location.state.email}</span>. Create your account below to get started.
+            </div>
+          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {/* Full Name */}

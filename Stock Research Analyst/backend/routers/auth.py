@@ -1,3 +1,5 @@
+import os
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -55,9 +57,8 @@ async def login(
 
     if not user:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password.",
-            headers={"WWW-Authenticate": "Bearer"},
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No account found with this email. Redirecting to Sign Up.",
         )
 
     # If the user signed up via Google, they have no password_hash
@@ -82,7 +83,7 @@ async def login(
         value=access_token,
         httponly=True,
         samesite="lax",
-        secure=False,  # set True in production behind HTTPS
+        secure=(os.getenv("VERCEL") == "1"),
     )
 
     return TokenResponse(

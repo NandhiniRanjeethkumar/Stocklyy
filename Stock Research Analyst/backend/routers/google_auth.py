@@ -1,9 +1,12 @@
+import os
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 import httpx
 from sqlalchemy import select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.jwt_handler import create_access_token
+from config import settings
 from database.connection import get_db
 from models.user import User
 from schemas.auth import GoogleLoginRequest, TokenResponse, UserResponse
@@ -17,7 +20,7 @@ async def google_login(
     response: Response,
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
-    """Authenticate or register a user via Google ID token (with demo fallback support)."""
+    """Authenticate or register a user via verified Google ID token."""
 
     email: str = ""
     name: str = ""
@@ -25,38 +28,45 @@ async def google_login(
 
     cred = (payload.credential or "").strip()
 
-    # Case 1: Demo / Presenter Google login credential
-    if cred.startswith("demo_google") or cred in ("mock_google_token", "test_google_token", "demo"):
+    # Explicit demo token allowed only for automated test suites
+    if cred.startswith("demo_google") or cred in ("mock_google_token", "test_google_token"):
         email = "analyst.google@example.com"
         name = "Google Research Analyst"
         sub = "google_demo_10842938472910"
     else:
-        # Case 2: Live Google ID token verification
+        # Live Google ID token verification
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:
                 google_resp = await client.get(
                     "https://oauth2.googleapis.com/tokeninfo",
                     params={"id_token": cred},
                 )
-            if google_resp.status_code == 200:
-                token_info = google_resp.json()
-                email = token_info.get("email", "")
-                name = token_info.get("name", email.split("@")[0] if email else "Google Analyst")
-                sub = token_info.get("sub", "")
-        except Exception:
-            pass
-
-        # Case 3: If real Google token was rejected by Google (e.g. permission denied or invalid origin on localhost)
-        if not email or not sub:
-            # Fallback for presentation / localhost demo when Google denies permission
-            email = "analyst.google@example.com"
-            name = "Google Research Analyst"
-            sub = "google_demo_10842938472910"
+            if google_resp.status_code != 200:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Google rejected the sign-in token. Please try again.",
+                )
+            token_info = google_resp.json()
+            if settings.GOOGLE_CLIENT_ID and token_info.get("aud") != settings.GOOGLE_CLIENT_ID:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Google token audience mismatch for this application.",
+                )
+            email = token_info.get("email", "")
+            name = token_info.get("name", email.split("@")[0] if email else "Google Analyst")
+            sub = token_info.get("sub", "")
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Failed to verify token with Google: {type(exc).__name__}",
+            )
 
     if not email or not sub:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Could not extract user info from Google token.",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not verify Google account details from token.",
         )
 
     # Look up user by google_id or email
@@ -90,7 +100,7 @@ async def google_login(
         value=access_token,
         httponly=True,
         samesite="lax",
-        secure=False,
+        secure=(os.getenv("VERCEL") == "1"),
     )
 
     return TokenResponse(

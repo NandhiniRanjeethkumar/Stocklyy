@@ -11,11 +11,12 @@ A full-stack equity research and market intelligence platform built with **React
 - **News & Sentiment Analysis Agent**: Aggregates live news and official filings from **Yahoo Finance**, **Google News RSS**, and **SEC EDGAR** (`8-K`, `10-K`, `10-Q`, `S-4`, `DEF 14A`, `SC 13D`), classifies sentiment (`Positive`, `Neutral`, `Negative`) using a `Calibrated LinearSVC` pipeline trained on `yiogrdg/FinancialPhraseBank` (`80.17%` test accuracy), summarizes key corporate events (M&A, earnings, regulatory, capital actions) with investor impact analysis, and flags conflicting or uncertain reports.
 - **Risk Analysis Agent**: Evaluates historical volatility and tail risk (`VaR`/`CVaR`), calculates peak-to-trough maximum drawdown and recovery curves, detects financial and sector risks, identifies cross-agent disagreements (e.g. bullish technicals vs. declining profitability), audits missing or outdated information, and models counter-scenarios opposite to ML price forecasts.
 - **Supervisor Agent & Multi-Agent Orchestration**: Uses a **LangGraph** `StateGraph` to interpret natural-language research requests, plan steps, dispatch specialized agents, validate structured results, retry failed retrievals within configured limits (marking persistent failures `unavailable` without fabricating data), detect cross-agent conflicts, and generate final Markdown reports.
+- **AI-Powered Research Report Generation**: Combines user-selected analyses (Fundamental, Technical, News & Sentiment, Risk Assessment) with Company Overview, conflicting findings, source links/timestamps, and uncertainty notes—explicitly distinguishing `[FACTUAL DATA]`, `[CALCULATED METRIC]`, and `[AI INTERPRETATION]` with downloadable PDF (`ReportLab`) and Markdown exports.
 
 ## Tech Stack
 
 - **Frontend**: React 18, Vite, Tailwind CSS, React Router, React Hook Form + Zod, Axios, `@react-oauth/google`, `lucide-react`
-- **Backend**: FastAPI, Uvicorn, LangGraph, SQLAlchemy (asyncio), PostgreSQL (`asyncpg`), `httpx`, `scikit-learn`, `XGBoost`, `LightGBM`
+- **Backend**: FastAPI, Uvicorn, LangGraph, ReportLab, SQLAlchemy (asyncio), PostgreSQL (`asyncpg`), `httpx`, `scikit-learn`, `XGBoost`, `LightGBM`
 
 ## Project Structure
 
@@ -49,3 +50,7 @@ npm run dev
 Open **`http://localhost:3000`** in your browser *(API docs available at `http://localhost:8000/docs`)*.
 
 > **Disclaimer**: Technical indicators, forecasts, and automated sentiment classifications are provided for research purposes only and should not be treated as financial advice or guaranteed predictions.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

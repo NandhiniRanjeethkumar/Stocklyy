@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Mail, Lock, Eye, EyeOff, TrendingUp, LogIn } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
@@ -16,13 +16,17 @@ const schema = z.object({
 export default function LoginPage() {
   const { login, googleLogin } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(schema) });
+  } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { email: location.state?.email || '', password: '' },
+  });
 
   const onSubmit = async (data) => {
     try {
@@ -30,6 +34,11 @@ export default function LoginPage() {
       toast.success('Welcome back!');
       navigate('/dashboard');
     } catch (err) {
+      if (err.response?.status === 404) {
+        toast('No account found for this email — taking you to Sign Up!', { icon: '✨', duration: 3500 });
+        navigate('/register', { state: { email: data.email, fromLogin: true } });
+        return;
+      }
       const msg = err.response?.data?.detail || 'Login failed. Check your credentials.';
       toast.error(msg);
     }
@@ -48,15 +57,8 @@ export default function LoginPage() {
     }
   };
 
-  const handleDirectGoogleLogin = async () => {
-    try {
-      await googleLogin('demo_google_analyst_session');
-      toast.success('Signed in with Google!');
-      navigate('/dashboard');
-    } catch (err) {
-      const msg = err.response?.data?.detail || 'Google sign-in failed.';
-      toast.error(msg);
-    }
+  const handleUnconfiguredGoogle = () => {
+    toast.error('Google Sign-In is not configured (missing VITE_GOOGLE_CLIENT_ID).');
   };
 
   return (
@@ -149,17 +151,17 @@ export default function LoginPage() {
               <GoogleLogin
                 onSuccess={(response) => handleGoogleLogin(response.credential)}
                 onError={() => {
-                  toast.error('Google sign-in failed. Please try email/password login.', { duration: 4000 });
+                  toast.error('Google sign-in failed. Ensure this domain is authorized in Google Cloud Console.', { duration: 5000 });
                 }}
                 theme="filled_black"
                 shape="rectangular"
                 text="continue_with"
-                width="100%"
+                width="360"
               />
             ) : (
               <button
                 type="button"
-                onClick={handleDirectGoogleLogin}
+                onClick={handleUnconfiguredGoogle}
                 className="w-full bg-white hover:bg-gray-100 text-gray-800 font-medium py-2.5 px-4 rounded-lg transition-all flex items-center justify-center gap-3 text-sm shadow-md"
               >
                 <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
