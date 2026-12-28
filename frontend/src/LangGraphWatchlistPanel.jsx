@@ -1,3 +1,4 @@
+import { API_BASE_URL } from './config';
 import { useState, useEffect, useCallback } from 'react';
 import {
   ResponsiveContainer,
@@ -11,7 +12,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 
-const API_BASE = 'http://127.0.0.1:8000';
+const API_BASE = `${API_BASE_URL}`;
 
 const inputBaseStyle = {
   backgroundColor: '#ffffff',

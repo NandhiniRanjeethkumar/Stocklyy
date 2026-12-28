@@ -1,17 +1,20 @@
+import os
 import jwt
 from datetime import datetime, timedelta, timezone
+from dotenv import load_dotenv
 from pwdlib import PasswordHash
 from fastapi import HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
-# JWT Settings
-SECRET_KEY = "my_super_secret_development_key" 
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+load_dotenv()
+
+# JWT Settings (Loaded securely from .env)
+SECRET_KEY = os.getenv("SECRET_KEY", "dev_fallback_secret_key_minimum_32_bytes_long")
+ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
 
 # Security tools
 password_hash = PasswordHash.recommended()
-# Using HTTPBearer gives a simple "Value" box in Swagger for token pasting
 security = HTTPBearer()
 
 
@@ -35,9 +38,8 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)) 
     Decodes the JWT to verify the user identity.
     Throws a 401 Unauthorized error if the token is missing, expired, or invalid.
     """
-    # HTTPBearer automatically extracts the token from the "Authorization: Bearer <token>" header
     token = credentials.credentials
-    
+
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id: str = payload.get("sub")

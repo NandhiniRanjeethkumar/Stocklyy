@@ -1,3 +1,4 @@
+import { API_BASE_URL } from './config';
 import { useState } from 'react';
 import {
   ResponsiveContainer,
@@ -51,7 +52,7 @@ export default function TechnicalPanel({ defaultMarket = 'NSE' }) {
     try {
       const token = localStorage.getItem('token');
       const res = await fetch(
-        `http://127.0.0.1:8000/agents/technical/${encodeURIComponent(symbol.trim())}?market=${encodeURIComponent(market)}&period=${encodeURIComponent(period)}`,
+        `${API_BASE_URL}/agents/technical/${encodeURIComponent(symbol.trim())}?market=${encodeURIComponent(market)}&period=${encodeURIComponent(period)}`,
         {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         }

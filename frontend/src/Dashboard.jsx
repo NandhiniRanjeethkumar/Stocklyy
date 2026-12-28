@@ -1,3 +1,4 @@
+import { API_BASE_URL } from './config';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -82,7 +83,7 @@ function Dashboard() {
 
   const fetchHistory = async (token) => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/research/history', {
+      const response = await fetch(`${API_BASE_URL}/research/history`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -103,7 +104,7 @@ function Dashboard() {
       }
 
       try {
-        const userResponse = await fetch('http://127.0.0.1:8000/dashboard', {
+        const userResponse = await fetch(`${API_BASE_URL}/dashboard`, {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -116,7 +117,7 @@ function Dashboard() {
           throw new Error('Session expired.');
         }
 
-        const watchResponse = await fetch('http://127.0.0.1:8000/watchlist', {
+        const watchResponse = await fetch(`${API_BASE_URL}/watchlist`, {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -141,7 +142,7 @@ function Dashboard() {
 
   const fetchLivePrice = async (symbol, token) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/stock/${symbol}`, {
+      const response = await fetch(`${API_BASE_URL}/stock/${symbol}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -166,7 +167,7 @@ function Dashboard() {
     const symbolToAdd = newStock.trim().toUpperCase();
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/watchlist', {
+      const response = await fetch(`${API_BASE_URL}/watchlist`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -189,7 +190,7 @@ function Dashboard() {
   const handleDeleteStock = async (itemId) => {
     const token = localStorage.getItem('token');
     try {
-      const response = await fetch(`http://127.0.0.1:8000/watchlist/${itemId}`, {
+      const response = await fetch(`${API_BASE_URL}/watchlist/${itemId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -210,7 +211,7 @@ function Dashboard() {
 
     const token = localStorage.getItem('token');
     try {
-      await fetch('http://127.0.0.1:8000/preferences', {
+      await fetch(`${API_BASE_URL}/preferences`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -229,7 +230,7 @@ function Dashboard() {
   const handleLaunchResearch = async (ticker) => {
     const token = localStorage.getItem('token');
     try {
-      const response = await fetch('http://127.0.0.1:8000/research/start', {
+      const response = await fetch(`${API_BASE_URL}/research/start`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -261,7 +262,7 @@ function Dashboard() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/stocks/search?query=${encodeURIComponent(searchQuery.trim())}`,
+        `${API_BASE_URL}/stocks/search?query=${encodeURIComponent(searchQuery.trim())}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       if (response.ok) {
@@ -289,7 +290,7 @@ function Dashboard() {
         period: preferredPeriod
       });
       const response = await fetch(
-        `http://127.0.0.1:8000/stocks/data/${encodeURIComponent(symbol)}?${params.toString()}`,
+        `${API_BASE_URL}/stocks/data/${encodeURIComponent(symbol)}?${params.toString()}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -362,7 +363,7 @@ function Dashboard() {
   const displayName = data?.full_name || data?.email?.split('@')[0] || 'Analyst';
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', width: '100%', backgroundColor: '#f8fafc', color: '#0f172a' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', width: '100%', backgroundColor: 'transparent', color: '#0f172a' }}>
       {/* LEFT FIXED SIDEBAR */}
       <aside style={{
         width: '260px',

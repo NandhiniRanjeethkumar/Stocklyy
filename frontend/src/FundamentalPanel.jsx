@@ -1,3 +1,4 @@
+import { API_BASE_URL } from './config';
 import { useState } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, CartesianGrid
@@ -33,7 +34,7 @@ export default function FundamentalPanel({ defaultMarket = 'NASDAQ' }) {
     try {
       const token = localStorage.getItem('token');
       const res = await fetch(
-        `http://127.0.0.1:8000/agents/fundamental/${encodeURIComponent(symbol.trim())}?market=${encodeURIComponent(market)}`,
+        `${API_BASE_URL}/agents/fundamental/${encodeURIComponent(symbol.trim())}?market=${encodeURIComponent(market)}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }

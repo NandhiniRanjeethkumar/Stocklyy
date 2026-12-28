@@ -1,8 +1,14 @@
+import os
+import time
+import logging
 import json
 from datetime import datetime
 from typing import Optional
+from dotenv import load_dotenv
 
-from fastapi import FastAPI, HTTPException, Depends, Response
+load_dotenv()
+
+from fastapi import FastAPI, HTTPException, Depends, Response, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, EmailStr
@@ -22,26 +28,47 @@ import models
 import market_data
 from security import hash_password, verify_password, create_access_token, verify_token
 
+# Structured Production Logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s"
+)
+logger = logging.getLogger("stockai")
+
 # Create FastAPI application
 app = FastAPI(title="Multi-Agent Stock Research Analyst")
 
-# Enable CORS
+# Dynamic CORS (Local + Vercel Live URL)
+raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
+# Request Latency & Status Logging Middleware
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = round((time.perf_counter() - start) * 1000, 1)
+    logger.info(f"{request.method} {request.url.path} -> {response.status_code} ({duration_ms}ms)")
+    return response
+
+
 @app.get("/")
 def home():
     return {"message": "Welcome to Multi-Agent Stock Research Analyst API!"}
 
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok", "service": "StockAI Multi-Agent Backend"}
 
 class RegisterRequest(BaseModel):
     full_name: str

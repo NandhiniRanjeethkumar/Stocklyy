@@ -1,3 +1,4 @@
+import { API_BASE_URL } from './config';
 import { useState } from 'react';
 
 export default function MLPredictionPanel({ defaultMarket = 'NSE' }) {
@@ -18,7 +19,7 @@ export default function MLPredictionPanel({ defaultMarket = 'NSE' }) {
     try {
       const token = localStorage.getItem('token');
       const res = await fetch(
-        `http://127.0.0.1:8000/agents/ml-predict/${encodeURIComponent(symbol.trim())}?market=${encodeURIComponent(market)}`,
+        `${API_BASE_URL}/agents/ml-predict/${encodeURIComponent(symbol.trim())}?market=${encodeURIComponent(market)}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from './config';
 import { useState } from 'react';
 
 function NewsSentimentPanel({ defaultMarket = 'NSE' }) {
@@ -18,7 +19,7 @@ function NewsSentimentPanel({ defaultMarket = 'NSE' }) {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/agents/news-sentiment/${encodeURIComponent(symbol.trim().toUpperCase())}?market=${encodeURIComponent(market)}`,
+        `${API_BASE_URL}/agents/news-sentiment/${encodeURIComponent(symbol.trim().toUpperCase())}?market=${encodeURIComponent(market)}`,
         { headers: { 'Authorization': `Bearer ${token}` } }
       );
 
