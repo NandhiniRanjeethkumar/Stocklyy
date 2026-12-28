@@ -1,0 +1,35 @@
+[2026-12-01 11:41:42] ================================================================================
+[2026-12-01 11:41:42] TASK 12.10 — MULTI-STOCK TECHNICAL AGENT ML TOURNAMENT
+[2026-12-01 11:41:42] ================================================================================
+[2026-12-01 11:41:42] 
+--- PHASE 2: Evaluating 7 Locked Causal Baselines ---
+[2026-12-01 11:41:43] Saved baseline_metrics.csv (35 rows).
+[2026-12-01 11:41:43] 
+--- PHASE 3: Running Group A (15-Feature) Purged Walk-Forward Tournament ---
+[2026-12-01 11:41:43]   [Group_A_15] WF-Fold 1: train=(8560, 15), val=(4250, 15)
+[2026-12-01 11:41:53]   [Group_A_15] WF-Fold 2: train=(12860, 15), val=(4210, 15)
+[2026-12-01 11:42:06]   [Group_A_15] WF-Fold 3 (Official VAL): train=(17120, 15), val=(3620, 15)
+[2026-12-01 11:42:19] 
+--- PHASE 4: Running Validation-Only Ablations (Group B=16, Group C=33) ---
+[2026-12-01 11:42:19]   [Group_B_16] WF-Fold 1: train=(8560, 16), val=(4250, 16)
+[2026-12-01 11:42:29]   [Group_B_16] WF-Fold 2: train=(12860, 16), val=(4210, 16)
+[2026-12-01 11:42:42]   [Group_B_16] WF-Fold 3 (Official VAL): train=(17120, 16), val=(3620, 16)
+[2026-12-01 11:42:57]   [Group_C_33] WF-Fold 1: train=(8560, 33), val=(4250, 33)
+[2026-12-01 11:43:09]   [Group_C_33] WF-Fold 2: train=(12860, 33), val=(4210, 33)
+[2026-12-01 11:43:22]   [Group_C_33] WF-Fold 3 (Official VAL): train=(17120, 33), val=(3620, 33)
+[2026-12-01 11:43:38] Saved walk_forward_metrics.csv (252 rows).
+[2026-12-01 11:43:38] Saved ablation_comparison.csv (84 rows).
+[2026-12-01 11:43:38] 
+--- PHASE 5: Selecting & Freezing Group A Champions ---
+[2026-12-01 11:43:38] [Target_3Class] 3 candidates within 0.0025 of top macro_f1 (0.3725); applying tie-breakers.
+[2026-12-01 11:43:38] FROZEN BINARY CHAMPION:  LGBM_lr03_d3 (LightGBM), WF Mean BalAcc=0.5068, VAL BalAcc=0.5115
+[2026-12-01 11:43:38] FROZEN 3-CLASS CHAMPION: RF_d7_l25_bal (RandomForest), WF Mean MacroF1=0.3710, VAL MacroF1=0.3872
+[2026-12-01 11:43:38] 
+--- PHASE 6: Fitting Frozen Champions Strictly on TRAIN Only ---
+[2026-12-01 11:43:39] Serialized champion_5d_group_a.joblib and champion_3c_group_a.joblib strictly from TRAIN fit.
+[2026-12-01 11:43:39] 
+--- PHASE 7: Single-Shot Isolated TEST Evaluation ---
+[2026-12-01 11:43:39] 
+Completed Task 12.10 execution in 117.26s.
+[2026-12-01 11:43:39] TEST Binary Champion (LGBM_lr03_d3): Acc=0.5396, BalAcc=0.4915, ROC-AUC=0.5098, F1=0.6748
+[2026-12-01 11:43:39] TEST 3-Class Champion (RF_d7_l25_bal): Acc=0.3493, BalAcc=0.3755, MacroF1=0.3355, WeightedF1=0.3291

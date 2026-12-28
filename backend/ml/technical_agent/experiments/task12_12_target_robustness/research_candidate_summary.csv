@@ -1,0 +1,10 @@
+candidate_id,description,formula,train_neutral_pct,val_neutral_pct,val_disagreement_vs_existing_pct,wf_neutral_range_pp,wf_threshold_cv_pct,val_vol_quartile_neutral_spread_pp,extreme_imbalance
+C0_Existing_Vol20D_k0.50,Existing multi-stock target (baseline reference),0.50 * Vol_20D * sqrt(5),41.8,39.81,0.0,2.43,17.45,22.93,FALSE
+C1_Vol20D_k0.35,Tighter Vol_20D multiplier (0.35x),0.35 * Vol_20D * sqrt(5),30.81,28.92,10.88,2.82,17.45,18.05,FALSE
+C2_Vol20D_k0.75,Wider Vol_20D multiplier (0.75x),0.75 * Vol_20D * sqrt(5),57.52,56.3,16.49,1.71,17.45,26.12,FALSE
+C3_Vol60D_k0.50,Medium-horizon 60D trailing std volatility,0.50 * Vol_60D * sqrt(5),43.61,41.38,6.27,3.58,18.45,10.21,FALSE
+C4_Vol126D_k0.50,Long-horizon 126D (~6M) trailing std volatility,0.50 * Vol_126D * sqrt(5),44.94,41.99,8.26,5.23,20.1,5.91,FALSE
+C5_ATR14_Task12_5,Original Task 12.5 unscaled ATR formula,0.50 * ATR_Pct_14,29.82,27.96,11.96,3.24,15.32,9.06,FALSE
+C6_ATR14_ScaledSqrt5,5-day sqrt(5)-scaled ATR range threshold,0.50 * ATR_Pct_14 * sqrt(5),58.76,56.63,16.99,3.23,15.32,10.92,FALSE
+C7_Fixed_1.5pct,Fixed percentage diagnostic threshold (+-1.5%),0.015 (fixed +-1.5%),38.13,36.19,9.53,7.64,0.0,5.97,FALSE
+C8_Fixed_2.0pct,Fixed percentage diagnostic threshold (+-2.0%),0.020 (fixed +-2.0%),48.89,46.6,11.16,8.6,0.0,8.88,FALSE

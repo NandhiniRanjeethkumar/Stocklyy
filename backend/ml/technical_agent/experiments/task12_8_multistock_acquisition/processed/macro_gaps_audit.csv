@@ -1,0 +1,13 @@
+Date,Macro_Series,Reason,Action
+2020-01-01,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2021-01-01,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2021-01-22,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2021-02-15,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2021-02-17,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2021-05-05,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2021-05-11,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2021-05-20,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2021-05-25,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2021-05-31,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2021-07-05,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)
+2022-12-26,^INDIAVIX,Muhurat Trading or Special Session (VIX not calculated),Imputed via t-1 Forward Fill (Flagged Macro_Imputed_Flag = 1)

@@ -1,0 +1,6 @@
+artifact_id,path,size_bytes,sha256
+ibbi_insolvency_dev,/Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/backend/ml/risk_agent/data/processed/ibbi_insolvency_dev.csv,503,d8c6eb74e5c169f98abf3651fda6582dc369ebf191541e6db95e0b48c7846393
+mendeley_corporate_default_cleaned,/Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/backend/ml/risk_agent/data/processed/mendeley_corporate_default_cleaned.csv,1180368,724699495b0a39838425baa4a723b4b3c6facf84803ee585e6bdac4ee7562587
+nse_risk_features_dev,/Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/backend/ml/risk_agent/data/processed/nse_risk_features_dev.csv,187287321,39407fcf02e12e3fe809c75655621e1355ef7290c019b292e41ff9434767df6f
+nse_risk_targets_dev,/Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/backend/ml/risk_agent/data/processed/nse_risk_targets_dev.csv,47301332,36932eff6accd84810744985f1d5b13d897ac283ccf3f7fc0fe3ede80d347ad6
+rbi_macro_dev,/Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/backend/ml/risk_agent/data/processed/rbi_macro_dev.csv,8344,aca990e7c4a9bddfd67edee975d98fc467604774be4898b2dfe61e171a859c0f

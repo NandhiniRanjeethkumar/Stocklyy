@@ -1,0 +1,94 @@
+{
+  "seed": 42,
+  "near_dup_cosine_threshold": 0.88,
+  "raw_sources": {
+    "zeroshot_tfns": {
+      "raw_rows": 11931,
+      "missing_text_or_label": 0,
+      "within_source_exact_dups": 0,
+      "label_counts": {
+        "NEUTRAL": 7744,
+        "POSITIVE": 2398,
+        "NEGATIVE": 1789
+      }
+    },
+    "jb_financial_news": {
+      "raw_rows": 1779,
+      "missing_text_or_label": 0,
+      "within_source_exact_dups": 0,
+      "label_counts": {
+        "NEUTRAL": 1056,
+        "POSITIVE": 662,
+        "NEGATIVE": 61
+      }
+    },
+    "timkoornstra_tweets_raw": {
+      "raw_rows": 38091,
+      "missing_text_or_label": 0,
+      "within_source_exact_dups": 2,
+      "label_counts": {
+        "POSITIVE": 17368,
+        "NEUTRAL": 12181,
+        "NEGATIVE": 8542
+      }
+    },
+    "timkoornstra_tweets_equity_filtered": {
+      "crypto_rows_excluded": 552,
+      "retained_rows_before_dedup": 37539
+    }
+  },
+  "combined_raw_after_crypto_filter": 51249,
+  "dropped_short_or_noise": 1448,
+  "conflicting_label_rows_removed": 138,
+  "exact_and_canonical_dups_removed": 13067,
+  "tfidf_near_dups_removed": 1503,
+  "final_clean_unique_rows": 35093,
+  "zero_cross_split_leakage_verified": true,
+  "splits": {
+    "train": {
+      "path": "data/processed/train.csv",
+      "rows": 24565,
+      "sha256": "f7236608c3364e79492d915099a9b3e2db2553860147a61296906fbc80542b5c",
+      "label_distribution": {
+        "POSITIVE": 10698,
+        "NEUTRAL": 8323,
+        "NEGATIVE": 5544
+      },
+      "source_distribution": {
+        "timkoornstra_tweets": 15507,
+        "zeroshot_tfns": 7846,
+        "jb_financial_news": 1212
+      }
+    },
+    "val": {
+      "path": "data/processed/val.csv",
+      "rows": 5264,
+      "sha256": "7373a87036b18f9a3434438a43ba479a2b427eeba5796e60af46bca2251374d1",
+      "label_distribution": {
+        "POSITIVE": 2293,
+        "NEUTRAL": 1783,
+        "NEGATIVE": 1188
+      },
+      "source_distribution": {
+        "timkoornstra_tweets": 3323,
+        "zeroshot_tfns": 1681,
+        "jb_financial_news": 260
+      }
+    },
+    "test": {
+      "path": "data/processed/test.csv",
+      "rows": 5264,
+      "sha256": "6dda86cbae4d958fd8d04a855e16bd4f40562b263d6527772dcdcda214d74fe5",
+      "label_distribution": {
+        "POSITIVE": 2292,
+        "NEUTRAL": 1785,
+        "NEGATIVE": 1187
+      },
+      "source_distribution": {
+        "timkoornstra_tweets": 3324,
+        "zeroshot_tfns": 1682,
+        "jb_financial_news": 258
+      }
+    }
+  }
+}

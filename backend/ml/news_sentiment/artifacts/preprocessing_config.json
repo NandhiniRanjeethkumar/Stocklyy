@@ -1,0 +1,16 @@
+{
+  "module": "backend/ml/news_sentiment/preprocessing.py",
+  "function": "clean_financial_text",
+  "seed": 42,
+  "min_tokens": 3,
+  "min_alpha_chars": 10,
+  "max_length": 128,
+  "near_dup_cosine_threshold": 0.88,
+  "preserves_financial_tokens": [
+    "$CASHTAGS",
+    "tickers",
+    "percentages",
+    "currency_symbols",
+    "negations"
+  ]
+}

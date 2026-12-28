@@ -1,0 +1,51 @@
+sample_id,source_dataset,true_label,pred_label,pred_confidence,clean_text
+ns_014138,timkoornstra_tweets,NEUTRAL,POSITIVE,0.9936,$cerpq Could bounce from here
+ns_000685,zeroshot_tfns,NEUTRAL,POSITIVE,0.9928,$KDMN strong action this morning on volume.
+ns_015960,timkoornstra_tweets,NEUTRAL,POSITIVE,0.9921,$gm easy 20x from here to the moon 🚀🚀
+ns_014698,timkoornstra_tweets,NEUTRAL,POSITIVE,0.9914,$eeenf at open
+ns_008272,zeroshot_tfns,NEUTRAL,POSITIVE,0.99,"rolled $SMG Feb 115 calls up to 120, taking out $3.50"
+ns_016350,timkoornstra_tweets,NEUTRAL,POSITIVE,0.9899,$GYST nice day today closed at .071. Up 355% since I bought in.
+ns_034334,timkoornstra_tweets,NEGATIVE,NEUTRAL,0.9899,When Will Coronavirus-Hit Global Markets Heal? 12 Charts To Monitor
+ns_027602,timkoornstra_tweets,NEUTRAL,POSITIVE,0.989,"Levels 📊 Notes 📝 Trends 📈 $SPY $SPX ES_F Last post, I projected a bounce early in the week 📅 to 3132 to complete wave…"
+ns_027528,timkoornstra_tweets,NEGATIVE,NEUTRAL,0.9884,Latest On The Spread Of The Coronavirus Around The World
+ns_025050,timkoornstra_tweets,POSITIVE,NEUTRAL,0.9883,Great list of free investing resources: 1) Yahoo Finance - Most useful tabs: Summary Statistic…
+ns_018992,timkoornstra_tweets,NEUTRAL,POSITIVE,0.9877,$TTCM Now that was HOT!🔥Stocks that know all about NFTs Just the beginning! $HMBL
+ns_015008,timkoornstra_tweets,NEGATIVE,POSITIVE,0.9874,$EEENF Killed it again $INND is showing a strong pulse $PHIL nice and steady.
+ns_007508,zeroshot_tfns,POSITIVE,NEUTRAL,0.9873,NVIDIA : GPU-Powered Semi Simulation Snags Coveted Research Award NVIDIA Stock MarketScreener…
+ns_013985,timkoornstra_tweets,NEUTRAL,POSITIVE,0.9873,$BRLL if it breaks that resistance could see a nice run $WDLF $ILUS $UAMM $DRNK $AZFL $MDMP $EEENF $PNWW $AURI…
+ns_013671,timkoornstra_tweets,NEUTRAL,NEGATIVE,0.987,"$AMZN - Inc. currently at $3065.87, (-$114.20 ,-3.59%). Global Markets Slide On Mounting Ukraine Tensions."
+ns_028910,timkoornstra_tweets,POSITIVE,NEUTRAL,0.9866,"Nice print for $BRDS Size: 102620 Price: 1.25 Amount: $128,275.00 Time: 931 See more: Join to get REAL TIME prints. Runners 📈: Losers 📉: Gappers 🪜:"
+ns_031627,timkoornstra_tweets,POSITIVE,NEGATIVE,0.986,Tesco breaks its downward slide by cutting sales decline in half
+ns_030342,timkoornstra_tweets,NEGATIVE,POSITIVE,0.9855,Sales boost for new Morrisons chief David Potts as Tesco turnaround stalls
+ns_032678,timkoornstra_tweets,POSITIVE,NEUTRAL,0.9846,"Tonight at 7:30pm EST on the 's YouTube Channel: Social Media, FOMO, Penny Stocks, Diamond Hands & Cashi…"
+ns_004933,zeroshot_tfns,NEUTRAL,POSITIVE,0.9842,Global Trade Momentum Rises for First Time in Four Months
+ns_024235,timkoornstra_tweets,NEUTRAL,POSITIVE,0.9842,Flow Room (These are not alerts): $PYPL $110 calls bought 600x 02/25 exp $.37cents AT ASK BULLISH SPX orderflow options trading
+ns_024917,timkoornstra_tweets,POSITIVE,NEGATIVE,0.9836,GOOG lower trendline adjusted
+ns_000470,zeroshot_tfns,NEUTRAL,POSITIVE,0.9828,$FCX: Freeport-McMoRan builds on this week's strength
+ns_006296,zeroshot_tfns,NEGATIVE,NEUTRAL,0.9826,Japan declares state of emergency economy MarketScreener
+ns_027729,timkoornstra_tweets,NEUTRAL,POSITIVE,0.9822,long $srm $ray and $oxy as solana ecosystem plays currently
+ns_013224,timkoornstra_tweets,POSITIVE,NEGATIVE,0.9821,$AAPL max pain on puts
+ns_009736,zeroshot_tfns,NEUTRAL,POSITIVE,0.9821,These Stocks Could Bounce High in January and Beyond
+ns_019635,timkoornstra_tweets,POSITIVE,NEUTRAL,0.982,10k? $TSLA all day
+ns_026735,timkoornstra_tweets,NEGATIVE,POSITIVE,0.9819,"India among handful of countries projected to register positive growth rate amid the Covid-19 crisis, says RBI Governor"
+ns_017834,timkoornstra_tweets,NEUTRAL,POSITIVE,0.9814,$SEAC LONG 1k Shares for $1.46 >>> Will add 29K more when hits after this dip. Type : EARLY MILLION
+ns_024078,timkoornstra_tweets,POSITIVE,NEGATIVE,0.9813,fall but this is VERY LOW
+ns_013723,timkoornstra_tweets,POSITIVE,NEGATIVE,0.981,$AMZN stock is gonna tank tomorrow
+ns_013732,timkoornstra_tweets,NEGATIVE,POSITIVE,0.9808,$AMZN there you go bulls..just to lure you to buy calls and rugpull 🤣 😘
+ns_023727,timkoornstra_tweets,POSITIVE,NEUTRAL,0.9806,END added to our list of BEST STOCK PICKS - Trade Alerts will be sent to members.
+ns_004129,zeroshot_tfns,NEGATIVE,POSITIVE,0.9799,"EIA forecasts U.S. shale oil output to climb by 49,000 barrels a day in December"
+ns_012033,jb_financial_news,POSITIVE,NEUTRAL,0.9798,Joyce Lake DSO Project Achieves Environmental Assessment Milestone --
+ns_004232,zeroshot_tfns,NEUTRAL,NEGATIVE,0.9794,Eskom Yields Fall as Restructure Chief Says Debt Plan Days Away
+ns_024677,timkoornstra_tweets,NEUTRAL,NEGATIVE,0.9791,GM 1-week AltRank™ is down -76.59% to $GM GM LunarShare LunarCrush
+ns_026611,timkoornstra_tweets,POSITIVE,NEGATIVE,0.9789,"If you read 100 Baggers That Return 100-1 & 100 to 1 in the Stock Market to get even a 10x you are going to have the capacity to suffer (Tom Russo). As long as no leverage sit tight. $AMZN is down 15% since July, my $OXY"
+ns_030455,timkoornstra_tweets,POSITIVE,NEUTRAL,0.9787,SECâ€™s Clayton Signals Sympathy for Pleas of Private Equity-Backed Firms
+ns_014341,timkoornstra_tweets,NEUTRAL,NEGATIVE,0.9786,$DBMM Stocks StockMarket DigitalBrandMediaAndMarketingGroup releases Q2 EPS on In contrast to the Q1 Sales Tumbled by -49.626 % from $0 millions and from $0.00 per share.
+ns_007842,zeroshot_tfns,NEGATIVE,NEUTRAL,0.9785,Peter Thiel Divides Facebook Internally Over Ad Policy (Radio)
+ns_030503,timkoornstra_tweets,POSITIVE,NEGATIVE,0.9783,Selling otm puts on $SBUX
+ns_003231,zeroshot_tfns,NEGATIVE,POSITIVE,0.9777,China iron ore surges to over 4-month high as supply uncertainties loom
+ns_005916,zeroshot_tfns,NEUTRAL,NEGATIVE,0.9774,India's October 1-November 15 sugar output down 64% - industry body
+ns_010116,zeroshot_tfns,POSITIVE,NEUTRAL,0.9771,Twitter's First Billion-Dollar Quarter
+ns_008152,zeroshot_tfns,NEUTRAL,POSITIVE,0.9768,Record Year for the Iberchem Group With the Completion of Two Acquisitions in Flavors and 19% Growth in Revenues
+ns_003480,zeroshot_tfns,NEUTRAL,POSITIVE,0.9767,Consumer Cos Up On Optimism Ahead Of Holiday Shopping Kickoff -- Consumer Roundup economy MarketScreener…
+ns_031530,timkoornstra_tweets,NEUTRAL,POSITIVE,0.9767,System starting from Huge Position of strength: 1) $JPM Bank OpCo 160% LCR 2) Tons of Bank Capital - loaded Loan Loss Reserves built into Capital 3) Reopen Reflation Rebuild 4) RegRelief Coming on SLR (as per Powell) $XL
+ns_007640,zeroshot_tfns,NEUTRAL,POSITIVE,0.9766,"On 3/24 ScalpTrader took profits on remainder of $CVNA swing position for +90%, or +22 pts. Learn more and…"

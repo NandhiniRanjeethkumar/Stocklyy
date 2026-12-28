@@ -1,0 +1,67 @@
+{
+  "seed": 42,
+  "python_version": "3.13.5",
+  "platform": "macOS-15.3.1-arm64-arm-64bit-Mach-O",
+  "packages": {
+    "pandas": "3.1.1",
+    "numpy": "2.5.4",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "scipy": "1.18.1"
+  },
+  "input_sha256": {
+    "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/processed/multistock_panel_dataset.csv": "5b119e93a004576a4c057445fd558ca1c315eda109d521679dccd4c3199e5d4e",
+    "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_stock_data.csv": "c8328b115c9a25577bf084c69c46a4fa8163651eb662cbe21d87913af4adf47a",
+    "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_macro_data.csv": "355b2d541689a14ae9fae39c35b2f0dae18af1ffc09e19852c68687b1d493686",
+    "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/processed/adjusted_stock_data.csv": "34f4a16c89b305534d2bbf410c72499219117a8cd89b8d48c8a10cb64a55eb51",
+    "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/task12_8_2_remediation/model_features_X.csv": "a02e069d049434da61c00f01ce1de9b079acbd3b3c49836fe1281a1a44f61f6a",
+    "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/task12_8_2_remediation/targets_y.csv": "64dbbf2f411a00e1c07640fc71025cd1aac07cb79ca0f02afc49ff593289731e",
+    "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/task12_8_2_remediation/metadata.csv": "3ff035350ceba765b84396106f3915d21aa86d2a8d0e253daec3c00acb1a7ea1",
+    "backend/ml/technical_agent/experiments/task12_9_1_protocol_finalisation/primary_feature_set.json": "1d51cd1023e14e26e7d2763091e9d869b15c9f30b57a1b0f864d4e4c0a0e4026",
+    "backend/ml/technical_agent/experiments/task12_9_1_protocol_finalisation/macro_context_feature_set.json": "b3813fe3c34cd14c1bb1868df26879375f9aafb3d32d083106f1987634a08ed2",
+    "backend/ml/technical_agent/experiments/task12_9_1_protocol_finalisation/full_feature_ablation_set.json": "7055e19130d7c5b8b246dbd6fe49bb8aba6224c8e767eb32182b2d5e60fc7f92",
+    "backend/ml/technical_agent/experiments/task12_9_1_protocol_finalisation/walk_forward_fold_definitions.csv": "1f4f75e23d85a84a6181a3d5255ee01b5bab319bb93342492348e28cbf9c7dde"
+  },
+  "partition_distributions": [
+    {
+      "Split": "TRAIN",
+      "Rows": 17120,
+      "Target_5D_UP_Pct": 53.83,
+      "Target_3Class_DOWN_Pct": 25.59,
+      "Target_3Class_NEUTRAL_Pct": 41.8,
+      "Target_3Class_UP_Pct": 32.61
+    },
+    {
+      "Split": "PURGE_1",
+      "Rows": 50,
+      "Target_5D_UP_Pct": 82.0,
+      "Target_3Class_DOWN_Pct": 14.0,
+      "Target_3Class_NEUTRAL_Pct": 18.0,
+      "Target_3Class_UP_Pct": 68.0
+    },
+    {
+      "Split": "VAL",
+      "Rows": 3620,
+      "Target_5D_UP_Pct": 51.93,
+      "Target_3Class_DOWN_Pct": 27.46,
+      "Target_3Class_NEUTRAL_Pct": 39.81,
+      "Target_3Class_UP_Pct": 32.73
+    },
+    {
+      "Split": "PURGE_2",
+      "Rows": 50,
+      "Target_5D_UP_Pct": 70.0,
+      "Target_3Class_DOWN_Pct": 12.0,
+      "Target_3Class_NEUTRAL_Pct": 40.0,
+      "Target_3Class_UP_Pct": 48.0
+    },
+    {
+      "Split": "TEST",
+      "Rows": 3690,
+      "Target_5D_UP_Pct": 56.91,
+      "Target_3Class_DOWN_Pct": 24.66,
+      "Target_3Class_NEUTRAL_Pct": 39.24,
+      "Target_3Class_UP_Pct": 36.1
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+check_id,category,description,status,observed
+D-01,Scope_Isolation,"Zero edits to Markets.jsx, Fundamentals.jsx, Watchlist.jsx, backend formulas/contracts/DB, or TEST",PASS,git status clean on all excluded paths
+D-02,Upstream_Immutability,All 27 upstream datasets and Task 12.8-12.13 protocols unchanged,PASS,27/27 SHA-256 MATCH (mismatches: 0)
+D-03,Single_Source_Of_Truth,"Zero JS financial indicator or Base-100 calculations in technical frontend files",PASS,All values bound directly to backend API payloads
+D-04,Frontend_Lint_And_Build,"oxlint on technical+nav files and production vite build succeed cleanly",PASS,"0 errors / 0 warnings on 10 technical+nav files; vite build 2165 modules OK"
+D-05,Backend_Regression_Suite,"All technical core, API, watchlist CRUD, comparison, and fundamental/peer tests pass",PASS,"69/69 PASS (11 core + 58 backend tests, 0 failed/skipped)"
+D-06,Watchlist_And_Security_Flows,"JWT auth guard, 401/403 error mapping, empty/partial/total comparison failure UI",PASS,"Verified in WatchlistsSection.jsx, TechnicalAnalysis.jsx, technicalService.js"
+D-07,Live_Browser_Walkthrough,"Automated Chrome DevTools check against running Vite + FastAPI servers",BLOCKED_ENV,"Servers booted cleanly (8000 & 5173); Chrome DevToolsActivePort missing (ENOENT)"
+D-08,Deliverable_Completeness,"All 8 Task 12.27 deliverables created under task12_27_technical_frontend/",PASS,"8/8 files present and validated"

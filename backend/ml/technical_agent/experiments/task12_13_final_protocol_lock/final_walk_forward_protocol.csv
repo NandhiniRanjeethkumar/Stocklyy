@@ -1,0 +1,4 @@
+fold_name,train_start_date,train_end_date,train_unique_dates,train_rows,purge_start_date,purge_end_date,purge_dates,purge_rows,val_start_date,val_end_date,val_unique_dates,val_rows,horizon_purge_rule,evaluation_scope
+WF-Fold 1,2014-01-02,2017-07-07,856,8560,2017-07-10,2017-07-14,5,50,2017-07-17,2019-04-08,425,4250,5 master sessions purged (last train t+5 = 2017-07-14 < 2017-07-17),Pooled + Per-Stock (10 equities) + Fold Stability
+WF-Fold 2,2014-01-02,2019-04-08,1286,12860,2019-04-09,2019-04-15,5,50,2019-04-16,2020-12-31,421,4210,5 master sessions purged (last train t+5 = 2019-04-15 < 2019-04-16),Pooled + Per-Stock (10 equities) + Fold Stability
+WF-Fold 3 (Official VAL),2014-01-02,2020-12-31,1712,17120,2021-01-01,2021-01-07,5,50,2021-01-08,2022-06-24,362,3620,5 master sessions purged (last train t+5 = 2021-01-07 < 2021-01-08),Pooled + Per-Stock (10 equities) + Fold Stability

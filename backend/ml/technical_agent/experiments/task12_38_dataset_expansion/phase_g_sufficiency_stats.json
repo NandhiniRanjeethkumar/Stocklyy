@@ -1,0 +1,153 @@
+{
+  "max_allowed_dev_date": "2022-06-24",
+  "attempted_equities_total": 86,
+  "acquired_equities_nonempty": 79,
+  "failed_or_post_cutoff_probes": [
+    "CAIRN.NS",
+    "HDFC.NS",
+    "JIOFIN.NS",
+    "JPASSOCIAT.NS",
+    "MINDTREE.NS",
+    "RANBAXY.NS",
+    "TATAMOTORS.NS"
+  ],
+  "usable_modeling_companies_train_ge_252_val_362": 77,
+  "full_2014_plus_bhav_verified_companies": 68,
+  "total_cleaned_panel_rows_2010_to_cutoff": 229346,
+  "total_dev_panel_rows_2014_to_cutoff_usable": 157697,
+  "total_indices_acquired": 11,
+  "master_calendar_dates_2010_to_cutoff": 3073,
+  "master_calendar_dates_2014_to_cutoff": 2088,
+  "effective_independent_5d_calendar_blocks_2010_to_cutoff": 614.6,
+  "effective_independent_21d_calendar_blocks_2010_to_cutoff": 146.3,
+  "effective_independent_5d_calendar_blocks_2014_to_cutoff": 417.6,
+  "effective_independent_21d_calendar_blocks_2014_to_cutoff": 99.4,
+  "usable_5d_target_windows_2014_to_cutoff": 157312,
+  "usable_21d_target_windows_2014_to_cutoff": 156080,
+  "total_removed_holiday_or_invalid_rows": 507,
+  "total_corporate_action_rows_le_cutoff": 1367,
+  "usable_dev_trend_regimes": {
+    "SIDEWAYS": 77269,
+    "DOWNWARD": 28769,
+    "UPWARD": 50859,
+    "UNKNOWN": 800
+  },
+  "usable_dev_vol_regimes": {
+    "NORMAL": 103370,
+    "LOW": 35067,
+    "HIGH": 19020,
+    "UNKNOWN": 240
+  },
+  "missing_indices_summary": [
+    {
+      "symbol": "^NSEI",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 3073,
+      "observed_before_reconcile": 3060,
+      "patched_from_nse_archive": 10,
+      "remaining_missing_sessions": 3,
+      "missing_pct_after_clean": 0.0976,
+      "zero_volume_rows": 767
+    },
+    {
+      "symbol": "^INDIAVIX",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 3073,
+      "observed_before_reconcile": 3060,
+      "patched_from_nse_archive": 13,
+      "remaining_missing_sessions": 0,
+      "missing_pct_after_clean": 0.0,
+      "zero_volume_rows": 3073
+    },
+    {
+      "symbol": "^NSEBANK",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 3073,
+      "observed_before_reconcile": 3071,
+      "patched_from_nse_archive": 2,
+      "remaining_missing_sessions": 0,
+      "missing_pct_after_clean": 0.0,
+      "zero_volume_rows": 1907
+    },
+    {
+      "symbol": "^CNXIT",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 3073,
+      "observed_before_reconcile": 3071,
+      "patched_from_nse_archive": 2,
+      "remaining_missing_sessions": 0,
+      "missing_pct_after_clean": 0.0,
+      "zero_volume_rows": 1921
+    },
+    {
+      "symbol": "^CNXPHARMA",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 2804,
+      "observed_before_reconcile": 2802,
+      "patched_from_nse_archive": 2,
+      "remaining_missing_sessions": 0,
+      "missing_pct_after_clean": 0.0,
+      "zero_volume_rows": 29
+    },
+    {
+      "symbol": "^CNXAUTO",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 2693,
+      "observed_before_reconcile": 2681,
+      "patched_from_nse_archive": 12,
+      "remaining_missing_sessions": 0,
+      "missing_pct_after_clean": 0.0,
+      "zero_volume_rows": 971
+    },
+    {
+      "symbol": "^CNXFMCG",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 2804,
+      "observed_before_reconcile": 2791,
+      "patched_from_nse_archive": 13,
+      "remaining_missing_sessions": 0,
+      "missing_pct_after_clean": 0.0,
+      "zero_volume_rows": 29
+    },
+    {
+      "symbol": "^CNXENERGY",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 2804,
+      "observed_before_reconcile": 2792,
+      "patched_from_nse_archive": 12,
+      "remaining_missing_sessions": 0,
+      "missing_pct_after_clean": 0.0,
+      "zero_volume_rows": 29
+    },
+    {
+      "symbol": "^CNXMETAL",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 2693,
+      "observed_before_reconcile": 2681,
+      "patched_from_nse_archive": 12,
+      "remaining_missing_sessions": 0,
+      "missing_pct_after_clean": 0.0,
+      "zero_volume_rows": 971
+    },
+    {
+      "symbol": "^CNXINFRA",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 2939,
+      "observed_before_reconcile": 2927,
+      "patched_from_nse_archive": 0,
+      "remaining_missing_sessions": 12,
+      "missing_pct_after_clean": 0.4083,
+      "zero_volume_rows": 15
+    },
+    {
+      "symbol": "^CNXREALTY",
+      "asset_type": "INDEX",
+      "expected_sessions_since_inception": 2939,
+      "observed_before_reconcile": 2927,
+      "patched_from_nse_archive": 12,
+      "remaining_missing_sessions": 0,
+      "missing_pct_after_clean": 0.0,
+      "zero_volume_rows": 15
+    }
+  ]
+}

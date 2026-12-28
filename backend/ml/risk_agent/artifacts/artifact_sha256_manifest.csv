@@ -1,0 +1,3 @@
+artifact,workstream,method,path,sha256
+risk_vol_m3_gjr_lgbm_ensemble_h21.joblib,volatility_h21,M3_GJR_LGBM_Ensemble,/Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/backend/ml/risk_agent/artifacts/risk_vol_m3_gjr_lgbm_ensemble_h21.joblib,4b7c0f9a3c7f4247c2df2ecc781d82fe92c9c776b97f6248271ec4b62e97bcc6
+risk_tail_h5_alpha5_m1_gjr_garch_t_evt.joblib,tail_h5_alpha5,M1_GJR_GARCH_t_EVT,/Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/backend/ml/risk_agent/artifacts/risk_tail_h5_alpha5_m1_gjr_garch_t_evt.joblib,ef0c4b438c96f0b49d8f9aa1c6bb2066ec47932b9c2053a9f2be36aa72e74d35

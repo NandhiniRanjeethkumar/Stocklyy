@@ -1,0 +1,1007 @@
+{
+  "raw/actions/ACC_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:38.014525+00:00",
+    "sha256": "f5347ef5f7ee4d025aaf92dca5615b2f7580204278256a01631964c9be2420a9",
+    "source": "yfinance_actions:ACC.NS"
+  },
+  "raw/actions/ADANIENT_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:38.747164+00:00",
+    "sha256": "c4c7b014ef9ca7a5a23096847ff392ae9d17d00db650cfa63da0d61d5294decc",
+    "source": "yfinance_actions:ADANIENT.NS"
+  },
+  "raw/actions/ADANIPORTS_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:39.299826+00:00",
+    "sha256": "265bc808a6e48e6fd8cd8d5d9b654851ee2b6017901a814840f86de19dc385ea",
+    "source": "yfinance_actions:ADANIPORTS.NS"
+  },
+  "raw/actions/AMBUJACEM_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:39.760603+00:00",
+    "sha256": "39ee840af1ad9e88d2198464ce829e2cb6a47a77846ac01584908aa1b2fdbd90",
+    "source": "yfinance_actions:AMBUJACEM.NS"
+  },
+  "raw/actions/APOLLOHOSP_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:40.329200+00:00",
+    "sha256": "368891d4b18d3210bf1c34d4b24bd48d3444a28dea069be95f02681310cd32e3",
+    "source": "yfinance_actions:APOLLOHOSP.NS"
+  },
+  "raw/actions/ASIANPAINT_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:40.146538+00:00",
+    "sha256": "84a3b991465a4fc3989590a7a23751123877607db125f69b839dccd7f2e4b780",
+    "source": "yfinance_actions:ASIANPAINT.NS"
+  },
+  "raw/actions/AUROPHARMA_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:40.855540+00:00",
+    "sha256": "ccfc76ad5f109e316c59e6a5b786a4c86ef8c3c3787adbe3a75d08f0335e704e",
+    "source": "yfinance_actions:AUROPHARMA.NS"
+  },
+  "raw/actions/AXISBANK_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:41.365756+00:00",
+    "sha256": "2e827b6a64b1e27d7c0fa62e1ce14bdc9a4f267d5ad6be33e2c06a54804aa630",
+    "source": "yfinance_actions:AXISBANK.NS"
+  },
+  "raw/actions/BAJAJ-AUTO_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:41.785667+00:00",
+    "sha256": "6015fd75603eaaf823d638fe3f0ebd3ee3dfcf1521136383f51d08457c75a391",
+    "source": "yfinance_actions:BAJAJ-AUTO.NS"
+  },
+  "raw/actions/BAJAJFINSV_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:42.407624+00:00",
+    "sha256": "24d1b2ba4aa63cbb94fdded77dad5d3932fee3933e3b55887b62495dd19dc07d",
+    "source": "yfinance_actions:BAJAJFINSV.NS"
+  },
+  "raw/actions/BAJFINANCE_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:42.979619+00:00",
+    "sha256": "46978f5545c0a899e1d6b28619eb4edc91110ebbb18c807bc9ec059e66f4648f",
+    "source": "yfinance_actions:BAJFINANCE.NS"
+  },
+  "raw/actions/BANKBARODA_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:43.548978+00:00",
+    "sha256": "ef09f5a9c9e705a9c8a44f85b0f4ff7941ca4d5431a89c648170faf3d0a76fcb",
+    "source": "yfinance_actions:BANKBARODA.NS"
+  },
+  "raw/actions/BEL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:44.122319+00:00",
+    "sha256": "be5af2dd942d3af228a0f90b9a517fc708e698867cc6f29d9977ac018ff60fad",
+    "source": "yfinance_actions:BEL.NS"
+  },
+  "raw/actions/BHARTIARTL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:40.861292+00:00",
+    "sha256": "4d51e2ee3ca0619e06ec543cc47eec08acb9f8349ce73328950a628037d9e6f2",
+    "source": "yfinance_actions:BHARTIARTL.NS"
+  },
+  "raw/actions/BHEL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:44.656897+00:00",
+    "sha256": "44e422ac424fa15792801c10826c7aa38513ac49263ffef0bb9ebffb2a47131b",
+    "source": "yfinance_actions:BHEL.NS"
+  },
+  "raw/actions/BOSCHLTD_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:45.277276+00:00",
+    "sha256": "6e66f685614189358578089c849fc61f5c59bd52c3dad0361c50c02ca3b4acbb",
+    "source": "yfinance_actions:BOSCHLTD.NS"
+  },
+  "raw/actions/BPCL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:45.881040+00:00",
+    "sha256": "8acf957770b86ff8d5391dfaa5d3e1e9de540a82814ad8f86f81f636b2413a18",
+    "source": "yfinance_actions:BPCL.NS"
+  },
+  "raw/actions/BRITANNIA_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:46.454245+00:00",
+    "sha256": "7b5122f600e1d4c9b7c0690e2877a1e30557e938684fb3dc5b8fbd43ba0ba315",
+    "source": "yfinance_actions:BRITANNIA.NS"
+  },
+  "raw/actions/BSE_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:46.903162+00:00",
+    "sha256": "d7d1b034b5a0888f2345f7a6f19007232effd3c3c7f4f0b02d8b2f936c64d777",
+    "source": "yfinance_actions:BSE.NS"
+  },
+  "raw/actions/CIPLA_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:49.511062+00:00",
+    "sha256": "05260b05a33325d34be7220a51958daac8acc45f9407bbd3b6f4e409122df16d",
+    "source": "yfinance_actions:CIPLA.NS"
+  },
+  "raw/actions/COALINDIA_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:50.228008+00:00",
+    "sha256": "d516f79cd428bd232857284f7e9c633a850cbab4c5d21d99be15bd489044b64b",
+    "source": "yfinance_actions:COALINDIA.NS"
+  },
+  "raw/actions/DABUR_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:50.781694+00:00",
+    "sha256": "08a1a981a0814d80a5f8ca535564ed367f1e8e03c88aaba3ad84912fcd1531c7",
+    "source": "yfinance_actions:DABUR.NS"
+  },
+  "raw/actions/DIVISLAB_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:51.298228+00:00",
+    "sha256": "5660e9f5aa7b6a23b4a8fcc05c387e3a2851964d25a2bfd30c0fc0c4ba944126",
+    "source": "yfinance_actions:DIVISLAB.NS"
+  },
+  "raw/actions/DLF_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:51.914283+00:00",
+    "sha256": "fc32a7a8cfdca32013da9e2c0317a19691b877b567f7fc741f39773884f2bcd7",
+    "source": "yfinance_actions:DLF.NS"
+  },
+  "raw/actions/DRREDDY_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:52.560944+00:00",
+    "sha256": "88ab91dda7a52b64a2eca1774fc25a48f00bc40501632cd65b9dde896ddc2c98",
+    "source": "yfinance_actions:DRREDDY.NS"
+  },
+  "raw/actions/EICHERMOT_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:53.351992+00:00",
+    "sha256": "9bbb8acd1fa8b66a679f8e2934abb574587cda6eb691bd3b22971155287ba036",
+    "source": "yfinance_actions:EICHERMOT.NS"
+  },
+  "raw/actions/GAIL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:41.469690+00:00",
+    "sha256": "f3b718679c6997fa16b2a2793dd6e49d0bdbe59b5e0c2f09c44707e31b9eb463",
+    "source": "yfinance_actions:GAIL.NS"
+  },
+  "raw/actions/GODREJCP_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:54.290899+00:00",
+    "sha256": "f54f1f29431efcceaecb72373bced558fbdffff1f2333f94ce63ffddc38f4a13",
+    "source": "yfinance_actions:GODREJCP.NS"
+  },
+  "raw/actions/GRASIM_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:55.051865+00:00",
+    "sha256": "e1a15444eaee99238b544369243d5a0806bea84e46617687d5b16c3160d354fc",
+    "source": "yfinance_actions:GRASIM.NS"
+  },
+  "raw/actions/HCLTECH_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:55.517397+00:00",
+    "sha256": "a4a2ed73879d5ac3ae179991f66dd52547d25e6a37244dd826029d5a9fbf5876",
+    "source": "yfinance_actions:HCLTECH.NS"
+  },
+  "raw/actions/HDFCBANK_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:42.655807+00:00",
+    "sha256": "800c4d0176614916c12603a5666c940106114ebe3a608ed1742a81e6e56a77df",
+    "source": "yfinance_actions:HDFCBANK.NS"
+  },
+  "raw/actions/HDFCLIFE_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:43.179717+00:00",
+    "sha256": "5b6ac00969d7e7032b7aef836c329b9e69c6803e2808df50759cb552143d72e9",
+    "source": "yfinance_actions:HDFCLIFE.NS"
+  },
+  "raw/actions/HEROMOTOCO_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:56.641417+00:00",
+    "sha256": "a0505adc59350a872a40c41645310efdbd7c3f588c8e4e5a3d1e8c449be6e0f8",
+    "source": "yfinance_actions:HEROMOTOCO.NS"
+  },
+  "raw/actions/HINDALCO_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:57.219215+00:00",
+    "sha256": "dec0600efd765ce8e807ecef64aaabcbb50c30295372471d36303901b6b30ca6",
+    "source": "yfinance_actions:HINDALCO.NS"
+  },
+  "raw/actions/HINDPETRO_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:57.901059+00:00",
+    "sha256": "dca8e37f757b16265f75b775028b66bbb19fcdebf293d7fa48d5c89577e9f535",
+    "source": "yfinance_actions:HINDPETRO.NS"
+  },
+  "raw/actions/HINDUNILVR_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:43.707462+00:00",
+    "sha256": "3491299e12fc1fa67a728e05268b91ac2c7098be0bf952f47f7ac043c795b351",
+    "source": "yfinance_actions:HINDUNILVR.NS"
+  },
+  "raw/actions/ICICIBANK_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:44.050043+00:00",
+    "sha256": "6711e60d94d2b952b338dbda60062b232086a435a653998ff442063ee9beddf4",
+    "source": "yfinance_actions:ICICIBANK.NS"
+  },
+  "raw/actions/IDEA_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:58.642805+00:00",
+    "sha256": "6a763049d8f4d651c3056e0ad0e2fe8fe2f7315e340ff9efc0a00660f04f031b",
+    "source": "yfinance_actions:IDEA.NS"
+  },
+  "raw/actions/INDIGO_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:59.184983+00:00",
+    "sha256": "6cb1b934723725db603f7b990ab1ced87835fcc9369fc04c837ae2164a653242",
+    "source": "yfinance_actions:INDIGO.NS"
+  },
+  "raw/actions/INDUSINDBK_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:13:59.955715+00:00",
+    "sha256": "48302bbea58622ad093f601e6f897854108c560f13ee64b6a45fde31090d75cf",
+    "source": "yfinance_actions:INDUSINDBK.NS"
+  },
+  "raw/actions/INDUSTOWER_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:00.436777+00:00",
+    "sha256": "a26af9cde05ad67c346afb0335067722652599c984279d4c05efb580c31d7298",
+    "source": "yfinance_actions:INDUSTOWER.NS"
+  },
+  "raw/actions/INFY_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:44.580517+00:00",
+    "sha256": "eeff5e872b41310db577fde608564d4b0d883dc14da1a789a78dda22310476c9",
+    "source": "yfinance_actions:INFY.NS"
+  },
+  "raw/actions/IOC_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:01.045523+00:00",
+    "sha256": "647bcfa7b406a26c5b25c1901966d7bc8a33beb7a9dc5c37dc75c52c104be0b6",
+    "source": "yfinance_actions:IOC.NS"
+  },
+  "raw/actions/ITC_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:45.027518+00:00",
+    "sha256": "63825125611434abe4bd3732b7e1f492d85e979a174923f8bf94c53440fc528d",
+    "source": "yfinance_actions:ITC.NS"
+  },
+  "raw/actions/JSWSTEEL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:02.641740+00:00",
+    "sha256": "b631090aeed69bff04aa3318ed6d7a64a3daa7da3e22a70f7bffbf9d6d519eab",
+    "source": "yfinance_actions:JSWSTEEL.NS"
+  },
+  "raw/actions/KOTAKBANK_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:03.264094+00:00",
+    "sha256": "b1616b59202e8d5b028bbb0f8f346d09e25961883f10291a115be1b3b5847274",
+    "source": "yfinance_actions:KOTAKBANK.NS"
+  },
+  "raw/actions/LT_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:46.853029+00:00",
+    "sha256": "79fa2e7a21620f4e12450a8b4c5a2fd7d620d4c982680fd5b9989e2fd3e6a057",
+    "source": "yfinance_actions:LT.NS"
+  },
+  "raw/actions/LUPIN_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:03.767467+00:00",
+    "sha256": "0601d0ee2c67a91fc7b8be0631ec84d73e7200d8cc18d70f11048901f9cc31f6",
+    "source": "yfinance_actions:LUPIN.NS"
+  },
+  "raw/actions/M&M_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:04.345274+00:00",
+    "sha256": "47be998aa21495160e9be0b8a140af50c55fe8981cf3936fcdef967606f3e9f6",
+    "source": "yfinance_actions:M&M.NS"
+  },
+  "raw/actions/MARUTI_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:47.242026+00:00",
+    "sha256": "a912112a3878c95630545d4609d75499a4da1d1f068faf6284c6786f37c840e0",
+    "source": "yfinance_actions:MARUTI.NS"
+  },
+  "raw/actions/NESTLEIND_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:05.806921+00:00",
+    "sha256": "606703b6c5191c93d2776fb0ea0c7d57db4f666ae77b8c43dd25c63406f40eba",
+    "source": "yfinance_actions:NESTLEIND.NS"
+  },
+  "raw/actions/NMDC_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:06.255221+00:00",
+    "sha256": "8ece82a61f3e368f43f112a3eac090d6806bc128e099112bb7db9d33a772db6a",
+    "source": "yfinance_actions:NMDC.NS"
+  },
+  "raw/actions/NTPC_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:06.918029+00:00",
+    "sha256": "7a4b49eaf9027b29186974efc60da7c0967d03dbd987de8a0b51e634b2cfa054",
+    "source": "yfinance_actions:NTPC.NS"
+  },
+  "raw/actions/ONGC_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:07.559724+00:00",
+    "sha256": "d08aded575acd601f0ed3a3af46c1aa1164014559edce8a7ba35f48484645599",
+    "source": "yfinance_actions:ONGC.NS"
+  },
+  "raw/actions/PIDILITIND_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:08.256333+00:00",
+    "sha256": "a341d85f80dab9ac4be5c6baf5d083b169a9aaecdba25298f7014ff50dc88871",
+    "source": "yfinance_actions:PIDILITIND.NS"
+  },
+  "raw/actions/PNB_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:08.880881+00:00",
+    "sha256": "870f1dce141f10cee42348c94324b693673f693c7fb674ec41186c5e2027a547",
+    "source": "yfinance_actions:PNB.NS"
+  },
+  "raw/actions/POWERGRID_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:09.595419+00:00",
+    "sha256": "a44b66214b7abe29711950f9db7bb2a0efa830857324b06068a034056956bde0",
+    "source": "yfinance_actions:POWERGRID.NS"
+  },
+  "raw/actions/RELIANCE_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:48.106637+00:00",
+    "sha256": "d44f238034a240f9159011ac68b941676e379589a884c28d5bd0e55d2a46447c",
+    "source": "yfinance_actions:RELIANCE.NS"
+  },
+  "raw/actions/SAIL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:10.402917+00:00",
+    "sha256": "a851f3c6084417f714adc2835d8256ee979381afbcdac9eab6c538bfbea14767",
+    "source": "yfinance_actions:SAIL.NS"
+  },
+  "raw/actions/SBILIFE_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:10.931605+00:00",
+    "sha256": "cdf4b740cf39c45f2b2096574b6bebec3328101a8c7dbb7077523ef42bceefc5",
+    "source": "yfinance_actions:SBILIFE.NS"
+  },
+  "raw/actions/SBIN_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:48.475417+00:00",
+    "sha256": "dd8bfbe8ad004d11cfea71f34ba63591f95a514b67cd3385569dcac7ae579865",
+    "source": "yfinance_actions:SBIN.NS"
+  },
+  "raw/actions/SHREECEM_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:11.605217+00:00",
+    "sha256": "90c92613b036ef2bfd5cd65052c8788b3f45518875ef85943a78f00d1511a3cb",
+    "source": "yfinance_actions:SHREECEM.NS"
+  },
+  "raw/actions/SHRIRAMFIN_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:12.354498+00:00",
+    "sha256": "cf34c5ebd193b10d7db816144e830f2ab3ebc637be9322e4efaa4a03a3a807bf",
+    "source": "yfinance_actions:SHRIRAMFIN.NS"
+  },
+  "raw/actions/SIEMENS_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:12.925817+00:00",
+    "sha256": "ea8d4824b328ab49ed0c5a35bb80930d85ce783003f53588a8813020f7de6b3c",
+    "source": "yfinance_actions:SIEMENS.NS"
+  },
+  "raw/actions/SUNPHARMA_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:48.999638+00:00",
+    "sha256": "1144ba16f8dd55b416890f893029fdbaa79ccdd58c1e4d0876a9bdc898ef5636",
+    "source": "yfinance_actions:SUNPHARMA.NS"
+  },
+  "raw/actions/TATACONSUM_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:13.556127+00:00",
+    "sha256": "06cad534cde57e63f4f52fe1d9e04642f1ea733e085d3e4179a650efeae4c29a",
+    "source": "yfinance_actions:TATACONSUM.NS"
+  },
+  "raw/actions/TATASTEEL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:14.869064+00:00",
+    "sha256": "6d73168b87eae59674a7cbde1eb4838d4f97326b377f103a18e4a8d78cdd6a46",
+    "source": "yfinance_actions:TATASTEEL.NS"
+  },
+  "raw/actions/TCS_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:49.753950+00:00",
+    "sha256": "8e9d378c504cf39eca35da52e97ffa8e12ae9eeae1139c31c0896b810c6d1dee",
+    "source": "yfinance_actions:TCS.NS"
+  },
+  "raw/actions/TECHM_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:15.659489+00:00",
+    "sha256": "7c0f01d33ccb53d16d06bcb1ef259884636f30ce57eb5fe3661be7d7a2ab8cee",
+    "source": "yfinance_actions:TECHM.NS"
+  },
+  "raw/actions/TITAN_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:16.413224+00:00",
+    "sha256": "631bc929f21d13872808cd677a13846c20a0957ecf79e52d3539b34df8a023a1",
+    "source": "yfinance_actions:TITAN.NS"
+  },
+  "raw/actions/TMPV_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:17.148690+00:00",
+    "sha256": "5a87f2ebd67e3fa49d96d5b812ad73759c50ed285e82923cb96e4935b8a2acf9",
+    "source": "yfinance_actions:TMPV.NS"
+  },
+  "raw/actions/TRENT_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:17.661170+00:00",
+    "sha256": "f1e79a67d4a9f289d9196e072ee1e8aa6efc0c475480a210e5cee56286838029",
+    "source": "yfinance_actions:TRENT.NS"
+  },
+  "raw/actions/ULTRACEMCO_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:18.266909+00:00",
+    "sha256": "b6708a1b6fa087e4143fc45ddd34b81c98c6d202eb98cc0783f664e4404f3103",
+    "source": "yfinance_actions:ULTRACEMCO.NS"
+  },
+  "raw/actions/UPL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:18.713571+00:00",
+    "sha256": "7ca482a9d50b83676a40ccc4781db765d6f336fcfc63fbdbe16488f4b8eb6490",
+    "source": "yfinance_actions:UPL.NS"
+  },
+  "raw/actions/VEDL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:19.200004+00:00",
+    "sha256": "39f5f8abf97136dc037e5d2e874e3017d220e641b58cfcbd6a3cdf7d0314642e",
+    "source": "yfinance_actions:VEDL.NS"
+  },
+  "raw/actions/YESBANK_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:09:50.309422+00:00",
+    "sha256": "f293e529e01c8590eef68fb894ad81f36ce8410576da92cf7cae988a6e8c9874",
+    "source": "yfinance_actions:YESBANK.NS"
+  },
+  "raw/actions/ZEEL_NS_actions.csv": {
+    "acquired_utc": "2026-12-03T16:14:19.729175+00:00",
+    "sha256": "c785d3c4ef2b1f058fcff57f2db322b91dcfa2fda31512667591b41cfa8929f6",
+    "source": "yfinance_actions:ZEEL.NS"
+  },
+  "raw/equities/ACC_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:38.013455+00:00",
+    "sha256": "b0886f01acd8635255ba4e036a913d732aaaa3a247effa2003a05c2cbd561ac9",
+    "source": "yfinance:ACC.NS"
+  },
+  "raw/equities/ADANIENT_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:38.746095+00:00",
+    "sha256": "f8af8574cd257b5e75c5be7a27ef88a391201260c315070df54aa0ab5b630f4f",
+    "source": "yfinance:ADANIENT.NS"
+  },
+  "raw/equities/ADANIPORTS_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:39.298638+00:00",
+    "sha256": "5ef3c23e1bc4bc88e17a1dce4ac683d71d6f7da248fae6e91fbb76fd332642f5",
+    "source": "yfinance:ADANIPORTS.NS"
+  },
+  "raw/equities/AMBUJACEM_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:39.759450+00:00",
+    "sha256": "ef28df2730a5ae2391a4826f6e8539d6561fecaf3ad3eb3e7f2be631691335a4",
+    "source": "yfinance:AMBUJACEM.NS"
+  },
+  "raw/equities/APOLLOHOSP_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:40.328025+00:00",
+    "sha256": "a017d2025adb22aa3377529e7fda7221c631c02afe39b88ee36e22eb35f27fe4",
+    "source": "yfinance:APOLLOHOSP.NS"
+  },
+  "raw/equities/ASIANPAINT_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:40.145513+00:00",
+    "sha256": "f093b7491a6d5e733058e4046c644830f153d2dbe82be37e75196a4d3c368392",
+    "source": "yfinance:ASIANPAINT.NS"
+  },
+  "raw/equities/AUROPHARMA_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:40.854339+00:00",
+    "sha256": "3cd39d6448b8deccc3069308379ea49a9215067cea9f70b95917f8de7b652d4e",
+    "source": "yfinance:AUROPHARMA.NS"
+  },
+  "raw/equities/AXISBANK_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:41.364570+00:00",
+    "sha256": "a4ed68a77593a654ec4d9e787190c29b062447e3a04537ed2bfe555dd5da405c",
+    "source": "yfinance:AXISBANK.NS"
+  },
+  "raw/equities/BAJAJ-AUTO_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:41.784693+00:00",
+    "sha256": "203544fcc115f7d8e5e5833bf305eb61e71a08f4a074b1f296492fc14db19712",
+    "source": "yfinance:BAJAJ-AUTO.NS"
+  },
+  "raw/equities/BAJAJFINSV_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:42.406522+00:00",
+    "sha256": "958f5c8ae1a0e0b6a90dec39623efc7d4e0256145f95e7798f9c6366f0a6e1bf",
+    "source": "yfinance:BAJAJFINSV.NS"
+  },
+  "raw/equities/BAJFINANCE_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:42.978637+00:00",
+    "sha256": "0382108a32bb5b1a9ae77b015de73ad18194af3f55642edae599c7b95b66c9a0",
+    "source": "yfinance:BAJFINANCE.NS"
+  },
+  "raw/equities/BANKBARODA_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:43.547941+00:00",
+    "sha256": "63ad43f38f7aa43c1a9f020bec8b58ee1996b4a23491004f64bcb0bf3d4d49b3",
+    "source": "yfinance:BANKBARODA.NS"
+  },
+  "raw/equities/BEL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:44.121151+00:00",
+    "sha256": "9f44fe014ade3551fd6d4019c1b752f10ef50929162d240786e230d39ef5b7a9",
+    "source": "yfinance:BEL.NS"
+  },
+  "raw/equities/BHARTIARTL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:40.860172+00:00",
+    "sha256": "299c6d59da66385ab51b276a7f78d78851bcb62ed0804a6c63a07cce84f2e4d9",
+    "source": "yfinance:BHARTIARTL.NS"
+  },
+  "raw/equities/BHEL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:44.655624+00:00",
+    "sha256": "7f501cdfbf15c35de66086d8961c52e492fcb49a5acf3f2536ce112e5a402427",
+    "source": "yfinance:BHEL.NS"
+  },
+  "raw/equities/BOSCHLTD_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:45.276140+00:00",
+    "sha256": "84742c7a0f019b52499ce6a31bad64788f9ab1275a61594ce3a096634d4b3773",
+    "source": "yfinance:BOSCHLTD.NS"
+  },
+  "raw/equities/BPCL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:45.880097+00:00",
+    "sha256": "94788176664491c9b6cf414072d450374327ca96377e3e8176606090888ba1fc",
+    "source": "yfinance:BPCL.NS"
+  },
+  "raw/equities/BRITANNIA_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:46.453116+00:00",
+    "sha256": "8ef23de1fb12eb9cedd7c7715806c8385c02bbaf6fb958b056ef7ac0b3b8ac1e",
+    "source": "yfinance:BRITANNIA.NS"
+  },
+  "raw/equities/BSE_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:46.902044+00:00",
+    "sha256": "d6a6c0bbe8a94172dac4bb2e5eb4902e30ebd0fa6cdb300bf52efc519c77330e",
+    "source": "yfinance:BSE.NS"
+  },
+  "raw/equities/CIPLA_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:49.509884+00:00",
+    "sha256": "b8e98fac70a1e03962ff4d5aabfe563d9572d827ca8122367a74fc92791032dc",
+    "source": "yfinance:CIPLA.NS"
+  },
+  "raw/equities/COALINDIA_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:50.226848+00:00",
+    "sha256": "11690ef1abe5599e39d56167776c181d7e0c15287417c563c6a7d1c291510ab2",
+    "source": "yfinance:COALINDIA.NS"
+  },
+  "raw/equities/DABUR_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:50.780614+00:00",
+    "sha256": "08c4193bc49754fe8e781170ba949ed21faea4f42e8859d7a81cc623ad313d24",
+    "source": "yfinance:DABUR.NS"
+  },
+  "raw/equities/DIVISLAB_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:51.297194+00:00",
+    "sha256": "b8c7b9c741fff9ad6060732a00159a0102419110ec8c37e6f657116f9bfc5050",
+    "source": "yfinance:DIVISLAB.NS"
+  },
+  "raw/equities/DLF_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:51.913194+00:00",
+    "sha256": "90d079ee450d58cbf32c24c8ecf177a533e7c01a4b146e569436ef177325f26a",
+    "source": "yfinance:DLF.NS"
+  },
+  "raw/equities/DRREDDY_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:52.559759+00:00",
+    "sha256": "180d25d5e87f2cc4ae5c06082de9dc6bd037242f19ef77d2325cd61d5bc31644",
+    "source": "yfinance:DRREDDY.NS"
+  },
+  "raw/equities/EICHERMOT_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:53.350950+00:00",
+    "sha256": "b8eac767902c2fe0f631736d1799054f15ceb9b5857e2edeeaebb974f5eba3ae",
+    "source": "yfinance:EICHERMOT.NS"
+  },
+  "raw/equities/ETERNAL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:53.656516+00:00",
+    "sha256": "346a7e02ff6bc9bc2c7b9f61c4a4d28271c8b5f4c291ed966d4cc1a0bf0aeb63",
+    "source": "yfinance:ETERNAL.NS"
+  },
+  "raw/equities/GAIL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:41.468720+00:00",
+    "sha256": "546ee91e425730c2d10e7c4f266436dec566025409b1a86dc3447ecf6eba0f61",
+    "source": "yfinance:GAIL.NS"
+  },
+  "raw/equities/GODREJCP_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:54.289877+00:00",
+    "sha256": "9a571553fddfad6ef4b72f896df45274c2236a343015042ab1234e50fe5bcc61",
+    "source": "yfinance:GODREJCP.NS"
+  },
+  "raw/equities/GRASIM_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:55.050800+00:00",
+    "sha256": "ce9569ddb0c38fcc0acc54864acddbd4e7a30bba4f3c6f5ed1f132aa45170ee2",
+    "source": "yfinance:GRASIM.NS"
+  },
+  "raw/equities/HCLTECH_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:55.516263+00:00",
+    "sha256": "2746297f21576f17c6e86f043e23f531da6e86d1aed3fd2f8dce0e13e2472f4c",
+    "source": "yfinance:HCLTECH.NS"
+  },
+  "raw/equities/HDFCBANK_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:42.654428+00:00",
+    "sha256": "cbe4773a4a39889fd14134dd2abdd3681f782b77953f3c1837b1c528df799fa5",
+    "source": "yfinance:HDFCBANK.NS"
+  },
+  "raw/equities/HDFCLIFE_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:43.178443+00:00",
+    "sha256": "a675bd9ecad4d9f3a2cc3daa1008bd5ad4484dd6250edb2d2c4427ebc208b148",
+    "source": "yfinance:HDFCLIFE.NS"
+  },
+  "raw/equities/HEROMOTOCO_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:56.640291+00:00",
+    "sha256": "ece46206ecb24edf7305eff214860eff75ff17ce67a4fd4d1811dec995b029e3",
+    "source": "yfinance:HEROMOTOCO.NS"
+  },
+  "raw/equities/HINDALCO_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:57.218255+00:00",
+    "sha256": "701f06c2bd89662ae473151cd5ad27c7c79b0f835e50b5eaee6e956b48230769",
+    "source": "yfinance:HINDALCO.NS"
+  },
+  "raw/equities/HINDPETRO_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:57.899689+00:00",
+    "sha256": "2c7f752865a24afa633d16489b903013a046568da2ede5f94d7cbb90c639b880",
+    "source": "yfinance:HINDPETRO.NS"
+  },
+  "raw/equities/HINDUNILVR_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:43.706359+00:00",
+    "sha256": "4afc50722d1894f8f809b10a7248ce425f7f867f3e2fba99acffd18c16669616",
+    "source": "yfinance:HINDUNILVR.NS"
+  },
+  "raw/equities/ICICIBANK_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:44.049023+00:00",
+    "sha256": "b8ef5dc5568f44911d942a072a569a0cc0a8bd266faa523843d6ca0ff357f4c2",
+    "source": "yfinance:ICICIBANK.NS"
+  },
+  "raw/equities/IDEA_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:58.641635+00:00",
+    "sha256": "0c590a7f4f33f5bfd9a21dd5d8d6125409486100703eeb415f4c03bd607c97c1",
+    "source": "yfinance:IDEA.NS"
+  },
+  "raw/equities/INDIGO_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:59.183865+00:00",
+    "sha256": "238f3ecd3ea119d66272362c13566390620d32ee7f68f37eb1ab570e81924d6a",
+    "source": "yfinance:INDIGO.NS"
+  },
+  "raw/equities/INDUSINDBK_NS.csv": {
+    "acquired_utc": "2026-12-03T16:13:59.954535+00:00",
+    "sha256": "bc50cce1c6c4692d291a8b2e971c2f391a0caceebebbcb79b3024b07a2a5d45e",
+    "source": "yfinance:INDUSINDBK.NS"
+  },
+  "raw/equities/INDUSTOWER_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:00.435602+00:00",
+    "sha256": "722036d653737e0aec9aab79e19307c723efd76f70a98ade07995396420f2b09",
+    "source": "yfinance:INDUSTOWER.NS"
+  },
+  "raw/equities/INFY_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:44.579213+00:00",
+    "sha256": "1bec5c2c4299a0860da61aa0717ba82f6cebbf380c7cef087f639255dfc85ae6",
+    "source": "yfinance:INFY.NS"
+  },
+  "raw/equities/IOC_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:01.044323+00:00",
+    "sha256": "9d5c1d3ffb3b8a7340ad9a5b7fd608bb6b3fd23180cc992793a5d6db54215fad",
+    "source": "yfinance:IOC.NS"
+  },
+  "raw/equities/ITC_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:45.026530+00:00",
+    "sha256": "b5a91e77070992ca3224acb5f17f2282824c6d4348c1a43aab12459d64e3e505",
+    "source": "yfinance:ITC.NS"
+  },
+  "raw/equities/JSWSTEEL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:02.640784+00:00",
+    "sha256": "fd6d79cad4b3bfa22a229d562404c70e52cd32bf784926df93d408a325a1d6dc",
+    "source": "yfinance:JSWSTEEL.NS"
+  },
+  "raw/equities/KOTAKBANK_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:03.263051+00:00",
+    "sha256": "4c4c1e1dd15d570b15808c19a82478c1b0af49e588ec9210de3132a124923174",
+    "source": "yfinance:KOTAKBANK.NS"
+  },
+  "raw/equities/LT_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:46.851980+00:00",
+    "sha256": "143eafbc07d71e742bcd3555f73ddcb7d82f49c52c7c4c4197c6378047086b0e",
+    "source": "yfinance:LT.NS"
+  },
+  "raw/equities/LUPIN_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:03.766420+00:00",
+    "sha256": "23eb6d41703e4edc1b16a5e5fe0cc37f7b97ca681e94d4651829a60ce672ff1d",
+    "source": "yfinance:LUPIN.NS"
+  },
+  "raw/equities/M&M_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:04.344244+00:00",
+    "sha256": "6e4b502573b073df841c6c860839027651b352b6c5e6a799fb5215e33385a7e0",
+    "source": "yfinance:M&M.NS"
+  },
+  "raw/equities/MARUTI_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:47.240916+00:00",
+    "sha256": "6de5dd973670d8214ee009e8f20b6f7423ba6aca994f59fe2f738c0082828c74",
+    "source": "yfinance:MARUTI.NS"
+  },
+  "raw/equities/MAXHEALTH_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:04.817349+00:00",
+    "sha256": "9d01c43d5dc62daaba2e3dc9d439fab30b9a6f0a3097cd0381d64633a3101277",
+    "source": "yfinance:MAXHEALTH.NS"
+  },
+  "raw/equities/NESTLEIND_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:05.805805+00:00",
+    "sha256": "3368d305ee93090398c3d29d88a235c1bd8089c428705a0e486f717d8ee5ddaa",
+    "source": "yfinance:NESTLEIND.NS"
+  },
+  "raw/equities/NMDC_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:06.254081+00:00",
+    "sha256": "692721ad025361f2bb4e4aaefabf629b6bfc3e457b0a698f9c49edacd330aae8",
+    "source": "yfinance:NMDC.NS"
+  },
+  "raw/equities/NTPC_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:06.916977+00:00",
+    "sha256": "60740106c126a3bc559d737853cffa67317b149ee8f7695a39646b3a98990755",
+    "source": "yfinance:NTPC.NS"
+  },
+  "raw/equities/ONGC_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:07.558623+00:00",
+    "sha256": "da14f4bc7ab2bd29c7a736758f99e03935eaf6f1b8362b9aebbd6c5c02c3c858",
+    "source": "yfinance:ONGC.NS"
+  },
+  "raw/equities/PIDILITIND_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:08.255207+00:00",
+    "sha256": "3f7becdcec5a6c2e8ca6404e226870e39025c9cf412ebdd489ffe4239bb52daa",
+    "source": "yfinance:PIDILITIND.NS"
+  },
+  "raw/equities/PNB_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:08.879947+00:00",
+    "sha256": "ccc1e11e735c50b74065b6951e1b09987c885f3659325c2b4567e686f6e514d5",
+    "source": "yfinance:PNB.NS"
+  },
+  "raw/equities/POWERGRID_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:09.594373+00:00",
+    "sha256": "0d11a84cd9029cb5fbfb7f8c6c3e19ec8e98a3c82166753b047c7841aacf26f3",
+    "source": "yfinance:POWERGRID.NS"
+  },
+  "raw/equities/RELIANCE_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:48.105693+00:00",
+    "sha256": "158905ae46d1ff6a7008c466f6699e4ac049b57a1a5670a5e0eebae505504582",
+    "source": "yfinance:RELIANCE.NS"
+  },
+  "raw/equities/SAIL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:10.401812+00:00",
+    "sha256": "ce62929ab508ca8b2fc946eafa50f674f34d89e0fe52b96a09f899608f1070f7",
+    "source": "yfinance:SAIL.NS"
+  },
+  "raw/equities/SBILIFE_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:10.930188+00:00",
+    "sha256": "10901108e751d0e477f3e2a33c68e117da854f932ff89340014576b97ca7634d",
+    "source": "yfinance:SBILIFE.NS"
+  },
+  "raw/equities/SBIN_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:48.474352+00:00",
+    "sha256": "68ecb6f80f86dcb93cf01f70325fc65e8d74e8c00752ce8ad8ef446d41b89280",
+    "source": "yfinance:SBIN.NS"
+  },
+  "raw/equities/SHREECEM_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:11.604068+00:00",
+    "sha256": "eab4036cc898678c3028230c9dd0666dbf948e2343f65a063e600e227f08a10c",
+    "source": "yfinance:SHREECEM.NS"
+  },
+  "raw/equities/SHRIRAMFIN_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:12.353418+00:00",
+    "sha256": "4999988acc63c03c42ef5ea1bca8264e909d1dc3448e539810316e18df3d21cf",
+    "source": "yfinance:SHRIRAMFIN.NS"
+  },
+  "raw/equities/SIEMENS_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:12.924270+00:00",
+    "sha256": "49fb6f31ee113abc9ebdb94ac02f58f19da94304590b39d493ec4e76faed795e",
+    "source": "yfinance:SIEMENS.NS"
+  },
+  "raw/equities/SUNPHARMA_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:48.998524+00:00",
+    "sha256": "bd8b0af19d37e29a4202ee0e80157001dd21d077eafe0ef5e7f408a592532e77",
+    "source": "yfinance:SUNPHARMA.NS"
+  },
+  "raw/equities/TATACONSUM_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:13.554703+00:00",
+    "sha256": "7adc482e04768210b15af47826255d79a98d91a2e52aa95bd7c8e7359945f755",
+    "source": "yfinance:TATACONSUM.NS"
+  },
+  "raw/equities/TATASTEEL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:14.867650+00:00",
+    "sha256": "bf7b00e92bce3e9058e73bf2afa05ebcd73db9c4981faef1fafc9c51d344bdfb",
+    "source": "yfinance:TATASTEEL.NS"
+  },
+  "raw/equities/TCS_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:49.753008+00:00",
+    "sha256": "786abab8eecac38eea0470ef0c659bb7fbac021245c4df131e8d6cc7567b8b2a",
+    "source": "yfinance:TCS.NS"
+  },
+  "raw/equities/TECHM_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:15.658283+00:00",
+    "sha256": "936caf1e4be4afc557575515b21009a64bebfc1df7f96fabae2032f78149b3dc",
+    "source": "yfinance:TECHM.NS"
+  },
+  "raw/equities/TITAN_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:16.412149+00:00",
+    "sha256": "ff0e558b99c0f02dbb3d4e9aa96f20c848a075298f61408ed8791b7e7f9c8f3d",
+    "source": "yfinance:TITAN.NS"
+  },
+  "raw/equities/TMPV_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:17.147613+00:00",
+    "sha256": "c57ef9699d7c9539e076feb273a109c6bbbb1859e638e0e179c721c6847fc80d",
+    "source": "yfinance:TMPV.NS"
+  },
+  "raw/equities/TRENT_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:17.660034+00:00",
+    "sha256": "c0ffb3c2e51a717fb5e8a020d05537f43c1675b315e41938fee8561ebe351ba1",
+    "source": "yfinance:TRENT.NS"
+  },
+  "raw/equities/ULTRACEMCO_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:18.265831+00:00",
+    "sha256": "19919fbed594331cb8e9dae056f3aa7daed1931d2fa76e644741ac332108552e",
+    "source": "yfinance:ULTRACEMCO.NS"
+  },
+  "raw/equities/UPL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:18.712655+00:00",
+    "sha256": "6cfae36cd85cecc358dd8d96079996054be55139b077cc2941cf2c3f6d4c49ac",
+    "source": "yfinance:UPL.NS"
+  },
+  "raw/equities/VEDL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:19.198975+00:00",
+    "sha256": "2e77dbde9987cbd0de8d55ff21bdcd81f6105fb20ae9f2546f708fe90e0008c4",
+    "source": "yfinance:VEDL.NS"
+  },
+  "raw/equities/YESBANK_NS.csv": {
+    "acquired_utc": "2026-12-03T16:09:50.308427+00:00",
+    "sha256": "35a187f231909ddac301eb62a57cbd1951e4277b0fa4299f615cc4c8996c97bd",
+    "source": "yfinance:YESBANK.NS"
+  },
+  "raw/equities/ZEEL_NS.csv": {
+    "acquired_utc": "2026-12-03T16:14:19.728226+00:00",
+    "sha256": "83497c24ee15907c5836bceb3b88d18e9e1b83e8a1a50d7abcb6b8ac64440a1a",
+    "source": "yfinance:ZEEL.NS"
+  },
+  "raw/indices/CNXAUTO.csv": {
+    "acquired_utc": "2026-12-03T16:09:37.715890+00:00",
+    "sha256": "c469c0cb1fded91cb72af1e16c505c23d1af4412232322b7ea86ec9d5ca92f73",
+    "source": "yfinance:^CNXAUTO"
+  },
+  "raw/indices/CNXENERGY.csv": {
+    "acquired_utc": "2026-12-03T16:09:38.463561+00:00",
+    "sha256": "0ac9046f9ef8699398493f2a54820661f04a341030d40e812c24fd0d63cf117c",
+    "source": "yfinance:^CNXENERGY"
+  },
+  "raw/indices/CNXFMCG.csv": {
+    "acquired_utc": "2026-12-03T16:09:38.035638+00:00",
+    "sha256": "e6d2c33a37e0ec87ae256ea5e8db1e70bc9ef67d02dd0f1d0ba60ad12c538236",
+    "source": "yfinance:^CNXFMCG"
+  },
+  "raw/indices/CNXINFRA.csv": {
+    "acquired_utc": "2026-12-03T16:09:39.278147+00:00",
+    "sha256": "b6285ddb92f3961c3dcff0b317c02f4257273d2f5c225e220409647575ee3e36",
+    "source": "yfinance:^CNXINFRA"
+  },
+  "raw/indices/CNXIT.csv": {
+    "acquired_utc": "2026-12-03T16:09:36.954121+00:00",
+    "sha256": "48da37d4f803393ba53f67f3d22301a5f4cc827879ef3ddec8c25428fc32b699",
+    "source": "yfinance:^CNXIT"
+  },
+  "raw/indices/CNXMETAL.csv": {
+    "acquired_utc": "2026-12-03T16:09:38.951319+00:00",
+    "sha256": "4e99af3d9c20d3e0d001331817337f39839a4b718350d2859ff19d60a186dc4d",
+    "source": "yfinance:^CNXMETAL"
+  },
+  "raw/indices/CNXPHARMA.csv": {
+    "acquired_utc": "2026-12-03T16:09:37.333743+00:00",
+    "sha256": "dc42d9d8a3a3f19546de7b568e0916212c94cbfd10a658b6507bb4e89c3b0316",
+    "source": "yfinance:^CNXPHARMA"
+  },
+  "raw/indices/CNXREALTY.csv": {
+    "acquired_utc": "2026-12-03T16:09:39.547981+00:00",
+    "sha256": "dc592429e1939571b3886f4e99816ab2c81e2f4bdc7ec8212c4475702a225950",
+    "source": "yfinance:^CNXREALTY"
+  },
+  "raw/indices/INDIAVIX.csv": {
+    "acquired_utc": "2026-12-03T16:09:36.177216+00:00",
+    "sha256": "e88de63cd06cf97a4a9ab7e0fb18a62220a0192a186658033f575465ef73298b",
+    "source": "yfinance:^INDIAVIX"
+  },
+  "raw/indices/NSEBANK.csv": {
+    "acquired_utc": "2026-12-03T16:09:36.684790+00:00",
+    "sha256": "a08b3e75a7566d82510141c354ecf2c3085273eb5f09805aa6f980af8a7f7f1e",
+    "source": "yfinance:^NSEBANK"
+  },
+  "raw/indices/NSEI.csv": {
+    "acquired_utc": "2026-12-03T16:09:35.850241+00:00",
+    "sha256": "738f226e9a05c96d657c0f18a966db4add185011df5215a9835019992dbe8c3c",
+    "source": "yfinance:^NSEI"
+  },
+  "raw/nse_archive_days/ind_close_all_01012013.csv": {
+    "acquired_utc": "2026-12-03T16:14:46.597338+00:00",
+    "sha256": "f61e06229fef482b50752fae4c553ce82fb5bb17482ea065b42f43f6ff35c6ca",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012013.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_01012014.csv": {
+    "acquired_utc": "2026-12-03T16:14:46.777711+00:00",
+    "sha256": "511793b2a216b8aa8019aeb6cc0d226aac116a9784bfd15cdc38bd3bd9314b15",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012014.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_01012015.csv": {
+    "acquired_utc": "2026-12-03T16:14:47.679215+00:00",
+    "sha256": "071dfec43d234f072c2b9cb5d744ec81d29dbe76955d8b2e98058763e6284ae8",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012015.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_01012016.csv": {
+    "acquired_utc": "2026-12-03T16:14:48.089196+00:00",
+    "sha256": "d4e4fdd4b3e095893ad151ef0ce210efe8485a37898d3bce724ef33d7f9127d2",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012016.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_01012018.csv": {
+    "acquired_utc": "2026-12-03T16:14:52.579887+00:00",
+    "sha256": "f01eb4edb9942c593de854c90b03a14be2962c429626165e1e660c6730577839",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012018.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_01012019.csv": {
+    "acquired_utc": "2026-12-03T16:14:52.830901+00:00",
+    "sha256": "138d977142794b9cfe72cc102d80b2519c108613ee042ae7dd401d32eba1c4bc",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012019.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_01012020.csv": {
+    "acquired_utc": "2026-12-03T16:14:53.633446+00:00",
+    "sha256": "ba0bc17062d2dc879a6eda26d5b4b871c044a53d7e0c70ad204ef303a5b738ae",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012020.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_01012021.csv": {
+    "acquired_utc": "2026-12-03T16:14:54.047398+00:00",
+    "sha256": "01866d2da908f71f5ecec986f56a80fefd29b74b727860671329fcfe248fdf07",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012021.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_05052021.csv": {
+    "acquired_utc": "2026-12-03T16:14:54.809128+00:00",
+    "sha256": "5fa147cf5d6465ee1f4efc4bcdc5f0b0bb670afe9efbdb689d35fef0fc948c01",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_05052021.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_05072021.csv": {
+    "acquired_utc": "2026-12-03T16:14:57.073228+00:00",
+    "sha256": "903205e664bcc0c8556b445ecff14c1e4ca7dd3747c79e5855ec101583191fe4",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_05072021.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_11052021.csv": {
+    "acquired_utc": "2026-12-03T16:14:55.010604+00:00",
+    "sha256": "98131a479bbf54543441c41cfa4bd329c02b7e34c028256dc9fe7dd3e0765fb4",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_11052021.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_12082016.csv": {
+    "acquired_utc": "2026-12-03T16:14:48.269287+00:00",
+    "sha256": "a3333310cccde52d0d73fc666ae9cc9057e34683d5b3b287087cf12e4ed13ff1",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_12082016.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_14112020.csv": {
+    "acquired_utc": "2026-12-03T16:14:53.822656+00:00",
+    "sha256": "d04ccef4d7424f79a126eed1cef612c57506e2e8abba471dea8d4b62ab009dcd",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_14112020.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_15022021.csv": {
+    "acquired_utc": "2026-12-03T16:14:54.390117+00:00",
+    "sha256": "a76a51a6dc5cd08cb39260fbb713c4166e254a484756036943dbf757db0cce86",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_15022021.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_15042015.csv": {
+    "acquired_utc": "2026-12-03T16:14:47.896716+00:00",
+    "sha256": "5ba859ad340acbe89345b26e4e152bac2b18e165bbca3335b53f3bfddfa3f810",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_15042015.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_17022014.csv": {
+    "acquired_utc": "2026-12-03T16:14:47.007350+00:00",
+    "sha256": "d7826ccc0dc07a750d5473408cbb6632d14b0ea2e31e645509dc119f4e6007e1",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_17022014.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_17022021.csv": {
+    "acquired_utc": "2026-12-03T16:14:54.558182+00:00",
+    "sha256": "d06e09bdc66e455cc10916589d86b09e1972aeef9d8e0a0c56c7e71147495656",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_17022021.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_20052021.csv": {
+    "acquired_utc": "2026-12-03T16:14:55.218582+00:00",
+    "sha256": "ff465fdda1b8561f3c9c0f869acb5194831ac7f552aec68efd133b56ca356fd0",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_20052021.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_21052012.csv": {
+    "acquired_utc": "2026-12-03T16:14:46.197816+00:00",
+    "sha256": "e9ce49d1e5ae841b14d8bc724af58356ef89bce8e402cbc8f9544c5de1045afd",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_21052012.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_22012021.csv": {
+    "acquired_utc": "2026-12-03T16:14:54.238685+00:00",
+    "sha256": "a8750c7c8141400525e67c46679125f681ba8963b67ff7da0df02954de5c0cfb",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_22012021.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_25052021.csv": {
+    "acquired_utc": "2026-12-03T16:14:55.600963+00:00",
+    "sha256": "4409e3255b0f1052c7072ea9a5e70228649d5f51720f9e6652b479394003e57c",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_25052021.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_27102019.csv": {
+    "acquired_utc": "2026-12-03T16:14:53.114904+00:00",
+    "sha256": "bdd8f8d3c24806f1864b7339f5e7a57e5f6f8da347db2a6c4a50086878bafd18",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_27102019.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_28082012.csv": {
+    "acquired_utc": "2026-12-03T16:14:46.403197+00:00",
+    "sha256": "bbc11a534cb73b073a022d4ca97cf0fe4eec24b27583562c1246415d5ff71a56",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_28082012.csv"
+  },
+  "raw/nse_archive_days/ind_close_all_31052021.csv": {
+    "acquired_utc": "2026-12-03T16:14:55.863498+00:00",
+    "sha256": "a1c57aa2b3abccbd0cd782108ecb33c4d644bf37029e3bdc92fb366795416995",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_close_all_31052021.csv"
+  },
+  "raw/nse_reference/cm02JAN2014bhav.csv": {
+    "acquired_utc": "2026-12-03T16:09:35.174280+00:00",
+    "sha256": "869586209c129a507c089dd7868ef84ce21a12d5b814290a52879a672393a4fe",
+    "source": "https://nsearchives.nseindia.com/content/historical/EQUITIES/2014/JAN/cm02JAN2014bhav.csv.zip"
+  },
+  "raw/nse_reference/cm24JUN2022bhav.csv": {
+    "acquired_utc": "2026-12-03T16:09:35.372388+00:00",
+    "sha256": "58e5e4f00eb32931926ac833e7f8907e2a1d1e3dc95b3b57a97f1dca1d590876",
+    "source": "https://nsearchives.nseindia.com/content/historical/EQUITIES/2022/JUN/cm24JUN2022bhav.csv.zip"
+  },
+  "raw/nse_reference/ind_nifty100list.csv": {
+    "acquired_utc": "2026-12-03T16:09:34.291590+00:00",
+    "sha256": "0a53ad14c15e9ec258dc72117a8c0699546ec25f2d283c47d53412e2de8a06fc",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_nifty100list.csv"
+  },
+  "raw/nse_reference/ind_nifty50list.csv": {
+    "acquired_utc": "2026-12-03T16:09:34.206166+00:00",
+    "sha256": "f5ba4027d935ae72879d5c24bbebf0e8439ec8ed504ffdf4175fde69206244b3",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_nifty50list.csv"
+  },
+  "raw/nse_reference/ind_niftyautolist.csv": {
+    "acquired_utc": "2026-12-03T16:09:34.713207+00:00",
+    "sha256": "6dd41b7a227ceb08a6b957cbf81bd86c522a9c7f73c0c2f1a1b9e488440b32ed",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_niftyautolist.csv"
+  },
+  "raw/nse_reference/ind_niftybanklist.csv": {
+    "acquired_utc": "2026-12-03T16:09:34.380091+00:00",
+    "sha256": "eac5d4d5a1d9cfdbfceca604b274bcc999a1f1f36405263569cc2466ef55c64f",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_niftybanklist.csv"
+  },
+  "raw/nse_reference/ind_niftyenergylist.csv": {
+    "acquired_utc": "2026-12-03T16:09:34.985894+00:00",
+    "sha256": "05bd426d5c1564419afcdbe95c254c50102338fbc151f680c10b623ff9735a4f",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_niftyenergylist.csv"
+  },
+  "raw/nse_reference/ind_niftyfmcglist.csv": {
+    "acquired_utc": "2026-12-03T16:09:34.834934+00:00",
+    "sha256": "7a178fecd4813a44ef3916df9c48d7d280489e5ccd6a29682723a3e1a16104dd",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_niftyfmcglist.csv"
+  },
+  "raw/nse_reference/ind_niftyitlist.csv": {
+    "acquired_utc": "2026-12-03T16:09:34.467158+00:00",
+    "sha256": "22d3781a4d27ac42fb4d6d537c54341ea6afa62fda02509375c4243671eb7d60",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_niftyitlist.csv"
+  },
+  "raw/nse_reference/ind_niftypharmalist.csv": {
+    "acquired_utc": "2026-12-03T16:09:34.611052+00:00",
+    "sha256": "9013c84ddc85388dae3554d0e0cef4c56114e622d72ca2b0fdb3e544137a9f89",
+    "source": "https://nsearchives.nseindia.com/content/indices/ind_niftypharmalist.csv"
+  }
+}

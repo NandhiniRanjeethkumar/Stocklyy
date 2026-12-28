@@ -1,0 +1,7 @@
+Validation_Check,Status,Details
+Original Files Integrity (SHA-256),PASS,All 4 original raw/processed datasets match exact pre-remediation checksums.
+Feature Whitelist Schema,PASS,"Exactly 33 unique time-t features; strictly disjoint from targets, metadata, and Forward_* columns."
+Feature Manifest Completeness,PASS,"All 51 original columns documented; 33 TRUE features, 18 FALSE non-features."
+Feature-Safe Panel Reconciliation,PASS,"24,530 rows x 39 cols match original panel identically; 0 forbidden columns; 0 nulls."
+Separated X/y/Metadata Matrices,PASS,model_features_X.csv (24530x33) strictly isolated from targets_y.csv and metadata.csv.
+Safe Macro Preprocessing & AST Check,PASS,Zero backfill calls in AST; matches audited macro data; negative tests raise ValueError.

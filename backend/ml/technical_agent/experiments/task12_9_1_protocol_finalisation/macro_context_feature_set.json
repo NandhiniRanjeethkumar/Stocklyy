@@ -1,0 +1,36 @@
+{
+  "schema_version": "2.0.0",
+  "task": "Task 12.9.1 — Experimental Protocol Corrections and Final Lock",
+  "feature_group": "Group B — Macro Context Ablation Set",
+  "purpose": "Controlled secondary ablation adding IndiaVIX_Close (absolute volatility-index level) to the 15 Group A features to test whether the absolute VIX level adds predictive information on TRAIN + Walk-Forward VAL beyond Group A.",
+  "limitations": [
+    "IndiaVIX_Close is an absolute volatility-index level (Train mean 17.52, Val mean 19.10, Test mean 14.06), NOT stationary or ratio-normalised.",
+    "Identical across all 10 stocks on date t; can encode macro time/regime rather than stock-specific dynamics.",
+    "Evaluated strictly on TRAIN + Purged Walk-Forward VAL as a controlled ablation; prohibited from evaluating additional ML models on TEST or overriding Group A."
+  ],
+  "feature_count": 16,
+  "features": [
+    "Daily_Return",
+    "Log_Return",
+    "Intraday_Return",
+    "Price_Range",
+    "Close_to_SMA_10",
+    "Close_to_SMA_20",
+    "Close_to_SMA_50",
+    "RSI_14",
+    "ATR_Pct_14",
+    "BB_Width",
+    "BB_PctB",
+    "Vol_20D",
+    "Volume_Ratio_20",
+    "Nifty50_Return",
+    "IndiaVIX_Daily_Change",
+    "IndiaVIX_Close"
+  ],
+  "added_macro_level_feature": [
+    "IndiaVIX_Close"
+  ],
+  "diagnostic_metadata_only": [
+    "Macro_Imputed_Flag"
+  ]
+}

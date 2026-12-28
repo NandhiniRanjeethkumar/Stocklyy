@@ -1,0 +1,9 @@
+check_id,category,description,status,observed
+UX-01,Watchlist_Restructure,Multi-watchlist CRUD + Base-100 comparison + Technical Analysis buttons inside Watchlist.jsx,PASS,Implemented reusing Tasks 12.25 & 12.26 APIs; tested live on port 8000 (201/200)
+UX-02,Simplified_Technical_Page,"One MainStockForecastChart + 5 plain-English insights + collapsed View Technical Details + Back to Watchlist",PASS,"Replaced stacked sub-charts cleanly; zero JS indicator math"
+UX-03,Forecasting_Governance,"1W (5d) / 1M (21d) selectors present; live forecasting stays Validation Pending without mock values",PASS,"Honest Pending Walk-Forward Validation state; zero fake forecasts or metrics"
+UX-04,Mandatory_Disclaimer,"Shared MANDATORY_FORECAST_DISCLAIMER constant + reusable amber <ForecastDisclaimer /> + export & History guard",PASS,"Verified exact wording in forecastDisclaimer.js, ForecastDisclaimer.jsx, exportForecastReport.js, History.jsx"
+UX-05,Sidebar_Navigation,Removed standalone Technical link from sidebar while keeping /dashboard/technical route intact,PASS,"Sidebar matches Overview/Watchlist/Markets/Research/Fundamentals/History/Settings"
+UX-06,Live_Provider_API_Check,"Live /api/technical/analyze (RELIANCE 2y/5y, TCS 2y, INFY 2y) + watchlist CRUD/compare on port 8000",PASS,"All HTTP 200/201; RELIANCE 496/1236 bars, TCS 496, INFY 496, compare READY"
+UX-07,Tests_Lint_Build,"81/81 backend tests, full frontend oxlint (0 errors), Vite build (2167 modules), 27/27 SHA-256",PASS,"11 core + 70 backend tests OK; 0 new lint warnings; Chrome DevTools Port missing limits browser click-through"
+UX-08,Deliverables_Complete,All 8 Task 12.30 reports created and validated under task12_30_stockly_ux_redesign/,PASS,8/8 files present and validated

@@ -1,0 +1,5 @@
+model_id,model_name,model_family,license,val_accuracy,val_macro_f1,val_weighted_f1,pos_f1,neu_f1,neg_f1,train_time_sec,val_inference_time_sec,ms_per_sample,selected_champion
+finbert_pretrain_ft,FinBERT (yiyanghkust/finbert-pretrain) Fine-Tuned,finance_transformer,Apache-2.0,0.789134,0.776963,0.788598,0.816907,0.805719,0.708262,2097.402,29.5166,5.6073,True
+tfidf_linear_svm,TF-IDF + Linear SVM,classical_tfidf,Project-Owned (MIT corpus + BSD scikit-learn),0.731573,0.716205,0.731037,0.766826,0.753413,0.628375,0.7201,0.0714,0.0136,False
+tfidf_logreg,TF-IDF + Logistic Regression,classical_tfidf,Project-Owned (MIT corpus + BSD scikit-learn),0.728153,0.714656,0.728966,0.76231,0.752759,0.6289,2.3152,0.0692,0.0132,False
+tfidf_naive_bayes,TF-IDF + Naive Bayes,classical_tfidf,Project-Owned (MIT corpus + BSD scikit-learn),0.702508,0.685456,0.701627,0.738942,0.72919,0.588235,0.6201,0.0705,0.0134,False

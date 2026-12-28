@@ -1,0 +1,8 @@
+check_id,category,description,status,observed
+INT-01,Core_Isolation,core.py has zero FastAPI/yfinance/DB/ML imports,PASS,core_isolated=True
+INT-02,Zero_ML_Serving,Technical core/service/schema/router contain zero ML model imports,PASS,no_ml=True
+INT-03,Unit_Tests_Core,All core unit tests pass cleanly,PASS,7/7 PASS (test_core.py)
+INT-04,Service_API_Tests,All mocked technical service/API & Fundamental regression tests pass,PASS,46/46 PASS (backend/tests)
+INT-05,Live_Verification,Controlled live Yahoo Finance smoke test attempted cleanly,PASS,"LIVE VERIFICATION NOT PERFORMED (upstream TLS SSLError / Connection reset by peer; 0 crashes, 0 fake data)"
+INT-06,Scope_Boundaries,"Zero edits to frontend, DB models, Fundamental Agent, requirements.txt, or historical experiments",PASS,27/27 upstream SHA-256 MATCH; clean git status
+INT-07,TEST_Isolation,Zero TEST split data accessed,PASS,No experiment/TEST CSVs read

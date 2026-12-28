@@ -1,0 +1,18 @@
+operation,endpoint_or_target,http_or_result_status,latency_ms,cache_hit,notes
+Local Server Health Check,GET /health,200,40.09,N/A,FastAPI uvicorn startup ready on 127.0.0.1:8000
+OpenAPI Schema Check,GET /openapi.json,200,34.63,N/A,"18 routes registered including POST /api/technical/analyze"
+Unauthenticated Reject Check,POST /api/technical/analyze (no token),401,1.77,N/A,"Immediate JWT rejection prior to service invocation"
+Auth Login Latency,POST /auth/login,200,225.15,N/A,"PostgreSQL 18.6 query + argon2 verification + HS256 JWT issuance"
+Existing Stocks Endpoint,GET /stocks/history (RELIANCE 1mo),200,398.09,N/A,"Existing endpoint returned 20 live OHLCV records"
+Technical API First Call,POST /api/technical/analyze (RELIANCE.NS),200,469.71,FALSE,"Live yfinance 2y fetch (495 bars) + validation + 18 indicators"
+Technical API Second Ticker,POST /api/technical/analyze (TCS.NS),200,530.80,FALSE,"Live yfinance 2y fetch (495 bars) + validation + 18 indicators"
+Technical API Third Ticker,POST /api/technical/analyze (INFY.NS),200,436.28,FALSE,"Live yfinance 2y fetch (495 bars) + validation + 18 indicators"
+Technical API Repeat Call,POST /api/technical/analyze (RELIANCE.NS),200,23.22,TRUE,"In-memory 300s TTL cache hit (~20.2x speedup vs live fetch)"
+DNS Lookup query1.finance.yahoo.com,socket.getaddrinfo(443),OK,15.41,N/A,Resolved 6 IPs (IPv6 + IPv4 27.123.42/43.x)
+DNS Lookup query2.finance.yahoo.com,socket.getaddrinfo(443),OK,13.77,N/A,Resolved 6 IPs (IPv6 + IPv4 27.123.42/43.x)
+DNS Lookup finance.yahoo.com,socket.getaddrinfo(443),OK,72.93,N/A,Resolved 6 IPs (IPv6 + IPv4 27.123.42/43.x)
+TLS Handshake query2.finance.yahoo.com,ssl.create_default_context(443),TLSv1.3_OK,80.61,N/A,"TLSv1.3 (TLS_AES_128_GCM_SHA256), CN=*.www.yahoo.com, DigiCert Inc"
+TLS Handshake query1.finance.yahoo.com,ssl.create_default_context(443),TLSv1.3_OK,68.54,N/A,"TLSv1.3 (TLS_AES_128_GCM_SHA256), CN=*.www.yahoo.com, DigiCert Inc"
+Python requests HTTPS probe,query2.finance.yahoo.com,200,147.93,N/A,"HTTP 200 OK with strict SSL verification"
+Python curl_cffi (chrome) probe,query2.finance.yahoo.com,200,165.69,N/A,"HTTP 200 OK (yfinance underlying transport)"
+macOS system curl probe,query2.finance.yahoo.com,http=429 ssl_verify=0,116.67,N/A,"TLS valid (ssl_verify=0); Yahoo returned 429 on bare curl UA"

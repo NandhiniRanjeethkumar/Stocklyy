@@ -7,7 +7,6 @@ import DashboardLayout from "../components/DashboardLayout";
 import {
   searchStocks,
   getStockHistory,
-  createResearchTask,
   getCompanyProfile,
   getFinancialStatement,
 } from "../services/authService";
@@ -383,40 +382,21 @@ function Research() {
     loadFinancials,
   ]);
 
-  // Create a research task
-  const handleStartResearch = async () => {
-    if (!selectedStock || historicalData.length === 0) {
-      setError("Load historical data before starting research.");
+  // Launch the Supervisor Agent workflow with selected company prefilled
+  const handleStartResearch = () => {
+    if (!selectedStock) {
+      setError("Select a company before starting research.");
       return;
     }
 
-    try {
-      setResearchLoading(true);
-      setError("");
-
-      await createResearchTask({
-        company_name: selectedStock.company_name,
-        ticker: selectedStock.ticker,
-        market: selectedStock.market,
-        analysis_period: analysisPeriod,
-      });
-
-      setMessage(
-        "Research task created successfully. Historical data is available above."
-      );
-    } catch (err) {
-      if (err.response?.status === 401) {
-        logout();
-        return;
-      }
-
-      setError(
-        err.response?.data?.detail ||
-          "Unable to create research task."
-      );
-    } finally {
-      setResearchLoading(false);
-    }
+    setError("");
+    const params = new URLSearchParams({
+      symbol: selectedStock.ticker,
+      market: selectedStock.market || "NSE",
+      name: selectedStock.company_name || selectedStock.ticker,
+      period: analysisPeriod || "1y",
+    });
+    navigate(`/dashboard/supervisor?${params.toString()}`);
   };
 
   // Download all historical records as CSV
@@ -895,11 +875,9 @@ function Research() {
               <button
                 className="research-start-button"
                 onClick={handleStartResearch}
-                disabled={researchLoading || historyLoading}
+                disabled={historyLoading || !selectedStock}
               >
-                {researchLoading
-                  ? "Creating..."
-                  : "Create Research Task"}
+                Run in Supervisor Agent
               </button>
             </section>
 

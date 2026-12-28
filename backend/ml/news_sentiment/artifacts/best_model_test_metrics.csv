@@ -1,0 +1,2 @@
+model_id,model_name,model_version,test_rows,test_accuracy,test_macro_f1,test_weighted_f1,train_time_sec,test_inference_time_sec,test_ms_per_sample
+finbert_pretrain_ft,FinBERT (yiyanghkust/finbert-pretrain) Fine-Tuned,news-sentiment-v1.0,5264,0.787424,0.77691,0.787249,2097.402,30.4022,5.7755

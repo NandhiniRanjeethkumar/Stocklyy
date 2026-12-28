@@ -1,0 +1,552 @@
+{
+  "max_allowed_dev_date": "2022-06-24",
+  "adjusted_columns": [
+    "Date",
+    "Symbol",
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Adj_Close",
+    "Volume",
+    "Adjustment_Factor_k",
+    "Adj_Open",
+    "Adj_High",
+    "Adj_Low",
+    "Split_Factor_S",
+    "Adj_Volume",
+    "Dividends",
+    "Stock Splits"
+  ],
+  "raw_columns": [
+    "Date",
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Adj Close",
+    "Volume",
+    "Dividends",
+    "Stock Splits",
+    "Symbol"
+  ],
+  "raw_csv_files": [
+    "raw_HDFCBANK_NS.csv",
+    "raw_HINDUNILVR_NS.csv",
+    "raw_ICICIBANK_NS.csv",
+    "raw_INDIAVIX.csv",
+    "raw_INFY_NS.csv",
+    "raw_ITC_NS.csv",
+    "raw_LT_NS.csv",
+    "raw_MARUTI_NS.csv",
+    "raw_NSEI.csv",
+    "raw_RELIANCE_NS.csv",
+    "raw_SUNPHARMA_NS.csv",
+    "raw_TCS_NS.csv",
+    "raw_dividends.csv",
+    "raw_macro_data.csv",
+    "raw_splits.csv",
+    "raw_stock_data.csv"
+  ],
+  "num_companies": 10,
+  "symbols": [
+    "HDFCBANK.NS",
+    "HINDUNILVR.NS",
+    "ICICIBANK.NS",
+    "INFY.NS",
+    "ITC.NS",
+    "LT.NS",
+    "MARUTI.NS",
+    "RELIANCE.NS",
+    "SUNPHARMA.NS",
+    "TCS.NS"
+  ],
+  "total_adjusted_rows_le_cutoff": 23390,
+  "total_master_sessions_le_cutoff": 2339,
+  "master_min_date": "2013-01-01",
+  "master_max_date": "2022-06-24",
+  "modeling_dev_sessions_2014_to_cutoff": 2090,
+  "nsei_audit": {
+    "total_rows_le_cutoff": 2326,
+    "min_date": "2013-01-02",
+    "max_date": "2022-06-24",
+    "missing_dates_vs_master_all": 13,
+    "missing_dates_vs_dev_2014_plus": 11,
+    "sample_missing_dev_dates": [
+      "2014-02-17",
+      "2014-04-24",
+      "2014-10-15",
+      "2015-01-01",
+      "2015-04-15",
+      "2016-01-01",
+      "2016-08-12",
+      "2018-01-01",
+      "2019-01-01",
+      "2019-10-27",
+      "2020-11-14"
+    ],
+    "zero_volume_rows": 33,
+    "nan_close_rows": 0
+  },
+  "indiavix_audit": {
+    "total_rows_le_cutoff": 2324,
+    "min_date": "2013-01-01",
+    "max_date": "2022-06-24",
+    "missing_dates_vs_master_all": 15,
+    "missing_dates_vs_dev_2014_plus": 15,
+    "sample_missing_dev_dates": [
+      "2014-04-24",
+      "2014-10-15",
+      "2019-10-27",
+      "2020-01-01",
+      "2020-11-14",
+      "2021-01-01",
+      "2021-01-22",
+      "2021-02-15",
+      "2021-02-17",
+      "2021-05-05"
+    ],
+    "zero_volume_rows": 2324,
+    "nan_close_rows": 0,
+    "vix_min": 10.45,
+    "vix_median": 16.29,
+    "vix_p95": 28.43,
+    "vix_max": 83.61
+  },
+  "macro_file_columns": [
+    "Date",
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Adj Close",
+    "Volume",
+    "Dividends",
+    "Stock Splits",
+    "Symbol"
+  ],
+  "sector_index_files_present": false,
+  "total_splits_le_cutoff": 12,
+  "total_dividends_le_cutoff": 152,
+  "zero_volume_unique_dates": [
+    "2014-04-24",
+    "2014-10-15",
+    "2015-08-12"
+  ],
+  "zero_volume_total_rows": 21,
+  "yearly_nsei_vix_regimes": [
+    {
+      "year": "2014",
+      "sessions": 240,
+      "nsei_return_pct": 33.14,
+      "nsei_intraperiod_max_dd_pct": -6.5,
+      "nsei_realized_ann_vol_pct": 12.73,
+      "vix_mean": 17.14,
+      "vix_max": 37.71
+    },
+    {
+      "year": "2015",
+      "sessions": 244,
+      "nsei_return_pct": -5.35,
+      "nsei_intraperiod_max_dd_pct": -15.98,
+      "nsei_realized_ann_vol_pct": 16.44,
+      "vix_mean": 17.63,
+      "vix_max": 28.72
+    },
+    {
+      "year": "2016",
+      "sessions": 244,
+      "nsei_return_pct": 5.06,
+      "nsei_intraperiod_max_dd_pct": -11.66,
+      "nsei_realized_ann_vol_pct": 15.2,
+      "vix_mean": 16.61,
+      "vix_max": 25.97
+    },
+    {
+      "year": "2017",
+      "sessions": 248,
+      "nsei_return_pct": 28.75,
+      "nsei_intraperiod_max_dd_pct": -4.11,
+      "nsei_realized_ann_vol_pct": 9.02,
+      "vix_mean": 12.62,
+      "vix_max": 16.83
+    },
+    {
+      "year": "2018",
+      "sessions": 245,
+      "nsei_return_pct": 4.03,
+      "nsei_intraperiod_max_dd_pct": -14.55,
+      "nsei_realized_ann_vol_pct": 12.9,
+      "vix_mean": 15.07,
+      "vix_max": 21.36
+    },
+    {
+      "year": "2019",
+      "sessions": 241,
+      "nsei_return_pct": 12.75,
+      "nsei_intraperiod_max_dd_pct": -11.45,
+      "nsei_realized_ann_vol_pct": 13.87,
+      "vix_mean": 16.54,
+      "vix_max": 28.66
+    },
+    {
+      "year": "2020",
+      "sessions": 250,
+      "nsei_return_pct": 14.77,
+      "nsei_intraperiod_max_dd_pct": -38.44,
+      "nsei_realized_ann_vol_pct": 31.82,
+      "vix_mean": 26.88,
+      "vix_max": 83.61
+    },
+    {
+      "year": "2021",
+      "sessions": 248,
+      "nsei_return_pct": 23.79,
+      "nsei_intraperiod_max_dd_pct": -10.08,
+      "nsei_realized_ann_vol_pct": 15.66,
+      "vix_mean": 17.95,
+      "vix_max": 28.14
+    },
+    {
+      "year": "2022",
+      "sessions": 119,
+      "nsei_return_pct": -10.93,
+      "nsei_intraperiod_max_dd_pct": -16.47,
+      "nsei_realized_ann_vol_pct": 21.05,
+      "vix_mean": 21.42,
+      "vix_max": 31.98
+    }
+  ],
+  "per_symbol": [
+    {
+      "symbol": "HDFCBANK.NS",
+      "total_rows_le_cutoff": 2339,
+      "warmup_2013_rows": 249,
+      "train_rows": 1723,
+      "purge1_rows": 5,
+      "val_rows": 362,
+      "min_date": "2013-01-01",
+      "max_date": "2022-06-24",
+      "duplicate_dates": 0,
+      "missing_vs_master_calendar": 0,
+      "nan_counts": {
+        "Open": 0,
+        "High": 0,
+        "Low": 0,
+        "Close": 0,
+        "Volume": 0
+      },
+      "zero_volume_days": 2,
+      "bad_ohlc_rows": 0,
+      "daily_abs_logret_gt_15pct": 0,
+      "splits_le_cutoff": 1,
+      "dividends_le_cutoff": 10,
+      "split_continuity_checks": [
+        {
+          "date": "2019-09-19",
+          "split_ratio": 2.0,
+          "raw_prev_over_curr": 0.9935,
+          "adj_day_return": 0.0066
+        }
+      ]
+    },
+    {
+      "symbol": "HINDUNILVR.NS",
+      "total_rows_le_cutoff": 2339,
+      "warmup_2013_rows": 249,
+      "train_rows": 1723,
+      "purge1_rows": 5,
+      "val_rows": 362,
+      "min_date": "2013-01-01",
+      "max_date": "2022-06-24",
+      "duplicate_dates": 0,
+      "missing_vs_master_calendar": 0,
+      "nan_counts": {
+        "Open": 0,
+        "High": 0,
+        "Low": 0,
+        "Close": 0,
+        "Volume": 0
+      },
+      "zero_volume_days": 2,
+      "bad_ohlc_rows": 0,
+      "daily_abs_logret_gt_15pct": 1,
+      "splits_le_cutoff": 0,
+      "dividends_le_cutoff": 20,
+      "split_continuity_checks": []
+    },
+    {
+      "symbol": "ICICIBANK.NS",
+      "total_rows_le_cutoff": 2339,
+      "warmup_2013_rows": 249,
+      "train_rows": 1723,
+      "purge1_rows": 5,
+      "val_rows": 362,
+      "min_date": "2013-01-01",
+      "max_date": "2022-06-24",
+      "duplicate_dates": 0,
+      "missing_vs_master_calendar": 0,
+      "nan_counts": {
+        "Open": 0,
+        "High": 0,
+        "Low": 0,
+        "Close": 0,
+        "Volume": 0
+      },
+      "zero_volume_days": 2,
+      "bad_ohlc_rows": 0,
+      "daily_abs_logret_gt_15pct": 1,
+      "splits_le_cutoff": 2,
+      "dividends_le_cutoff": 9,
+      "split_continuity_checks": [
+        {
+          "date": "2014-12-04",
+          "split_ratio": 5.0,
+          "raw_prev_over_curr": 0.9907,
+          "adj_day_return": 0.0094
+        },
+        {
+          "date": "2017-06-20",
+          "split_ratio": 1.1,
+          "raw_prev_over_curr": 0.9966,
+          "adj_day_return": 0.0034
+        }
+      ]
+    },
+    {
+      "symbol": "INFY.NS",
+      "total_rows_le_cutoff": 2339,
+      "warmup_2013_rows": 249,
+      "train_rows": 1723,
+      "purge1_rows": 5,
+      "val_rows": 362,
+      "min_date": "2013-01-01",
+      "max_date": "2022-06-24",
+      "duplicate_dates": 0,
+      "missing_vs_master_calendar": 0,
+      "nan_counts": {
+        "Open": 0,
+        "High": 0,
+        "Low": 0,
+        "Close": 0,
+        "Volume": 0
+      },
+      "zero_volume_days": 2,
+      "bad_ohlc_rows": 0,
+      "daily_abs_logret_gt_15pct": 3,
+      "splits_le_cutoff": 3,
+      "dividends_le_cutoff": 20,
+      "split_continuity_checks": [
+        {
+          "date": "2014-12-02",
+          "split_ratio": 2.0,
+          "raw_prev_over_curr": 1.0227,
+          "adj_day_return": -0.0222
+        },
+        {
+          "date": "2015-06-15",
+          "split_ratio": 2.0,
+          "raw_prev_over_curr": 0.997,
+          "adj_day_return": 0.003
+        },
+        {
+          "date": "2018-09-04",
+          "split_ratio": 2.0,
+          "raw_prev_over_curr": 0.9728,
+          "adj_day_return": 0.0279
+        }
+      ]
+    },
+    {
+      "symbol": "ITC.NS",
+      "total_rows_le_cutoff": 2339,
+      "warmup_2013_rows": 249,
+      "train_rows": 1723,
+      "purge1_rows": 5,
+      "val_rows": 362,
+      "min_date": "2013-01-01",
+      "max_date": "2022-06-24",
+      "duplicate_dates": 0,
+      "missing_vs_master_calendar": 0,
+      "nan_counts": {
+        "Open": 0,
+        "High": 0,
+        "Low": 0,
+        "Close": 0,
+        "Volume": 0
+      },
+      "zero_volume_days": 2,
+      "bad_ohlc_rows": 0,
+      "daily_abs_logret_gt_15pct": 0,
+      "splits_le_cutoff": 1,
+      "dividends_le_cutoff": 12,
+      "split_continuity_checks": [
+        {
+          "date": "2016-07-01",
+          "split_ratio": 1.5,
+          "raw_prev_over_curr": 0.9733,
+          "adj_day_return": 0.0275
+        }
+      ]
+    },
+    {
+      "symbol": "LT.NS",
+      "total_rows_le_cutoff": 2339,
+      "warmup_2013_rows": 249,
+      "train_rows": 1723,
+      "purge1_rows": 5,
+      "val_rows": 362,
+      "min_date": "2013-01-01",
+      "max_date": "2022-06-24",
+      "duplicate_dates": 0,
+      "missing_vs_master_calendar": 0,
+      "nan_counts": {
+        "Open": 0,
+        "High": 0,
+        "Low": 0,
+        "Close": 0,
+        "Volume": 0
+      },
+      "zero_volume_days": 2,
+      "bad_ohlc_rows": 0,
+      "daily_abs_logret_gt_15pct": 1,
+      "splits_le_cutoff": 2,
+      "dividends_le_cutoff": 12,
+      "split_continuity_checks": [
+        {
+          "date": "2013-07-11",
+          "split_ratio": 1.5,
+          "raw_prev_over_curr": 0.9768,
+          "adj_day_return": 0.0237
+        },
+        {
+          "date": "2017-07-13",
+          "split_ratio": 1.5,
+          "raw_prev_over_curr": 0.9869,
+          "adj_day_return": 0.0133
+        }
+      ]
+    },
+    {
+      "symbol": "MARUTI.NS",
+      "total_rows_le_cutoff": 2339,
+      "warmup_2013_rows": 249,
+      "train_rows": 1723,
+      "purge1_rows": 5,
+      "val_rows": 362,
+      "min_date": "2013-01-01",
+      "max_date": "2022-06-24",
+      "duplicate_dates": 0,
+      "missing_vs_master_calendar": 0,
+      "nan_counts": {
+        "Open": 0,
+        "High": 0,
+        "Low": 0,
+        "Close": 0,
+        "Volume": 0
+      },
+      "zero_volume_days": 3,
+      "bad_ohlc_rows": 0,
+      "daily_abs_logret_gt_15pct": 1,
+      "splits_le_cutoff": 0,
+      "dividends_le_cutoff": 9,
+      "split_continuity_checks": []
+    },
+    {
+      "symbol": "RELIANCE.NS",
+      "total_rows_le_cutoff": 2339,
+      "warmup_2013_rows": 249,
+      "train_rows": 1723,
+      "purge1_rows": 5,
+      "val_rows": 362,
+      "min_date": "2013-01-01",
+      "max_date": "2022-06-24",
+      "duplicate_dates": 0,
+      "missing_vs_master_calendar": 0,
+      "nan_counts": {
+        "Open": 0,
+        "High": 0,
+        "Low": 0,
+        "Close": 0,
+        "Volume": 0
+      },
+      "zero_volume_days": 2,
+      "bad_ohlc_rows": 0,
+      "daily_abs_logret_gt_15pct": 0,
+      "splits_le_cutoff": 1,
+      "dividends_le_cutoff": 9,
+      "split_continuity_checks": [
+        {
+          "date": "2017-09-07",
+          "split_ratio": 2.0,
+          "raw_prev_over_curr": 1.0056,
+          "adj_day_return": -0.0056
+        }
+      ]
+    },
+    {
+      "symbol": "SUNPHARMA.NS",
+      "total_rows_le_cutoff": 2339,
+      "warmup_2013_rows": 249,
+      "train_rows": 1723,
+      "purge1_rows": 5,
+      "val_rows": 362,
+      "min_date": "2013-01-01",
+      "max_date": "2022-06-24",
+      "duplicate_dates": 0,
+      "missing_vs_master_calendar": 0,
+      "nan_counts": {
+        "Open": 0,
+        "High": 0,
+        "Low": 0,
+        "Close": 0,
+        "Volume": 0
+      },
+      "zero_volume_days": 2,
+      "bad_ohlc_rows": 0,
+      "daily_abs_logret_gt_15pct": 1,
+      "splits_le_cutoff": 1,
+      "dividends_le_cutoff": 12,
+      "split_continuity_checks": [
+        {
+          "date": "2013-07-29",
+          "split_ratio": 2.0,
+          "raw_prev_over_curr": 0.9814,
+          "adj_day_return": 0.019
+        }
+      ]
+    },
+    {
+      "symbol": "TCS.NS",
+      "total_rows_le_cutoff": 2339,
+      "warmup_2013_rows": 249,
+      "train_rows": 1723,
+      "purge1_rows": 5,
+      "val_rows": 362,
+      "min_date": "2013-01-01",
+      "max_date": "2022-06-24",
+      "duplicate_dates": 0,
+      "missing_vs_master_calendar": 0,
+      "nan_counts": {
+        "Open": 0,
+        "High": 0,
+        "Low": 0,
+        "Close": 0,
+        "Volume": 0
+      },
+      "zero_volume_days": 2,
+      "bad_ohlc_rows": 0,
+      "daily_abs_logret_gt_15pct": 0,
+      "splits_le_cutoff": 1,
+      "dividends_le_cutoff": 39,
+      "split_continuity_checks": [
+        {
+          "date": "2018-05-31",
+          "split_ratio": 2.0,
+          "raw_prev_over_curr": 1.0092,
+          "adj_day_return": -0.0091
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "task": "Task 12.3 Model Tournament",
+  "date": "2026-11-30T13:06:27.947303+00:00",
+  "winner": "K-Nearest Neighbours",
+  "features_used": [
+    "Daily_Return",
+    "Close_MA5_Ratio",
+    "Close_MA10_Ratio",
+    "Close_MA20_Ratio",
+    "Volatility_5",
+    "Price_Range",
+    "Intraday_Return",
+    "Volume_Change",
+    "Close_SMA50_Ratio",
+    "MACD",
+    "MACD_Signal",
+    "MACD_Hist",
+    "RSI_14",
+    "BB_Width",
+    "BB_PctB",
+    "Volatility_20",
+    "ATR_14_Ratio"
+  ],
+  "test_accuracy": 0.5128205128205128,
+  "test_balanced_accuracy": 0.5134388807069219,
+  "test_roc_auc": 0.5014596044603408
+}

@@ -1,0 +1,8 @@
+check_id,category,description,status,observed
+C2-01,Scope_Isolation,"Zero edits to frontend/, core.py formulas, legacy watchlist*, Fundamental Agent, or TEST",PASS,git status clean on all excluded paths
+C2-02,Upstream_Immutability,All 27 upstream datasets and Task 12.8-12.13 protocols unchanged,PASS,27/27 SHA-256 MATCH
+C2-03,Normalisation_Accuracy,Base-100 scaling across 40x price gap & missing-date non-fabrication verified,PASS,100.0 -> 125.0 parity + null preserved on holidays
+C2-04,Technical_Reuse,Reuses analyze_stock_technicals(include_series=True) with zero formula duplication,PASS,Verified SMA/EMA/RSI/MACD/Vol/Conditions inside comparison
+C2-05,Security_And_Failures,"JWT auth, foreign 404 isolation, partial/total provider failures & duplicate guards verified",PASS,401/404/200-partial/502 states verified
+C2-06,Full_Regression_Pass,"All core, CRUD, comparison, technical, and Fundamental/Peer tests passed",PASS,"69/69 PASS (11 core + 58 backend tests, 0 failed/skipped)"
+C2-07,Deliverable_Completeness,All 7 Task 12.26 deliverables created and verified,PASS,7/7 files present in task12_26_watchlist_comparison/

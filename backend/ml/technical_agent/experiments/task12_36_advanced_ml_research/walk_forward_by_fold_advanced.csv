@@ -1,0 +1,85 @@
+horizon,fold,method,N,MAE,RMSE,MASE
+5,WF-Fold 1,B0_Naive_Persistence,850,36.0598,87.2151,1.0
+5,WF-Fold 1,B1_Moving_Avg_MeanRev,850,39.3064,96.6319,1.09
+5,WF-Fold 1,M1_Shrunk_LogDrift_Conformal,850,36.0052,87.1161,0.9985
+5,WF-Fold 1,Ridge_Base22_LogRet,850,36.0319,88.737,0.9992
+5,WF-Fold 1,Ridge_Exp38_LogRet,850,35.9412,88.2877,0.9967
+5,WF-Fold 1,ElasticNet_Exp38_LogRet,850,36.1618,88.3539,1.0028
+5,WF-Fold 1,Huber_Exp38_VolAdj,850,35.956,88.5849,0.9971
+5,WF-Fold 1,RandomForest_Exp38_Reg,850,36.1199,88.0241,1.0017
+5,WF-Fold 1,LightGBM_Exp38_Reg,850,36.0513,87.6159,0.9998
+5,WF-Fold 1,XGBoost_Exp38_Reg,850,36.0691,87.7624,1.0003
+5,WF-Fold 1,LightGBM_Exp38_ResidVsM1,850,36.0944,87.6078,1.001
+5,WF-Fold 1,Ridge_AbsPrice_Target,850,1076.3745,2186.8917,29.8497
+5,WF-Fold 1,PerCompany_Ridge_Exp38,850,38.1066,92.2314,1.0568
+5,WF-Fold 1,PerCompany_LightGBM_Exp38,850,36.723,90.0293,1.0184
+5,WF-Fold 2,B0_Naive_Persistence,840,46.8049,103.7755,1.0
+5,WF-Fold 2,B1_Moving_Avg_MeanRev,840,50.336,109.7015,1.0754
+5,WF-Fold 2,M1_Shrunk_LogDrift_Conformal,840,46.907,103.872,1.0022
+5,WF-Fold 2,Ridge_Base22_LogRet,840,47.1149,104.1882,1.0066
+5,WF-Fold 2,Ridge_Exp38_LogRet,840,47.1041,104.3402,1.0064
+5,WF-Fold 2,ElasticNet_Exp38_LogRet,840,46.821,103.9812,1.0003
+5,WF-Fold 2,Huber_Exp38_VolAdj,840,48.5788,109.5485,1.0379
+5,WF-Fold 2,RandomForest_Exp38_Reg,840,47.1078,104.8147,1.0065
+5,WF-Fold 2,LightGBM_Exp38_Reg,840,46.9785,104.1862,1.0037
+5,WF-Fold 2,XGBoost_Exp38_Reg,840,47.0292,104.2457,1.0048
+5,WF-Fold 2,LightGBM_Exp38_ResidVsM1,840,47.0639,104.1231,1.0055
+5,WF-Fold 2,Ridge_AbsPrice_Target,840,1065.9428,1889.2031,22.7742
+5,WF-Fold 2,PerCompany_Ridge_Exp38,840,46.8592,104.4127,1.0012
+5,WF-Fold 2,PerCompany_LightGBM_Exp38,840,46.7885,103.7798,0.9996
+5,WF-Fold 3 (Official VAL),B0_Naive_Persistence,720,51.104,98.6297,1.0
+5,WF-Fold 3 (Official VAL),B1_Moving_Avg_MeanRev,720,54.832,104.4746,1.0729
+5,WF-Fold 3 (Official VAL),M1_Shrunk_LogDrift_Conformal,720,51.0269,98.8461,0.9985
+5,WF-Fold 3 (Official VAL),Ridge_Base22_LogRet,720,51.3805,99.48,1.0054
+5,WF-Fold 3 (Official VAL),Ridge_Exp38_LogRet,720,51.2996,98.5086,1.0038
+5,WF-Fold 3 (Official VAL),ElasticNet_Exp38_LogRet,720,51.2573,98.697,1.003
+5,WF-Fold 3 (Official VAL),Huber_Exp38_VolAdj,720,50.807,98.0449,0.9942
+5,WF-Fold 3 (Official VAL),RandomForest_Exp38_Reg,720,50.9891,96.8648,0.9978
+5,WF-Fold 3 (Official VAL),LightGBM_Exp38_Reg,720,51.2971,97.8948,1.0038
+5,WF-Fold 3 (Official VAL),XGBoost_Exp38_Reg,720,51.1054,97.7376,1.0
+5,WF-Fold 3 (Official VAL),LightGBM_Exp38_ResidVsM1,720,51.327,98.1695,1.0044
+5,WF-Fold 3 (Official VAL),Ridge_AbsPrice_Target,720,1205.2119,2094.4595,23.5835
+5,WF-Fold 3 (Official VAL),PerCompany_Ridge_Exp38,720,51.3028,99.5998,1.0039
+5,WF-Fold 3 (Official VAL),PerCompany_LightGBM_Exp38,720,52.7302,104.4647,1.0318
+21,WF-Fold 1,B0_Naive_Persistence,200,70.9796,168.1145,1.0
+21,WF-Fold 1,B1_Moving_Avg_MeanRev,200,85.2324,205.6703,1.2008
+21,WF-Fold 1,M1_Shrunk_LogDrift_Conformal,200,69.2233,166.881,0.9753
+21,WF-Fold 1,Ridge_Base22_LogRet,200,72.4712,177.8546,1.021
+21,WF-Fold 1,Ridge_Exp38_LogRet,200,74.5927,181.0307,1.0509
+21,WF-Fold 1,ElasticNet_Exp38_LogRet,200,73.9312,181.4874,1.0416
+21,WF-Fold 1,Huber_Exp38_VolAdj,200,73.2986,175.7731,1.0327
+21,WF-Fold 1,RandomForest_Exp38_Reg,200,80.1547,194.3192,1.1293
+21,WF-Fold 1,LightGBM_Exp38_Reg,200,78.7794,191.2152,1.1099
+21,WF-Fold 1,XGBoost_Exp38_Reg,200,75.3715,182.3858,1.0619
+21,WF-Fold 1,LightGBM_Exp38_ResidVsM1,200,78.3545,191.3879,1.1039
+21,WF-Fold 1,Ridge_AbsPrice_Target,200,1054.8085,2156.0224,14.8607
+21,WF-Fold 1,PerCompany_Ridge_Exp38,200,83.6316,201.2947,1.1782
+21,WF-Fold 1,PerCompany_LightGBM_Exp38,200,79.4404,198.0215,1.1192
+21,WF-Fold 2,B0_Naive_Persistence,200,99.453,194.949,1.0
+21,WF-Fold 2,B1_Moving_Avg_MeanRev,200,109.1306,238.1871,1.0973
+21,WF-Fold 2,M1_Shrunk_LogDrift_Conformal,200,100.5204,196.0968,1.0107
+21,WF-Fold 2,Ridge_Base22_LogRet,200,99.6312,201.3145,1.0018
+21,WF-Fold 2,Ridge_Exp38_LogRet,200,100.1414,201.3395,1.0069
+21,WF-Fold 2,ElasticNet_Exp38_LogRet,200,99.2834,200.3026,0.9983
+21,WF-Fold 2,Huber_Exp38_VolAdj,200,111.7332,223.3396,1.1235
+21,WF-Fold 2,RandomForest_Exp38_Reg,200,97.9232,198.6076,0.9846
+21,WF-Fold 2,LightGBM_Exp38_Reg,200,98.7204,199.9617,0.9926
+21,WF-Fold 2,XGBoost_Exp38_Reg,200,98.5703,199.1693,0.9911
+21,WF-Fold 2,LightGBM_Exp38_ResidVsM1,200,99.32,200.0501,0.9987
+21,WF-Fold 2,Ridge_AbsPrice_Target,200,1099.1778,1913.5943,11.0522
+21,WF-Fold 2,PerCompany_Ridge_Exp38,200,95.0015,193.0687,0.9552
+21,WF-Fold 2,PerCompany_LightGBM_Exp38,200,92.7861,177.7296,0.933
+21,WF-Fold 3 (Official VAL),B0_Naive_Persistence,170,97.1188,164.3913,1.0
+21,WF-Fold 3 (Official VAL),B1_Moving_Avg_MeanRev,170,107.087,182.447,1.1026
+21,WF-Fold 3 (Official VAL),M1_Shrunk_LogDrift_Conformal,170,97.5121,166.1165,1.004
+21,WF-Fold 3 (Official VAL),Ridge_Base22_LogRet,170,103.1482,173.8563,1.0621
+21,WF-Fold 3 (Official VAL),Ridge_Exp38_LogRet,170,102.4661,174.2629,1.0551
+21,WF-Fold 3 (Official VAL),ElasticNet_Exp38_LogRet,170,103.0377,175.7231,1.0609
+21,WF-Fold 3 (Official VAL),Huber_Exp38_VolAdj,170,104.4728,175.6499,1.0757
+21,WF-Fold 3 (Official VAL),RandomForest_Exp38_Reg,170,100.7523,170.1943,1.0374
+21,WF-Fold 3 (Official VAL),LightGBM_Exp38_Reg,170,101.6087,169.5293,1.0462
+21,WF-Fold 3 (Official VAL),XGBoost_Exp38_Reg,170,102.5402,171.7973,1.0558
+21,WF-Fold 3 (Official VAL),LightGBM_Exp38_ResidVsM1,170,102.1173,169.9173,1.0515
+21,WF-Fold 3 (Official VAL),Ridge_AbsPrice_Target,170,1211.0872,2083.8246,12.4702
+21,WF-Fold 3 (Official VAL),PerCompany_Ridge_Exp38,170,107.5241,190.3351,1.1071
+21,WF-Fold 3 (Official VAL),PerCompany_LightGBM_Exp38,170,118.2936,210.3815,1.218

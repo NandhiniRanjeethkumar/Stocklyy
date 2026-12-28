@@ -1,0 +1,49 @@
+Task 12.13 — Final Technical Agent Experiment Protocol Lock: Diagnostic & Verification Log
+==========================================================================================
+
+1. Scope & Compliance Verification
+- Task mode: Protocol design, documentation, and pre-training verification ONLY.
+- Model training executed: NONE (0 estimators fit, 0 scalers fit, 0 hyperparameters tuned).
+- TEST partition access: ZERO TEST rows or TEST target/prediction labels inspected or scored.
+- Upstream artifact preservation: Confirmed via SHA-256 verification before and after protocol creation.
+
+2. Upstream SHA-256 Integrity Check (All 8 Reference Files MATCH)
+- task12_8_multistock_acquisition/processed/multistock_panel_dataset.csv : 5b119e93a004576a4c057445fd558ca1c315eda109d521679dccd4c3199e5d4e [MATCH]
+- task12_8_multistock_acquisition/task12_8_2_remediation/model_features_X.csv : a02e069d049434da61c00f01ce1de9b079acbd3b3c49836fe1281a1a44f61f6a [MATCH]
+- task12_8_multistock_acquisition/task12_8_2_remediation/targets_y.csv      : 64dbbf2f411a00e1c07640fc71025cd1aac07cb79ca0f02afc49ff593289731e [MATCH]
+- task12_10_multistock_training/test_metrics.csv                          : fd3ad0a4dff2b6b6308b22da39b5fc03ca82e9a0b4eab8afac436693e477a6c1 [MATCH]
+- task12_10_multistock_training/champion_3c_group_a.joblib                : c9f2e1febd39dcd6f8f87505c3ff1dccc510158a5872e971ce98947177046ed6 [MATCH]
+- task12_11_three_class_diagnostics/task12_11_diagnostic_report.md        : 9dbcd2de64438f0fa8ff01609c0b4ec8c90e1079011cf26b337b48b3aa3453c5 [MATCH]
+- task12_12_target_robustness/task12_12_target_robustness_report.md       : b733e21e13a3cd0123df608f44475c39ab6e283ef32689dc7118e485f945f42c [MATCH]
+- task12_12_target_robustness/research_candidate_summary.csv              : 98ab825f57b6902f3cc63e7605a93373820156ad231dbeafa061b2665a76cc05 [MATCH]
+
+3. Target Specification Decisions (TRAIN & WF-Fold 1..3 Evidence Only)
+- Primary Target: C3_Vol60D_k0.50 (0.50 * Vol_60D * sqrt(5))
+  * TRAIN class balance: 24.60% DOWN / 43.61% NEUTRAL / 31.79% UP
+  * WF-Fold 1 NEUTRAL: 43.76% | WF-Fold 2 NEUTRAL: 44.96% | WF-Fold 3 (VAL): 26.66% DOWN / 41.38% NEUTRAL / 31.96% UP
+  * WF NEUTRAL range: 3.58 pp | VAL Vol_20D-quartile NEUTRAL spread: 10.21 pp (-55% vs C0's 22.93 pp)
+  * VAL label disagreement vs C0: 6.27%
+- Secondary Co-Registered Target: C7_Fixed_1.5pct (+/-1.5% fixed hurdle)
+  * TRAIN class balance: 27.28% DOWN / 38.13% NEUTRAL / 34.59% UP
+  * WF-Fold 1 NEUTRAL: 41.36% | WF-Fold 2 NEUTRAL: 33.73% | WF-Fold 3 (VAL): 29.28% DOWN / 36.19% NEUTRAL / 34.53% UP
+  * WF NEUTRAL range: 7.64 pp | Threshold CV: 0.00% | VAL Vol_20D-quartile spread: 5.97 pp
+- Excluded from Tournament (Documentation Sensitivity Only): C4_Vol126D_k0.50 (TRAIN 44.94% NEUTRAL, VAL 41.99%, WF range 5.23 pp, VAL quartile spread 5.91 pp).
+
+4. Group A Feature & Target-Coupling Audit (TRAIN 17,120 + VAL 3,620; Zero TEST)
+- Manifest columns parsed cleanly: 41 rows total (15 INCLUDED Group A + 1 IndiaVIX_Close + 1 Macro_Imputed_Flag + 16 level features + 2 Forward_* + 3 Target_* + 3 Date/Symbol/Split).
+- Exact feature match verified against task12_9_1_protocol_finalisation/primary_feature_set.json (15 features, exact set and column order).
+- Vol_60D excluded from feature matrix (prevents handing C3's threshold denominator directly to tree models).
+- Target-coupling audit (is_NEUTRAL correlation, TRAIN / VAL):
+  * C0 baseline: Vol_20D (+0.1399 / +0.1756), BB_Width (+0.1064 / +0.1239), ATR_Pct_14 (+0.0720 / +0.1241)
+  * C3 primary : Vol_20D (+0.0557 / +0.0627), BB_Width (+0.0381 / +0.0415), ATR_Pct_14 (+0.0333 / +0.0660) [-50% to -65% coupling]
+  * C7 fixed   : Vol_20D (-0.1053 / -0.0510), BB_Width (-0.0764 / -0.0297), ATR_Pct_14 (-0.1323 / -0.0565) [sign flips negative; physical dispersion signal]
+- Decision: Lock 15 Group A features intact for controlled comparison; mark Vol_20D, BB_Width, ATR_Pct_14 as INCLUDED_MONITORED and register one non-selecting 12-feature WF sensitivity diagnostic.
+
+5. Walk-Forward, Model Grid, Baseline, & Governance Checks
+- final_walk_forward_protocol.csv: 3 folds verified exact match vs task12_9_1_protocol_finalisation/walk_forward_fold_definitions.csv (max val_end_date = 2022-06-24; 5-session purge per fold).
+- final_model_protocol.csv: 14 fixed configs across 5 families (LogisticRegression x4, RandomForest x4, ExtraTrees x2, HistGradientBoosting x2, LightGBM x2); all random_state=42; TRAIN-only StandardScaler inside LR pipelines.
+- final_baseline_protocol.csv: 5 causal baselines verified cleanly (B_Majority, B_ClassFreq, B_DetMomentum_VolScaled, B_DetMomentum_Fixed1.5pct, B_Prev1D_SignMatch).
+- CSV schema fixes applied during audit:
+  * Cleaned wording in final_baseline_protocol.csv row 5 (B_Prev1D_SignMatch).
+  * Quoted field 11 comma in final_feature_manifest.csv row 17 (Macro_Imputed_Flag) so pandas parses all 41 rows cleanly.
+- Verdict: FINAL PROTOCOL READY FOR REVIEW

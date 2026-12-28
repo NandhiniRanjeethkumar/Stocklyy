@@ -4,21 +4,37 @@ import { useNavigate } from "react-router-dom";
 import { Clock } from "lucide-react";
 
 import DashboardLayout from "../components/DashboardLayout";
+import ForecastDisclaimer from "../components/technical/ForecastDisclaimer";
 
 import {
+  downloadResearchReportMarkdown,
   getResearchHistory,
   getResearchReport,
 } from "../services/authService";
+import { triggerBlobDownload } from "../utils/researchReportMarkdown";
+import { downloadPersistedReportPdf } from "../utils/researchReportPdf";
+import { getUserActivityHistory } from "../services/technicalService";
+
+const ACTIVITY_LABELS = {
+  COMPANY_SEARCHED: "Company Searched",
+  ADDED_TO_WATCHLIST: "Added to Watchlist",
+  TECHNICAL_ANALYSIS_VIEWED: "Technical Analysis Viewed",
+  WATCHLIST_COMPARISON_VIEWED: "Watchlist Comparison Viewed",
+};
 
 function History() {
   const navigate = useNavigate();
 
   const [history, setHistory] = useState([]);
+  const [activities, setActivities] = useState([]);
+  const [activeTab, setActiveTab] = useState("reports");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedReport, setSelectedReport] = useState(null);
   const [reportLoading, setReportLoading] = useState(false);
+  const [exportingMd, setExportingMd] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   const token = sessionStorage.getItem("access_token");
 
@@ -37,8 +53,12 @@ function History() {
         setLoading(true);
         setError("");
 
-        const data = await getResearchHistory();
-        setHistory(data);
+        const [taskData, actData] = await Promise.all([
+          getResearchHistory(),
+          getUserActivityHistory(50).catch(() => []),
+        ]);
+        setHistory(Array.isArray(taskData) ? taskData : []);
+        setActivities(Array.isArray(actData) ? actData : []);
 
       } catch (err) {
         if (err.response?.status === 401) {
@@ -144,6 +164,19 @@ function History() {
     );
   });
 
+  const filteredActivities = activities.filter((act) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase().trim();
+    const label = (ACTIVITY_LABELS[act.activity_type] || act.activity_type || "").toLowerCase();
+    return (
+      act.company_name?.toLowerCase().includes(q) ||
+      act.ticker?.toLowerCase().includes(q) ||
+      act.market?.toLowerCase().includes(q) ||
+      act.watchlist_name?.toLowerCase().includes(q) ||
+      label.includes(q)
+    );
+  });
+
   return (
     <DashboardLayout user={user} onLogout={logout}>
       <div className="dashboard-content">
@@ -153,62 +186,157 @@ function History() {
             <p className="eyebrow">YOUR WORKSPACE</p>
             <h1>Research History</h1>
             <p>
-              View and manage your previous stock research activities.
+              Separate views for completed AI research reports and tracked stock activity.
             </p>
           </div>
         </div>
 
-        <section className="research-history-section">
+        {/* Section Tabs */}
+        <div
+          role="tablist"
+          aria-label="Research History sections"
+          style={{
+            display: "flex",
+            gap: "8px",
+            marginBottom: "18px",
+            flexWrap: "wrap",
+          }}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "reports"}
+            onClick={() => setActiveTab("reports")}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "9px 16px",
+              borderRadius: "8px",
+              fontSize: "13px",
+              fontWeight: 600,
+              cursor: "pointer",
+              border:
+                activeTab === "reports"
+                  ? "1px solid rgba(198, 243, 107, 0.55)"
+                  : "1px solid #1f2937",
+              background: activeTab === "reports" ? "#c6f36b" : "#0f172a",
+              color: activeTab === "reports" ? "#0b1220" : "#cbd5e1",
+            }}
+          >
+            <span>Research Reports</span>
+            <span
+              style={{
+                fontSize: "11px",
+                padding: "1px 7px",
+                borderRadius: "999px",
+                background:
+                  activeTab === "reports"
+                    ? "rgba(11, 18, 32, 0.14)"
+                    : "#1e293b",
+                color: activeTab === "reports" ? "#0b1220" : "#94a3b8",
+              }}
+            >
+              {history.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "activity"}
+            onClick={() => setActiveTab("activity")}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "9px 16px",
+              borderRadius: "8px",
+              fontSize: "13px",
+              fontWeight: 600,
+              cursor: "pointer",
+              border:
+                activeTab === "activity"
+                  ? "1px solid rgba(56, 189, 248, 0.55)"
+                  : "1px solid #1f2937",
+              background:
+                activeTab === "activity" ? "rgba(56, 189, 248, 0.16)" : "#0f172a",
+              color: activeTab === "activity" ? "#e0f2fe" : "#cbd5e1",
+            }}
+          >
+            <span>Activity Log</span>
+            <span
+              style={{
+                fontSize: "11px",
+                padding: "1px 7px",
+                borderRadius: "999px",
+                background:
+                  activeTab === "activity"
+                    ? "rgba(56, 189, 248, 0.2)"
+                    : "#1e293b",
+                color: activeTab === "activity" ? "#bae6fd" : "#94a3b8",
+              }}
+            >
+              {activities.length}
+            </span>
+          </button>
+        </div>
+
+        {(history.length > 0 || activities.length > 0) && (
+          <div className="history-search-row" style={{ marginBottom: "16px" }}>
+            <input
+              type="search"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck="false"
+              name="history-search"
+              id="history-search"
+              placeholder={
+                activeTab === "reports"
+                  ? "Search research reports by company name or ticker..."
+                  : "Search activity log by company name or ticker..."
+              }
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+        )}
+
+        {activeTab === "reports" && (
+        <section className="research-history-section" role="tabpanel" aria-label="Research Reports">
           <div className="section-heading">
             <div>
-              <h2>My Research Activities</h2>
+              <h2>Research Reports</h2>
               <p>
-                Your personal research tasks and generated reports.
+                Your AI multi-agent research tasks and generated reports.
               </p>
             </div>
 
             <span className="history-count">
-              {filteredHistory.length} of {history.length} Tasks
+              {filteredHistory.length} of {history.length} Reports
             </span>
           </div>
 
-          {history.length > 0 && (
-            <div className="history-search-row">
-              <input
-                type="search"
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="off"
-                spellCheck="false"
-                name="history-search"
-                id="history-search"
-                placeholder="Search history by company name or ticker..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-          )}
-
           {loading ? (
             <div className="dashboard-message">
-              Loading your research history...
+              Loading your research reports...
             </div>
           ) : error ? (
             <div className="dashboard-error">{error}</div>
           ) : history.length === 0 ? (
             <div className="dashboard-message">
-              <h3>No research history yet</h3>
+              <h3>No research reports yet</h3>
               <p>
-                Your stock research activities will appear here
-                after you start researching a company.
+                Run a multi-agent analysis in Supervisor Agent to generate your first report.
               </p>
-              <button onClick={() => navigate("/dashboard/research")}>
-                Start New Research
+              <button onClick={() => navigate("/dashboard/supervisor")}>
+                Open Supervisor Agent
               </button>
             </div>
           ) : filteredHistory.length === 0 ? (
             <div className="dashboard-message">
-              <p>No research tasks matching "{searchQuery}".</p>
+              <p>No research reports matching "{searchQuery}".</p>
             </div>
           ) : (
             <div className="research-table-wrapper">
@@ -226,55 +354,162 @@ function History() {
                 </thead>
 
                 <tbody>
-                  {filteredHistory.map((task) => (
-                    <tr key={task.task_id}>
-                      <td>
-                        <div className="company-cell">
-                          <strong>{task.company_name}</strong>
-                          <span>{task.ticker}</span>
-                        </div>
-                      </td>
+                  {filteredHistory.map((task) => {
+                    const supervisorParams = new URLSearchParams({
+                      symbol: task.ticker || "",
+                      market: task.market || "NSE",
+                      name: task.company_name || task.ticker || "",
+                    }).toString();
 
-                      <td>{task.market}</td>
-                      <td>{task.analysis_period}</td>
-                      <td>{formatDate(task.started_at)}</td>
-
-                      <td>
-                        {task.data_retrieved_at ? (
-                          <div className="history-retrieval-cell">
-                            <Clock size={13} className="history-retrieval-icon" />
-                            <span>{formatRetrievedAt(task.data_retrieved_at)}</span>
+                    return (
+                      <tr key={task.task_id}>
+                        <td>
+                          <div className="company-cell">
+                            <strong>{task.company_name}</strong>
+                            <span>{task.ticker}</span>
                           </div>
-                        ) : (
-                          <span className="history-not-retrieved">—</span>
-                        )}
-                      </td>
+                        </td>
 
+                        <td>{task.market}</td>
+                        <td>{task.analysis_period}</td>
+                        <td>{formatDate(task.started_at)}</td>
+
+                        <td>
+                          {task.data_retrieved_at ? (
+                            <div className="history-retrieval-cell">
+                              <Clock size={13} className="history-retrieval-icon" />
+                              <span>{formatRetrievedAt(task.data_retrieved_at)}</span>
+                            </div>
+                          ) : (
+                            <span className="history-not-retrieved">Not Available</span>
+                          )}
+                        </td>
+
+                        <td>
+                          <span
+                            className={`research-status ${getStatusClass(
+                              task.status
+                            )}`}
+                          >
+                            {task.status}
+                          </span>
+                          {task.status === "PENDING" && (
+                            <div
+                              style={{
+                                marginTop: "4px",
+                                fontSize: "11px",
+                                color: "#94a3b8",
+                                maxWidth: "210px",
+                                lineHeight: 1.35,
+                              }}
+                            >
+                              Legacy task placeholder — no report was generated.
+                            </div>
+                          )}
+                        </td>
+
+                        <td>
+                          {task.status === "COMPLETED" ? (
+                            <button
+                              className="report-button"
+                              onClick={() => openReport(task.task_id)}
+                              disabled={reportLoading}
+                            >
+                              View Report
+                            </button>
+                          ) : task.status === "PENDING" ? (
+                            <button
+                              type="button"
+                              className="report-button"
+                              style={{
+                                background: "#c6f36b",
+                                color: "#0b1220",
+                                fontWeight: 600,
+                              }}
+                              onClick={() =>
+                                navigate(`/dashboard/supervisor?${supervisorParams}`)
+                              }
+                            >
+                              Run in Supervisor Agent
+                            </button>
+                          ) : (
+                            <span className="report-unavailable">
+                              Not available
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+        )}
+
+        {error && !loading && activeTab === "activity" && (
+          <div className="dashboard-error">{error}</div>
+        )}
+
+        {/* Recent Stock Activity (Searches, Watchlist Additions, Technical & Comparison Views) */}
+        {activeTab === "activity" && (
+        <section className="research-history-section" role="tabpanel" aria-label="Activity Log">
+          <div className="section-heading">
+            <div>
+              <h2>Recent Stock Activity</h2>
+              <p>
+                Tracked company searches, watchlist additions, technical views, and comparisons
+                (separate from AI research reports).
+              </p>
+            </div>
+
+            <span className="history-count">
+              {filteredActivities.length} of {activities.length} Events
+            </span>
+          </div>
+
+          {loading ? (
+            <div className="dashboard-message">Loading recent activity...</div>
+          ) : activities.length === 0 ? (
+            <div className="dashboard-message">
+              <p>
+                No search or watchlist activity recorded yet. Search a stock or add companies in
+                Watchlist to see activity here.
+              </p>
+            </div>
+          ) : filteredActivities.length === 0 ? (
+            <div className="dashboard-message">
+              <p>No activity events matching "{searchQuery}".</p>
+            </div>
+          ) : (
+            <div className="research-table-wrapper">
+              <table className="research-table">
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Ticker</th>
+                    <th>Market</th>
+                    <th>Activity</th>
+                    <th>Watchlist</th>
+                    <th>Date &amp; Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredActivities.map((act) => (
+                    <tr key={act.activity_id}>
                       <td>
-                        <span
-                          className={`research-status ${getStatusClass(
-                            task.status
-                          )}`}
-                        >
-                          {task.status}
+                        <strong>{act.company_name}</strong>
+                      </td>
+                      <td>{act.ticker}</td>
+                      <td>{act.market || "—"}</td>
+                      <td>
+                        <span className="research-status status-completed">
+                          {ACTIVITY_LABELS[act.activity_type] || act.activity_type}
                         </span>
                       </td>
-
-                      <td>
-                        {task.status === "COMPLETED" ? (
-                          <button
-                            className="report-button"
-                            onClick={() => openReport(task.task_id)}
-                            disabled={reportLoading}
-                          >
-                            View Report
-                          </button>
-                        ) : (
-                          <span className="report-unavailable">
-                            Not available
-                          </span>
-                        )}
-                      </td>
+                      <td>{act.watchlist_name || "—"}</td>
+                      <td>{formatRetrievedAt(act.created_at)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -282,9 +517,6 @@ function History() {
             </div>
           )}
         </section>
-
-        {error && !loading && (
-          <div className="dashboard-error">{error}</div>
         )}
 
       </div>
@@ -314,6 +546,17 @@ function History() {
               {selectedReport.report_content}
             </div>
 
+            {(selectedReport.forecast_status === "AVAILABLE" ||
+              (Array.isArray(selectedReport.forecast_points) &&
+                selectedReport.forecast_points.length > 0) ||
+              /\bforecast(?:ed|ing)?\s+(?:price|estimate|target|range)\b/i.test(
+                `${selectedReport.summary || ""} ${selectedReport.report_content || ""}`
+              )) && (
+              <div style={{ marginTop: "14px" }}>
+                <ForecastDisclaimer />
+              </div>
+            )}
+
             {selectedReport.limitations && (
               <div className="report-limitations">
                 <h4>Limitations</h4>
@@ -324,6 +567,58 @@ function History() {
             <p className="report-date">
               Created: {formatDate(selectedReport.created_at)}
             </p>
+
+            {exportError && (
+              <div className="dashboard-error" style={{ marginTop: "10px" }}>
+                {exportError}
+              </div>
+            )}
+
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "14px" }}>
+              <button
+                type="button"
+                className="research-history-button"
+                disabled={exportingMd}
+                onClick={async () => {
+                  try {
+                    setExportingMd(true);
+                    setExportError("");
+                    const { blob, filename } = await downloadResearchReportMarkdown(
+                      selectedReport.task_id
+                    );
+                    triggerBlobDownload(blob, filename);
+                  } catch (err) {
+                    if (err.response?.status === 401) {
+                      sessionStorage.removeItem("access_token");
+                      sessionStorage.removeItem("user");
+                      navigate("/login", { replace: true });
+                      return;
+                    }
+                    setExportError(
+                      err.response?.data?.detail ||
+                        err.message ||
+                        "Unable to download Markdown report."
+                    );
+                  } finally {
+                    setExportingMd(false);
+                  }
+                }}
+              >
+                {exportingMd ? "Downloading..." : "Download Markdown"}
+              </button>
+
+              <button
+                type="button"
+                className="research-history-button"
+                onClick={() => {
+                  const matchingTask =
+                    history.find((t) => t.task_id === selectedReport.task_id) || null;
+                  downloadPersistedReportPdf(selectedReport, matchingTask);
+                }}
+              >
+                Download PDF
+              </button>
+            </div>
 
           </div>
         </div>

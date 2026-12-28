@@ -1,0 +1,670 @@
+{
+  "model_id": "finbert_pretrain_ft",
+  "model_name": "FinBERT (yiyanghkust/finbert-pretrain) Fine-Tuned",
+  "model_version": "news-sentiment-v1.0",
+  "model_type": "hf_transformer",
+  "license": "Apache-2.0",
+  "seed": 42,
+  "created_at_utc": "2026-12-08T14:41:17.629875+00:00",
+  "best_hyperparameters": {
+    "base_model": "yiyanghkust/finbert-pretrain",
+    "best_epoch": 2,
+    "max_length": 128,
+    "batch_size": 8,
+    "grad_accum_steps": 4,
+    "effective_batch_size": 32,
+    "lr": 2e-05,
+    "weight_decay": 0.01,
+    "device": "mps",
+    "epoch_history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.69203,
+        "val_accuracy": 0.77812,
+        "val_macro_f1": 0.76396,
+        "cumulative_train_sec": 1044.78
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.42131,
+        "val_accuracy": 0.78913,
+        "val_macro_f1": 0.77696,
+        "cumulative_train_sec": 2097.4
+      }
+    ]
+  },
+  "validation_metrics": {
+    "accuracy": 0.7891337386018237,
+    "macro_f1": 0.7769627309534851,
+    "weighted_f1": 0.788598176613936,
+    "train_time_sec": 2097.402,
+    "inference_time_sec": 29.5166,
+    "inference_ms_per_sample": 5.6073,
+    "per_class": {
+      "NEGATIVE": {
+        "precision": 0.7244718309859155,
+        "recall": 0.6927609427609428,
+        "f1": 0.7082616179001722,
+        "support": 1188,
+        "error_count": 365,
+        "error_rate": 0.30723905723905726,
+        "misclassified_as": {
+          "NEUTRAL": 143,
+          "POSITIVE": 222
+        }
+      },
+      "NEUTRAL": {
+        "precision": 0.8054932735426009,
+        "recall": 0.8059450364554123,
+        "f1": 0.8057190916736754,
+        "support": 1783,
+        "error_count": 346,
+        "error_rate": 0.19405496354458776,
+        "misclassified_as": {
+          "NEGATIVE": 118,
+          "POSITIVE": 228
+        }
+      },
+      "POSITIVE": {
+        "precision": 0.8080204778156996,
+        "recall": 0.8259921500218055,
+        "f1": 0.8169074832866077,
+        "support": 2293,
+        "error_count": 399,
+        "error_rate": 0.17400784997819452,
+        "misclassified_as": {
+          "NEGATIVE": 195,
+          "NEUTRAL": 204
+        }
+      }
+    },
+    "confusion_matrix": [
+      [
+        823,
+        143,
+        222
+      ],
+      [
+        118,
+        1437,
+        228
+      ],
+      [
+        195,
+        204,
+        1894
+      ]
+    ],
+    "class_errors": [
+      {
+        "true_class": "NEGATIVE",
+        "support": 1188,
+        "correct": 823,
+        "errors": 365,
+        "error_rate": 0.307239,
+        "pred_NEUTRAL": 143,
+        "pred_POSITIVE": 222
+      },
+      {
+        "true_class": "NEUTRAL",
+        "support": 1783,
+        "correct": 1437,
+        "errors": 346,
+        "error_rate": 0.194055,
+        "pred_NEGATIVE": 118,
+        "pred_POSITIVE": 228
+      },
+      {
+        "true_class": "POSITIVE",
+        "support": 2293,
+        "correct": 1894,
+        "errors": 399,
+        "error_rate": 0.174008,
+        "pred_NEGATIVE": 195,
+        "pred_NEUTRAL": 204
+      }
+    ]
+  },
+  "held_out_test_metrics": {
+    "accuracy": 0.7874240121580547,
+    "macro_f1": 0.7769096173866342,
+    "weighted_f1": 0.7872489204408365,
+    "train_time_sec": 2097.402,
+    "inference_time_sec": 30.4022,
+    "inference_ms_per_sample": 5.7755,
+    "per_class": {
+      "NEGATIVE": {
+        "precision": 0.7189097103918228,
+        "recall": 0.7110362257792755,
+        "f1": 0.7149512918254977,
+        "support": 1187,
+        "error_count": 343,
+        "error_rate": 0.2889637742207245,
+        "misclassified_as": {
+          "NEUTRAL": 121,
+          "POSITIVE": 222
+        }
+      },
+      "NEUTRAL": {
+        "precision": 0.8259587020648967,
+        "recall": 0.7843137254901961,
+        "f1": 0.8045977011494253,
+        "support": 1785,
+        "error_count": 385,
+        "error_rate": 0.21568627450980393,
+        "misclassified_as": {
+          "NEGATIVE": 113,
+          "POSITIVE": 272
+        }
+      },
+      "POSITIVE": {
+        "precision": 0.7937369519832985,
+        "recall": 0.8294066317626527,
+        "f1": 0.8111798591849797,
+        "support": 2292,
+        "error_count": 391,
+        "error_rate": 0.1705933682373473,
+        "misclassified_as": {
+          "NEGATIVE": 217,
+          "NEUTRAL": 174
+        }
+      }
+    },
+    "confusion_matrix": [
+      [
+        844,
+        121,
+        222
+      ],
+      [
+        113,
+        1400,
+        272
+      ],
+      [
+        217,
+        174,
+        1901
+      ]
+    ],
+    "class_errors": [
+      {
+        "true_class": "NEGATIVE",
+        "support": 1187,
+        "correct": 844,
+        "errors": 343,
+        "error_rate": 0.288964,
+        "pred_NEUTRAL": 121,
+        "pred_POSITIVE": 222
+      },
+      {
+        "true_class": "NEUTRAL",
+        "support": 1785,
+        "correct": 1400,
+        "errors": 385,
+        "error_rate": 0.215686,
+        "pred_NEGATIVE": 113,
+        "pred_POSITIVE": 272
+      },
+      {
+        "true_class": "POSITIVE",
+        "support": 2292,
+        "correct": 1901,
+        "errors": 391,
+        "error_rate": 0.170593,
+        "pred_NEGATIVE": 217,
+        "pred_NEUTRAL": 174
+      }
+    ]
+  },
+  "held_out_test_by_source": {
+    "jb_financial_news": {
+      "support": 258,
+      "accuracy": 0.829457,
+      "macro_f1": 0.735312
+    },
+    "timkoornstra_tweets": {
+      "support": 3324,
+      "accuracy": 0.762635,
+      "macro_f1": 0.725558
+    },
+    "zeroshot_tfns": {
+      "support": 1682,
+      "accuracy": 0.829964,
+      "macro_f1": 0.786508
+    }
+  },
+  "all_validation_benchmarks": [
+    {
+      "model_id": "tfidf_logreg",
+      "model_name": "TF-IDF + Logistic Regression",
+      "model_family": "classical_tfidf",
+      "license": "Project-Owned (MIT corpus + BSD scikit-learn)",
+      "best_hyperparams": {
+        "C": 2.0,
+        "class_weight": "balanced"
+      },
+      "val_metrics": {
+        "accuracy": 0.7281534954407295,
+        "macro_f1": 0.7146563253253174,
+        "weighted_f1": 0.7289664245041106,
+        "train_time_sec": 2.3152,
+        "inference_time_sec": 0.0692,
+        "inference_ms_per_sample": 0.0132,
+        "per_class": {
+          "NEGATIVE": {
+            "precision": 0.6137820512820513,
+            "recall": 0.6447811447811448,
+            "f1": 0.6288998357963875,
+            "support": 1188,
+            "error_count": 422,
+            "error_rate": 0.3552188552188552,
+            "misclassified_as": {
+              "NEUTRAL": 179,
+              "POSITIVE": 243
+            }
+          },
+          "NEUTRAL": {
+            "precision": 0.7409016838674634,
+            "recall": 0.765002804262479,
+            "f1": 0.7527593818984547,
+            "support": 1783,
+            "error_count": 419,
+            "error_rate": 0.23499719573752104,
+            "misclassified_as": {
+              "NEGATIVE": 190,
+              "POSITIVE": 229
+            }
+          },
+          "POSITIVE": {
+            "precision": 0.7829885057471264,
+            "recall": 0.7426951591801134,
+            "f1": 0.7623097582811101,
+            "support": 2293,
+            "error_count": 590,
+            "error_rate": 0.25730484081988664,
+            "misclassified_as": {
+              "NEGATIVE": 292,
+              "NEUTRAL": 298
+            }
+          }
+        },
+        "confusion_matrix": [
+          [
+            766,
+            179,
+            243
+          ],
+          [
+            190,
+            1364,
+            229
+          ],
+          [
+            292,
+            298,
+            1703
+          ]
+        ],
+        "class_errors": [
+          {
+            "true_class": "NEGATIVE",
+            "support": 1188,
+            "correct": 766,
+            "errors": 422,
+            "error_rate": 0.355219,
+            "pred_NEUTRAL": 179,
+            "pred_POSITIVE": 243
+          },
+          {
+            "true_class": "NEUTRAL",
+            "support": 1783,
+            "correct": 1364,
+            "errors": 419,
+            "error_rate": 0.234997,
+            "pred_NEGATIVE": 190,
+            "pred_POSITIVE": 229
+          },
+          {
+            "true_class": "POSITIVE",
+            "support": 2293,
+            "correct": 1703,
+            "errors": 590,
+            "error_rate": 0.257305,
+            "pred_NEGATIVE": 292,
+            "pred_NEUTRAL": 298
+          }
+        ]
+      }
+    },
+    {
+      "model_id": "tfidf_linear_svm",
+      "model_name": "TF-IDF + Linear SVM",
+      "model_family": "classical_tfidf",
+      "license": "Project-Owned (MIT corpus + BSD scikit-learn)",
+      "best_hyperparams": {
+        "C": 0.5,
+        "class_weight": "balanced"
+      },
+      "val_metrics": {
+        "accuracy": 0.7315729483282675,
+        "macro_f1": 0.7162048561736948,
+        "weighted_f1": 0.7310367709334967,
+        "train_time_sec": 0.7201,
+        "inference_time_sec": 0.0714,
+        "inference_ms_per_sample": 0.0136,
+        "per_class": {
+          "NEGATIVE": {
+            "precision": 0.640174672489083,
+            "recall": 0.617003367003367,
+            "f1": 0.6283754822117446,
+            "support": 1188,
+            "error_count": 455,
+            "error_rate": 0.382996632996633,
+            "misclassified_as": {
+              "NEUTRAL": 178,
+              "POSITIVE": 277
+            }
+          },
+          "NEUTRAL": {
+            "precision": 0.7486157253599114,
+            "recall": 0.7582725743129557,
+            "f1": 0.7534132070214544,
+            "support": 1783,
+            "error_count": 431,
+            "error_rate": 0.2417274256870443,
+            "misclassified_as": {
+              "NEGATIVE": 161,
+              "POSITIVE": 270
+            }
+          },
+          "POSITIVE": {
+            "precision": 0.7635105923043666,
+            "recall": 0.770170082860881,
+            "f1": 0.7668258792878854,
+            "support": 2293,
+            "error_count": 527,
+            "error_rate": 0.22982991713911904,
+            "misclassified_as": {
+              "NEGATIVE": 251,
+              "NEUTRAL": 276
+            }
+          }
+        },
+        "confusion_matrix": [
+          [
+            733,
+            178,
+            277
+          ],
+          [
+            161,
+            1352,
+            270
+          ],
+          [
+            251,
+            276,
+            1766
+          ]
+        ],
+        "class_errors": [
+          {
+            "true_class": "NEGATIVE",
+            "support": 1188,
+            "correct": 733,
+            "errors": 455,
+            "error_rate": 0.382997,
+            "pred_NEUTRAL": 178,
+            "pred_POSITIVE": 277
+          },
+          {
+            "true_class": "NEUTRAL",
+            "support": 1783,
+            "correct": 1352,
+            "errors": 431,
+            "error_rate": 0.241727,
+            "pred_NEGATIVE": 161,
+            "pred_POSITIVE": 270
+          },
+          {
+            "true_class": "POSITIVE",
+            "support": 2293,
+            "correct": 1766,
+            "errors": 527,
+            "error_rate": 0.22983,
+            "pred_NEGATIVE": 251,
+            "pred_NEUTRAL": 276
+          }
+        ]
+      }
+    },
+    {
+      "model_id": "tfidf_naive_bayes",
+      "model_name": "TF-IDF + Naive Bayes",
+      "model_family": "classical_tfidf",
+      "license": "Project-Owned (MIT corpus + BSD scikit-learn)",
+      "best_hyperparams": {
+        "variant": "ComplementNB",
+        "alpha": 0.3
+      },
+      "val_metrics": {
+        "accuracy": 0.7025075987841946,
+        "macro_f1": 0.6854556579869016,
+        "weighted_f1": 0.701626648715628,
+        "train_time_sec": 0.6201,
+        "inference_time_sec": 0.0705,
+        "inference_ms_per_sample": 0.0134,
+        "per_class": {
+          "NEGATIVE": {
+            "precision": 0.604982206405694,
+            "recall": 0.5723905723905723,
+            "f1": 0.5882352941176471,
+            "support": 1188,
+            "error_count": 508,
+            "error_rate": 0.4276094276094276,
+            "misclassified_as": {
+              "NEUTRAL": 176,
+              "POSITIVE": 332
+            }
+          },
+          "NEUTRAL": {
+            "precision": 0.7215815485996705,
+            "recall": 0.7369601794727987,
+            "f1": 0.7291897891231964,
+            "support": 1783,
+            "error_count": 469,
+            "error_rate": 0.2630398205272014,
+            "misclassified_as": {
+              "NEGATIVE": 186,
+              "POSITIVE": 283
+            }
+          },
+          "POSITIVE": {
+            "precision": 0.7347994825355757,
+            "recall": 0.7431312690798081,
+            "f1": 0.7389418907198613,
+            "support": 2293,
+            "error_count": 589,
+            "error_rate": 0.2568687309201919,
+            "misclassified_as": {
+              "NEGATIVE": 258,
+              "NEUTRAL": 331
+            }
+          }
+        },
+        "confusion_matrix": [
+          [
+            680,
+            176,
+            332
+          ],
+          [
+            186,
+            1314,
+            283
+          ],
+          [
+            258,
+            331,
+            1704
+          ]
+        ],
+        "class_errors": [
+          {
+            "true_class": "NEGATIVE",
+            "support": 1188,
+            "correct": 680,
+            "errors": 508,
+            "error_rate": 0.427609,
+            "pred_NEUTRAL": 176,
+            "pred_POSITIVE": 332
+          },
+          {
+            "true_class": "NEUTRAL",
+            "support": 1783,
+            "correct": 1314,
+            "errors": 469,
+            "error_rate": 0.26304,
+            "pred_NEGATIVE": 186,
+            "pred_POSITIVE": 283
+          },
+          {
+            "true_class": "POSITIVE",
+            "support": 2293,
+            "correct": 1704,
+            "errors": 589,
+            "error_rate": 0.256869,
+            "pred_NEGATIVE": 258,
+            "pred_NEUTRAL": 331
+          }
+        ]
+      }
+    },
+    {
+      "model_id": "finbert_pretrain_ft",
+      "model_name": "FinBERT (yiyanghkust/finbert-pretrain) Fine-Tuned",
+      "model_family": "finance_transformer",
+      "license": "Apache-2.0",
+      "best_hyperparams": {
+        "base_model": "yiyanghkust/finbert-pretrain",
+        "best_epoch": 2,
+        "max_length": 128,
+        "batch_size": 8,
+        "grad_accum_steps": 4,
+        "effective_batch_size": 32,
+        "lr": 2e-05,
+        "weight_decay": 0.01,
+        "device": "mps",
+        "epoch_history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.69203,
+            "val_accuracy": 0.77812,
+            "val_macro_f1": 0.76396,
+            "cumulative_train_sec": 1044.78
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.42131,
+            "val_accuracy": 0.78913,
+            "val_macro_f1": 0.77696,
+            "cumulative_train_sec": 2097.4
+          }
+        ]
+      },
+      "val_metrics": {
+        "accuracy": 0.7891337386018237,
+        "macro_f1": 0.7769627309534851,
+        "weighted_f1": 0.788598176613936,
+        "train_time_sec": 2097.402,
+        "inference_time_sec": 29.5166,
+        "inference_ms_per_sample": 5.6073,
+        "per_class": {
+          "NEGATIVE": {
+            "precision": 0.7244718309859155,
+            "recall": 0.6927609427609428,
+            "f1": 0.7082616179001722,
+            "support": 1188,
+            "error_count": 365,
+            "error_rate": 0.30723905723905726,
+            "misclassified_as": {
+              "NEUTRAL": 143,
+              "POSITIVE": 222
+            }
+          },
+          "NEUTRAL": {
+            "precision": 0.8054932735426009,
+            "recall": 0.8059450364554123,
+            "f1": 0.8057190916736754,
+            "support": 1783,
+            "error_count": 346,
+            "error_rate": 0.19405496354458776,
+            "misclassified_as": {
+              "NEGATIVE": 118,
+              "POSITIVE": 228
+            }
+          },
+          "POSITIVE": {
+            "precision": 0.8080204778156996,
+            "recall": 0.8259921500218055,
+            "f1": 0.8169074832866077,
+            "support": 2293,
+            "error_count": 399,
+            "error_rate": 0.17400784997819452,
+            "misclassified_as": {
+              "NEGATIVE": 195,
+              "NEUTRAL": 204
+            }
+          }
+        },
+        "confusion_matrix": [
+          [
+            823,
+            143,
+            222
+          ],
+          [
+            118,
+            1437,
+            228
+          ],
+          [
+            195,
+            204,
+            1894
+          ]
+        ],
+        "class_errors": [
+          {
+            "true_class": "NEGATIVE",
+            "support": 1188,
+            "correct": 823,
+            "errors": 365,
+            "error_rate": 0.307239,
+            "pred_NEUTRAL": 143,
+            "pred_POSITIVE": 222
+          },
+          {
+            "true_class": "NEUTRAL",
+            "support": 1783,
+            "correct": 1437,
+            "errors": 346,
+            "error_rate": 0.194055,
+            "pred_NEGATIVE": 118,
+            "pred_POSITIVE": 228
+          },
+          {
+            "true_class": "POSITIVE",
+            "support": 2293,
+            "correct": 1894,
+            "errors": 399,
+            "error_rate": 0.174008,
+            "pred_NEGATIVE": 195,
+            "pred_NEUTRAL": 204
+          }
+        ]
+      }
+    }
+  ]
+}

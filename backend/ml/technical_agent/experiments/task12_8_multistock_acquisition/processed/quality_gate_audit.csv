@@ -1,0 +1,8 @@
+Gate,Requirement,Observed_Metric,Status,Details
+Gate 1: Per-Stock Completeness,Coverage >= 98.5% of Master Calendar,"Min Coverage: 100.49%, Max Coverage: 100.49%",PASS,All 10 stocks exceeded 98.5% coverage. Lowest was HDFCBANK.NS (100.49%).
+Gate 2: Primary Key Uniqueness,"Zero duplicate (Date, Symbol) records",Duplicates: 0,PASS,Strict composite key uniqueness verified across all 10 symbols.
+Gate 3: OHLC Validity,"High >= max(Open, Close), Low <= min(Open, Close), Volume >= 0","Raw Violations: 0, Adj Violations: 0",PASS,All OHLC price relations and volume constraints strictly validated.
+Gate 4: Unexplained Split Jumps,Zero unexplained jumps |Return| > 35% on adjusted data,Jumps > 35%: 0 (Jumps > 15%: 5),PASS,Zero moves exceeded 35%. Maximum single-day move was 17.85%.
+Gate 5: Macro Alignment,Complete macro coverage on master calendar; single-session gaps imputed via t-1 with flag,"NIFTY Missing: 0, VIX Missing Before Imputation: 12, VIX Missing After Imputation: 0",PASS,Zero NIFTY gaps. 12 VIX gaps (Muhurat/special sessions) cleanly imputed via t-1 forward fill and tagged with Macro_Imputed_Flag.
+Gate 6: Embargo & Purged Split Verification,Chronological 70/15/15 split with exactly 5-session purge buffers between splits,"Purge 1: 5 sessions, Purge 2: 5 sessions, Overlaps: 0",PASS,Strict chronological partitioning verified with exact 5-trading-day purge embargoes.
+Gate 7: Target Distribution Health,Binary target 40-60% balance; 3-class target each class >= 15%,"Binary UP: 54.10%, 3-Class Min: 25.69% (UP: 33.20%, NEUTRAL: 41.12%, DOWN: 25.69%)",PASS,Healthy distribution without class collapse or severe imbalance across both target formulations.

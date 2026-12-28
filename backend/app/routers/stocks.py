@@ -72,7 +72,14 @@ def get_stock_history_api(
 def search_stocks_api(
     query: str = Query(..., min_length=2)
 ):
-    result = search_stocks(query.strip())
+    cleaned = query.strip()
+    if len(cleaned) < 2:
+        raise HTTPException(
+            status_code=400,
+            detail="Search query must contain at least 2 non-whitespace characters."
+        )
+
+    result = search_stocks(cleaned)
 
     if not result["success"]:
         raise HTTPException(

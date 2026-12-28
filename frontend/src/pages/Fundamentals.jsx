@@ -16,8 +16,8 @@
  *   8. Profitability Classification
  */
 
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Search,
   TrendingUp,
@@ -113,6 +113,8 @@ function getStatusPillClass(status) {
 
 export default function Fundamentals() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const autoRanRef = useRef("");
 
   // User & Auth
   const [user, setUser] = useState(null);
@@ -127,7 +129,7 @@ export default function Fundamentals() {
   const [error, setError] = useState("");
   const [data, setData] = useState(null);
 
-  // Authenticate on mount
+  // Authenticate on mount & prefill/auto-analyze when navigated from Watchlist
   useEffect(() => {
     const token = sessionStorage.getItem("access_token");
     const storedUser = sessionStorage.getItem("user");
@@ -184,6 +186,20 @@ export default function Fundamentals() {
       setLoading(false);
     }
   };
+
+  // Prefill and auto-run Fundamental Analysis when navigated from Watchlist
+  useEffect(() => {
+    const qSymbol = (searchParams.get("symbol") || "").trim().toUpperCase();
+    const qMarket = (searchParams.get("market") || "NSE").trim().toUpperCase();
+    const key = `${qSymbol}|${qMarket}`;
+    if (qSymbol && autoRanRef.current !== key) {
+      autoRanRef.current = key;
+      setTicker(qSymbol);
+      setMarket(qMarket);
+      handleAnalyze(qSymbol, qMarket);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const handleQuickSelect = (qTicker, qMarket) => {
     setTicker(qTicker);

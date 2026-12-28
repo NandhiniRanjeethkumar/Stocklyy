@@ -1,0 +1,83 @@
+{
+  "protocol_version": "Task 12.9.1 Final Protocol",
+  "feature_group": "Group A \u2014 Primary (15 features)",
+  "features": [
+    "Daily_Return",
+    "Log_Return",
+    "Intraday_Return",
+    "Price_Range",
+    "Close_to_SMA_10",
+    "Close_to_SMA_20",
+    "Close_to_SMA_50",
+    "RSI_14",
+    "ATR_Pct_14",
+    "BB_Width",
+    "BB_PctB",
+    "Vol_20D",
+    "Volume_Ratio_20",
+    "Nifty50_Return",
+    "IndiaVIX_Daily_Change"
+  ],
+  "final_fit_partition": "TRAIN (2014-01-02 to 2020-12-31, 17,120 rows)",
+  "seed": 42,
+  "binary_champion": {
+    "config_name": "LGBM_lr03_d3",
+    "model_family": "LightGBM",
+    "preprocessing": "None (raw features)",
+    "hyperparameters": {
+      "n_estimators": 150,
+      "learning_rate": 0.03,
+      "max_depth": 3,
+      "num_leaves": 7,
+      "min_child_samples": 100,
+      "reg_lambda": 5.0,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8
+    },
+    "selection_metrics": {
+      "target": "Target_5D",
+      "config_name": "LGBM_lr03_d3",
+      "model_family": "LightGBM",
+      "simplicity_rank": 5,
+      "wf_mean_primary": 0.5067523574845998,
+      "wf_std_primary": 0.018453600191362465,
+      "wf_mean_secondary": 0.5024364112233028,
+      "val_primary": 0.5114850819271216,
+      "val_secondary": 0.5152473098557104,
+      "val_cross_stock_mean_primary": 0.5115771104574878,
+      "val_cross_stock_median_primary": 0.511646870917283,
+      "val_cross_stock_std_primary": 0.015294201394570418,
+      "val_min_pred_class_share": 0.11795580110497238,
+      "non_degenerate_val": true,
+      "val_accuracy": 0.5262430939226519
+    }
+  },
+  "three_class_champion": {
+    "config_name": "RF_d7_l25_bal",
+    "model_family": "RandomForest",
+    "preprocessing": "None (raw features)",
+    "hyperparameters": {
+      "n_estimators": 200,
+      "max_depth": 7,
+      "min_samples_leaf": 25,
+      "class_weight": "balanced"
+    },
+    "selection_metrics": {
+      "target": "Target_3Class",
+      "config_name": "RF_d7_l25_bal",
+      "model_family": "RandomForest",
+      "simplicity_rank": 3,
+      "wf_mean_primary": 0.3709703555827268,
+      "wf_std_primary": 0.02283266166193602,
+      "wf_mean_secondary": 0.3766692903264149,
+      "val_primary": 0.38716909314026754,
+      "val_secondary": 0.38850362339710837,
+      "val_cross_stock_mean_primary": 0.38160478973541406,
+      "val_cross_stock_median_primary": 0.3827784094061274,
+      "val_cross_stock_std_primary": 0.03463670053693263,
+      "val_min_pred_class_share": 0.24751381215469614,
+      "non_degenerate_val": true,
+      "val_accuracy": 0.39447513812154694
+    }
+  }
+}

@@ -1,0 +1,7 @@
+check_id,category,description,status,observed
+PHC-01,Scope_Isolation,"Zero edits to frontend/, core.py indicators, legacy watchlist*, Fundamental Agent, or TEST",PASS,git status clean on all excluded paths
+PHC-02,Upstream_Immutability,All 27 upstream datasets and Task 12.8-12.13 protocols unchanged,PASS,27/27 SHA-256 MATCH
+PHC-03,PostgreSQL_Migration,Reviewed SQL DDL applied cleanly to PostgreSQL without create_all or alembic dependency,PASS,user_watchlists & watchlist_items verified; legacy watchlist=2 intact
+PHC-04,Security_IDOR_Auth,"JWT required, body user_id ignored, cross-user access rejected 404, SQLi blocked 422",PASS,Verified in test_watchlists_api.py
+PHC-05,Full_Regression_Pass,"All core, technical, watchlist, and Fundamental regression tests passed",PASS,"65/65 PASS (11 core + 54 backend tests, 0 failed/skipped)"
+PHC-06,Deliverable_Completeness,All 7 Task 12.25 deliverables created and verified,PASS,7/7 files present in task12_25_watchlist_backend/

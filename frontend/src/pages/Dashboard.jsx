@@ -5,8 +5,6 @@ import DashboardLayout from "../components/DashboardLayout";
 import {
   getResearchHistory,
   getResearchReport,
-  createResearchTask,
-  getStockHistory,
   searchStocks,
   getPreferences,
 } from "../services/authService";
@@ -124,6 +122,22 @@ function Dashboard() {
     navigate("/login");
   };
 
+  const openNewsSentimentAgent = () => {
+    const symbol = (selectedStock?.ticker || "RELIANCE.NS").trim().toUpperCase();
+    const market = (selectedStock?.market || "NSE").trim().toUpperCase();
+    const name = (selectedStock?.company_name || "Reliance Industries Ltd").trim();
+    const params = new URLSearchParams({ symbol, market, name });
+    navigate(`/dashboard/news-sentiment?${params.toString()}`);
+  };
+
+  const openRiskAnalysisAgent = () => {
+    const symbol = (selectedStock?.ticker || "RELIANCE.NS").trim().toUpperCase();
+    const market = (selectedStock?.market || "NSE").trim().toUpperCase();
+    const name = (selectedStock?.company_name || "Reliance Industries Ltd").trim();
+    const params = new URLSearchParams({ symbol, market, name });
+    navigate(`/dashboard/risk-analysis?${params.toString()}`);
+  };
+
   /* search */
   const handleStockSearch = async () => {
     if (searchQuery.trim().length < 2) {
@@ -156,31 +170,14 @@ function Dashboard() {
   const handleStartResearch = async () => {
     if (!selectedStock) { setError("Please search and select a stock first."); return; }
     try {
-      setResearchLoading(true);
       setError("");
-      setMessage("Fetching historical data…");
-
-      const stockData = await getStockHistory(
-        selectedStock.ticker, selectedStock.market, analysisPeriod,
-      );
-
-      if (!stockData.success || !stockData.data?.length)
-        throw new Error("No valid historical stock data found.");
-
-      await createResearchTask({
-        company_name:    selectedStock.company_name,
-        ticker:          selectedStock.ticker,
-        market:          selectedStock.market,
-        analysis_period: analysisPeriod,
+      const params = new URLSearchParams({
+        symbol: selectedStock.ticker,
+        market: selectedStock.market || "NSE",
+        name: selectedStock.company_name || selectedStock.ticker,
+        period: analysisPeriod || "1y",
       });
-
-      setMessage(
-        `✓ Research task created — ${stockData.total_records} records retrieved for ${selectedStock.company_name}.`,
-      );
-      setSearchQuery("");
-      setSearchResults([]);
-      setSelectedStock(null);
-      await fetchHistory();
+      navigate(`/dashboard/supervisor?${params.toString()}`);
     } catch (err) {
       if (err.response?.status === 401) {
         sessionStorage.removeItem("access_token");
@@ -472,11 +469,49 @@ function Dashboard() {
               <div className="db-agents">
                 {AI_AGENTS.map((a) => (
                   <div
-                    className="db-agent-row"
+                    className={`db-agent-row${
+                      a.label === "News Sentiment"
+                        ? " db-agent-row-news"
+                        : a.label === "Risk Analysis"
+                        ? " db-agent-row-risk"
+                        : ""
+                    }`}
                     key={a.label}
-                    onClick={() => a.label === "Fundamental" && navigate("/dashboard/fundamentals")}
-                    style={a.label === "Fundamental" ? { cursor: "pointer" } : {}}
-                    title={a.label === "Fundamental" ? "Open Fundamental Agent" : ""}
+                    onClick={() => {
+                      if (a.label === "Fundamental") navigate("/dashboard/fundamentals");
+                      if (a.label === "Technical") navigate("/dashboard/watchlist");
+                      if (a.label === "News Sentiment") openNewsSentimentAgent();
+                      if (a.label === "Risk Analysis") openRiskAnalysisAgent();
+                    }}
+                    onKeyDown={
+                      a.label === "News Sentiment" || a.label === "Risk Analysis"
+                        ? (e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              if (a.label === "News Sentiment") openNewsSentimentAgent();
+                              if (a.label === "Risk Analysis") openRiskAnalysisAgent();
+                            }
+                          }
+                        : undefined
+                    }
+                    role={a.label === "News Sentiment" || a.label === "Risk Analysis" ? "button" : undefined}
+                    tabIndex={a.label === "News Sentiment" || a.label === "Risk Analysis" ? 0 : undefined}
+                    style={
+                      a.label === "Fundamental" || a.label === "Technical"
+                        ? { cursor: "pointer" }
+                        : {}
+                    }
+                    title={
+                      a.label === "Fundamental"
+                        ? "Open Fundamental Agent"
+                        : a.label === "Technical"
+                        ? "Open Watchlists to run Technical Analysis"
+                        : a.label === "News Sentiment"
+                        ? "Open News & Sentiment Agent"
+                        : a.label === "Risk Analysis"
+                        ? "Open Risk Analysis Agent"
+                        : ""
+                    }
                   >
                     <div className="db-agent-icon">{a.icon}</div>
                     <div className="db-agent-info">
@@ -494,7 +529,7 @@ function Dashboard() {
               <p className="db-eyebrow">QUICK ACCESS</p>
               <h2>Navigate</h2>
               {[
-                { icon: "☆", label: "Watchlist",    path: "/dashboard/watchlist",    desc: "Monitor saved stocks" },
+                { icon: "☆", label: "Watchlist",    path: "/dashboard/watchlist",    desc: "Watchlists, comparisons & Technical Agent" },
                 { icon: "▤", label: "Research",     path: "/dashboard/research",     desc: "Advanced research terminal" },
                 { icon: "◈", label: "Fundamentals", path: "/dashboard/fundamentals", desc: "Fundamental Agent analysis" },
                 { icon: "◷", label: "History",      path: "/dashboard/history",      desc: "Full research archive" },

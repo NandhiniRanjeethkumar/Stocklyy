@@ -2,7 +2,8 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://127.0.0.1:8000",
+  baseURL:
+    (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, ""),
   headers: {
     "Content-Type": "application/json",
   },
@@ -43,9 +44,61 @@ export const getResearchReport = async (taskId) => {
   return response.data;
 };
 
+// Download a persisted completed research report as Markdown (.md)
+export const downloadResearchReportMarkdown = async (taskId) => {
+  const response = await API.get(`/research/${taskId}/report/markdown`, {
+    responseType: "blob",
+  });
+  const disposition = response.headers?.["content-disposition"] || "";
+  const match = disposition.match(/filename="?([^"]+)"?/i);
+  const filename = match?.[1] || `research_report_${String(taskId).slice(0, 8)}.md`;
+  return { blob: response.data, filename };
+};
+
 // Create a new research task
 export const createResearchTask = async (taskData) => {
   const response = await API.post("/research/", taskData);
+  return response.data;
+};
+
+// Execute unified Central Multi-Agent LangGraph Supervisor orchestration
+export const orchestrateStockResearch = async (
+  {
+    ticker,
+    market = null,
+    companyName = null,
+    analysisPeriod = "1y",
+    newsWindowDays = 30,
+    newsMaxItemsPerSource = 5,
+    includeTechnicalSeries = false,
+    includeForecast = true,
+    forecastHorizon = "1w",
+    includeNewsItems = true,
+    includeRisk = true,
+    persistHistory = true,
+  },
+  signal = undefined
+) => {
+  const payload = {
+    ticker: String(ticker || "").trim().toUpperCase(),
+    analysis_period: String(analysisPeriod || "1y").trim().toLowerCase(),
+    news_window_days: newsWindowDays,
+    news_max_items_per_source: newsMaxItemsPerSource,
+    include_technical_series: includeTechnicalSeries,
+    include_forecast: includeForecast,
+    forecast_horizon: forecastHorizon === "1m" ? "1m" : "1w",
+    include_news_items: includeNewsItems,
+    include_risk: includeRisk,
+    persist_history: persistHistory,
+  };
+  if (market && String(market).trim()) {
+    payload.market = String(market).trim().toUpperCase();
+  }
+  if (companyName && String(companyName).trim()) {
+    payload.company_name = String(companyName).trim();
+  }
+
+  const response = await API.post("/research/orchestrate", payload, { signal });
   return response.data;
 };
 
@@ -62,9 +115,10 @@ export const getStockHistory = async (ticker, market, period) => {
   return response.data;
 };
 // Search for stocks by company name or ticker
-export const searchStocks = async (query) => {
+export const searchStocks = async (query, signal = undefined) => {
   const response = await API.get("/stocks/search", {
-    params: { query },
+    params: { query: String(query || "").trim() },
+    signal,
   });
 
   return response.data;

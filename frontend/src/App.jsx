@@ -7,11 +7,15 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import History from "./pages/History";
 import Research from "./pages/Research";
+import SupervisorAgent from "./pages/SupervisorAgent";
 import Watchlist from "./pages/Watchlist";
 import Markets from "./pages/Markets";
 import Settings from "./pages/Settings";
 import Preferences from "./pages/Preferences";
 import Fundamentals from "./pages/Fundamentals";
+import TechnicalAnalysis from "./pages/TechnicalAnalysis";
+import NewsSentiment from "./pages/NewsSentiment";
+import RiskAnalysis from "./pages/RiskAnalysis";
 
 import "./App.css";
 
@@ -24,7 +28,11 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/dashboard/research" element={<Research />} />
+        <Route path="/dashboard/supervisor" element={<SupervisorAgent />} />
         <Route path="/dashboard/fundamentals" element={<Fundamentals />} />
+        <Route path="/dashboard/technical" element={<TechnicalAnalysis />} />
+        <Route path="/dashboard/news-sentiment" element={<NewsSentiment />} />
+        <Route path="/dashboard/risk-analysis" element={<RiskAnalysis />} />
         <Route path="/dashboard/history" element={<History />} />
         <Route path="/dashboard/watchlist" element={<Watchlist />} />
         <Route path="/dashboard/markets" element={<Markets />} />

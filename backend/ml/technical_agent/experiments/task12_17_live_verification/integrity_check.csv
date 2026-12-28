@@ -1,0 +1,7 @@
+check_id,category,description,status,observed
+VER-01,Read_Only_Code,"No Task 12.16 source files, frontend, DB models, or schemas modified during Task 12.17",PASS,Verified zero edits outside task12_17_live_verification/
+VER-02,Upstream_Immutability,All 27 upstream datasets & Task 12.8-12.13 protocols unchanged,PASS,27/27 SHA-256 MATCH
+VER-03,Startup_Auth,"Local uvicorn 127.0.0.1:8000, PostgreSQL 18.6, OpenAPI & JWT auth verified",PASS,"/health 200 (40.09ms), /openapi 18 routes, unauth 401, login 200"
+VER-04,Live_Provider_Verification,"Live NSE ticker probes, cache hit, & DNS/TLS diagnostics verified end-to-end",PASS,"RELIANCE.NS/TCS.NS/INFY.NS HTTP 200 (18/18 indicators, 495 bars); repeat hit 23.22ms; DNS & TLSv1.3 PASS"
+VER-05,Mocked_Regression,"All core, technical service/API, and Fundamental regression tests passed",PASS,"53/53 PASS (7 core + 46 backend tests, 0 failed/skipped)"
+VER-06,Security_Privacy,"No credentials, DB URIs, cookies, or JWT values exposed in deliverables",PASS,secret_leak=False

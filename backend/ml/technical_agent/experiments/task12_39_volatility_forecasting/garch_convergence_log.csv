@@ -1,0 +1,7 @@
+horizon,fold,total_symbols,garch_converged,garch_fallback_ewma,garch_mean_phi,gjr_converged,gjr_fallback_ewma,gjr_mean_phi
+5,WF-Fold 1,77,74,3,0.9352,74,3,0.932
+5,WF-Fold 2,77,77,0,0.9348,77,0,0.9303
+5,WF-Fold 3,77,77,0,0.9483,76,1,0.9443
+21,WF-Fold 1,77,74,3,0.9352,74,3,0.932
+21,WF-Fold 2,77,77,0,0.9348,77,0,0.9303
+21,WF-Fold 3,77,77,0,0.9483,76,1,0.9443

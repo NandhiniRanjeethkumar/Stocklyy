@@ -1,0 +1,204 @@
+{
+  "vix_train_terciles": {
+    "q33": 14.510000228881836,
+    "q67": 17.350000381469727
+  },
+  "frozen_champions": {
+    "protocol_version": "Task 12.9.1 Final Protocol",
+    "feature_group": "Group A \u2014 Primary (15 features)",
+    "features": [
+      "Daily_Return",
+      "Log_Return",
+      "Intraday_Return",
+      "Price_Range",
+      "Close_to_SMA_10",
+      "Close_to_SMA_20",
+      "Close_to_SMA_50",
+      "RSI_14",
+      "ATR_Pct_14",
+      "BB_Width",
+      "BB_PctB",
+      "Vol_20D",
+      "Volume_Ratio_20",
+      "Nifty50_Return",
+      "IndiaVIX_Daily_Change"
+    ],
+    "final_fit_partition": "TRAIN (2014-01-02 to 2020-12-31, 17,120 rows)",
+    "seed": 42,
+    "binary_champion": {
+      "config_name": "LGBM_lr03_d3",
+      "model_family": "LightGBM",
+      "preprocessing": "None (raw features)",
+      "hyperparameters": {
+        "n_estimators": 150,
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "min_child_samples": 100,
+        "reg_lambda": 5.0,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8
+      },
+      "selection_metrics": {
+        "target": "Target_5D",
+        "config_name": "LGBM_lr03_d3",
+        "model_family": "LightGBM",
+        "simplicity_rank": 5,
+        "wf_mean_primary": 0.5067523574845998,
+        "wf_std_primary": 0.018453600191362465,
+        "wf_mean_secondary": 0.5024364112233028,
+        "val_primary": 0.5114850819271216,
+        "val_secondary": 0.5152473098557104,
+        "val_cross_stock_mean_primary": 0.5115771104574878,
+        "val_cross_stock_median_primary": 0.511646870917283,
+        "val_cross_stock_std_primary": 0.015294201394570418,
+        "val_min_pred_class_share": 0.11795580110497238,
+        "non_degenerate_val": true,
+        "val_accuracy": 0.5262430939226519
+      }
+    },
+    "three_class_champion": {
+      "config_name": "RF_d7_l25_bal",
+      "model_family": "RandomForest",
+      "preprocessing": "None (raw features)",
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_depth": 7,
+        "min_samples_leaf": 25,
+        "class_weight": "balanced"
+      },
+      "selection_metrics": {
+        "target": "Target_3Class",
+        "config_name": "RF_d7_l25_bal",
+        "model_family": "RandomForest",
+        "simplicity_rank": 3,
+        "wf_mean_primary": 0.3709703555827268,
+        "wf_std_primary": 0.02283266166193602,
+        "wf_mean_secondary": 0.3766692903264149,
+        "val_primary": 0.38716909314026754,
+        "val_secondary": 0.38850362339710837,
+        "val_cross_stock_mean_primary": 0.38160478973541406,
+        "val_cross_stock_median_primary": 0.3827784094061274,
+        "val_cross_stock_std_primary": 0.03463670053693263,
+        "val_min_pred_class_share": 0.24751381215469614,
+        "non_degenerate_val": true,
+        "val_accuracy": 0.39447513812154694
+      }
+    }
+  },
+  "test_binary_champion": {
+    "n_samples": 3690,
+    "accuracy": 0.5395663956639566,
+    "balanced_accuracy": 0.49146001796945193,
+    "precision": 0.56416,
+    "recall": 0.8395238095238096,
+    "f1": 0.6748325358851675,
+    "roc_auc": 0.5098448637316562,
+    "tn": 228,
+    "fp": 1362,
+    "fn": 337,
+    "tp": 1763,
+    "pred_up_pct": 84.69,
+    "pred_down_pct": 15.31,
+    "true_up_pct": 56.91,
+    "true_down_pct": 43.09,
+    "min_pred_class_share": 0.15311653116531165
+  },
+  "test_3class_champion": {
+    "n_samples": 3690,
+    "accuracy": 0.34932249322493225,
+    "balanced_accuracy": 0.3754993138971039,
+    "macro_f1": 0.3354536435460151,
+    "weighted_f1": 0.329059010165007,
+    "precision_down": 0.27047828477185265,
+    "precision_neutral": 0.5024154589371981,
+    "precision_up": 0.40425531914893614,
+    "recall_down": 0.5406593406593406,
+    "recall_neutral": 0.143646408839779,
+    "recall_up": 0.4421921921921922,
+    "f1_down": 0.36057163796262365,
+    "f1_neutral": 0.22341568206229862,
+    "f1_up": 0.422373610613123,
+    "pred_down_pct": 49.3,
+    "pred_neutral_pct": 11.22,
+    "pred_up_pct": 39.49,
+    "true_down_pct": 24.66,
+    "true_neutral_pct": 39.24,
+    "true_up_pct": 36.1,
+    "min_pred_class_share": 0.11219512195121951,
+    "confusion_matrix": [
+      [
+        492,
+        70,
+        348
+      ],
+      [
+        720,
+        208,
+        520
+      ],
+      [
+        607,
+        136,
+        589
+      ]
+    ]
+  },
+  "confusion_matrices": {
+    "Target_5D_VAL_Champion": [
+      [
+        226,
+        1514
+      ],
+      [
+        201,
+        1679
+      ]
+    ],
+    "Target_5D_TEST_Champion": [
+      [
+        228,
+        1362
+      ],
+      [
+        337,
+        1763
+      ]
+    ],
+    "Target_3Class_VAL_Champion": [
+      [
+        382,
+        403,
+        209
+      ],
+      [
+        446,
+        677,
+        318
+      ],
+      [
+        520,
+        296,
+        369
+      ]
+    ],
+    "Target_3Class_TEST_Champion": [
+      [
+        492,
+        70,
+        348
+      ],
+      [
+        720,
+        208,
+        520
+      ],
+      [
+        607,
+        136,
+        589
+      ]
+    ]
+  },
+  "elapsed_seconds": 117.26
+}

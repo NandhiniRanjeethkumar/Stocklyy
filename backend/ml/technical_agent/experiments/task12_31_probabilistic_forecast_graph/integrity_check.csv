@@ -1,0 +1,8 @@
+check_id,category,description,status,observed
+PG-01,PhaseE_Walk_Forward,"Chronological walk-forward evaluation (<=2022-06-24, zero TEST) comparing B0, B1, M1, M2 across 1w & 1m",PASS,"M1_Shrunk_LogDrift_Conformal passed (N=2410/570, MASE=0.9998/0.9986, PICP80=77.39%/78.60%, PICP95=92.12%/92.46%)"
+PG-02,Backend_Forecast_API,"Pure forecasting.py + schema + service + JWT-protected POST /api/technical/forecast with strict invariants",PASS,"Enforces 1w>=126, 1m>=252, L95<=L80<=pt<=U80<=U95, expanding bands, 401/400/502 error contracts"
+PG-03,Live_Forecast_Port8000,"Live RELIANCE.NS, TCS.NS, INFY.NS calls across 1w and 1m on running port 8000",PASS,"All 200 OK; historical_actuals preserved identically on horizon switch; cutoff & widening checks PASS"
+PG-04,Chart_Visual_Contract,"Continuous SVG chart with light-blue historical, vertical Historical|Forecast divider, purple line, purple 80%, teal 95%",PASS,"MainStockForecastChart.jsx renders legend, shared Y-axis, continuous X-axis, gap-preserving segments, hover tooltips"
+PG-05,Disclaimer_And_Governance,"Shared MANDATORY_FORECAST_DISCLAIMER & <ForecastDisclaimer /> across chart, details, export, history",PASS,"Verified backend == frontend verbatim string and conditional unavailable notice when forecast absent"
+PG-06,Regression_And_Integrity,"83/83 backend tests, oxlint (0 warnings/errors), vite build (2167 modules), 27/27 SHA-256",PASS,"11 core + 72 backend OK; 0 new lint issues; Vite build OK; zero closed TEST access"
+PG-07,Deliverables_Complete,All 8 Task 12.31 deliverables written and validated under task12_31_probabilistic_forecast_graph/,PASS,8/8 required report files + walk-forward CSVs verified

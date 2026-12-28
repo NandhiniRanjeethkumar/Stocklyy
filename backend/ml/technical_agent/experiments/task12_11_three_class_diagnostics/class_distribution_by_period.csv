@@ -1,0 +1,10 @@
+partition_type,partition_name,date_range,total_samples,down_count,down_pct,neutral_count,neutral_pct,up_count,up_pct
+Official Split,TRAIN,2014-01-02..2020-12-31,17120,4381,25.59,7157,41.8,5582,32.61
+Official Split,VAL,2021-01-08..2022-06-24,3620,994,27.46,1441,39.81,1185,32.73
+Official Split,TEST,2022-07-04..2023-12-29,3690,910,24.66,1448,39.24,1332,36.1
+Walk-Forward Slice,WF-Fold 1 [Train],2014-01-02..2017-07-07,8560,2139,24.99,3563,41.62,2858,33.39
+Walk-Forward Slice,WF-Fold 1 [Val],2017-07-17..2019-04-08,4250,1073,25.25,1795,42.24,1382,32.52
+Walk-Forward Slice,WF-Fold 2 [Train],2014-01-02..2019-04-08,12860,3220,25.04,5374,41.79,4266,33.17
+Walk-Forward Slice,WF-Fold 2 [Val],2019-04-16..2020-12-31,4210,1151,27.34,1766,41.95,1293,30.71
+Walk-Forward Slice,WF-Fold 3 (Official VAL) [Train],2014-01-02..2020-12-31,17120,4381,25.59,7157,41.8,5582,32.61
+Walk-Forward Slice,WF-Fold 3 (Official VAL) [Val],2021-01-08..2022-06-24,3620,994,27.46,1441,39.81,1185,32.73

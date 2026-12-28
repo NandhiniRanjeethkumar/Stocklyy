@@ -1,0 +1,6 @@
+Split_Partition,Row_Count,Unique_Dates,First_Date,Last_Date,Label_Horizon_Target,Last_Sample_Horizon_End,Overlap_With_Next_Split
+TRAIN,17120,1712,2014-01-02,2020-12-31,5-Day Forward Return,"2021-01-07 (Index 1716, inside PURGE_1)",ZERO (First Val date is 2021-01-08 at Index 1717)
+PURGE_1,50,5,2021-01-01,2021-01-07,Embargo Buffer (Excluded from modeling),N/A,ZERO
+VAL,3620,362,2021-01-08,2022-06-24,5-Day Forward Return,"2022-07-01 (Index 2083, inside PURGE_2)",ZERO (First Test date is 2022-07-04 at Index 2084)
+PURGE_2,50,5,2022-06-27,2022-07-01,Embargo Buffer (Excluded from modeling),N/A,ZERO
+TEST,3690,369,2022-07-04,2023-12-29,5-Day Forward Return,2024-01-05 (Resolved via early 2024 raw data buffer),ZERO

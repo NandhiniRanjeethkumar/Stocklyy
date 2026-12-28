@@ -1,0 +1,5 @@
+Dataset_Artifact,File_Path,Observed_Rows,Unique_Dates,Unique_Symbols,Scope,Discrepancy_Analysis
+raw_stock_data.csv,raw/raw_stock_data.csv,27180,2718,10,2013-01-01 to 2024-01-05 (Pre-sample 2013 + Observation 2014-2023 + Buffer Jan 2024),"Baseline raw data. 2,718 dates x 10 symbols = 27,180 rows."
+adjusted_stock_data.csv,processed/adjusted_stock_data.csv,27180,2718,10,2013-01-01 to 2024-01-05 (Same temporal scope as raw),Exact row-for-row preservation with corporate action adjustment multipliers k_t and S_t.
+Gate 2 Audited Stock Window,execute_quality_gates.py (stocks_window),24650,2465,10,2014-01-01 to 2023-12-31 (Calendar-filtered stocks before master calendar join),Audited all stock sessions in calendar window. Includes 12 trading dates where individual stocks traded but ^NSEI was not published by Yahoo Finance (2465 x 10 = 24650).
+multistock_panel_dataset.csv,processed/multistock_panel_dataset.csv,24530,2453,10,2014-01-02 to 2023-12-29 (Master Trading Calendar from ^NSEI),"Inner join on Master Calendar dates (2,453 sessions). Exactly 12 non-master dates (120 rows) were pruned, yielding exactly 2,453 x 10 = 24,530 rows."

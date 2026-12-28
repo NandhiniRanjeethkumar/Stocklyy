@@ -1,0 +1,9 @@
+check_id,category,description,status,observed
+F-01,API_Contract_Alignment,"Frontend baseURL (127.0.0.1:8000), POST /api/technical/analyze JSON payload & response keys verified",PASS,100% aligned across authService.js/technicalService.js/TechnicalAnalysis.jsx & router
+F-02,Port_8000_Process_Check,"Confirmed running uvicorn --reload on port 8000 and vite on port 5173",PASS,uvicorn PID 3384/3487 (backend/) + vite PID 5336 running latest code
+F-03,Root_Cause_Identified,"yfinance hidden SSLError returned empty DataFrame causing false 404 NOT_FOUND instead of 502 PROVIDER_ERROR",PASS,curl: (35) Recv failure Connection reset by peer on query1/query2.finance.yahoo.com
+F-04,Error_Classification_Fix,"raise_errors=True + _classify_provider_error distinguishes TLS/network 502 PROVIDER_ERROR from 404 NOT_FOUND",PASS,Verified in backend/app/services/yahoo_finance.py & live port 8000 (HTTP 502)
+F-05,Automated_Test_Suite,"All core, technical, cleaning, watchlist, fundamental, and peer tests pass",PASS,"81/81 PASS (11 core + 70 backend tests including 502 vs 404 tests)"
+F-06,Frontend_Lint_And_Build,"oxlint on 10 technical+nav files and Vite production build succeed",PASS,"0 warnings / 0 errors; vite build 2165 modules OK"
+F-07,Upstream_Immutability,All 27 upstream datasets/protocols unchanged and zero secrets exposed,PASS,27/27 SHA-256 MATCH; zero JWT tokens written
+F-08,Live_Provider_And_Browser,"Live Yahoo chart delivery + interactive Chrome check against port 8000/5173",BLOCKED_PROVIDER,"query1/query2 TLS reset by peer on host network + Chrome DevToolsActivePort missing"

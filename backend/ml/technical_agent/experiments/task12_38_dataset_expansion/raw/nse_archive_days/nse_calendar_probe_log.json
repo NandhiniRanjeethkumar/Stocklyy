@@ -1,0 +1,220 @@
+{
+  "dates": {
+    "2010-02-06": {
+      "http_status": 404,
+      "is_suspect_eq_zero_vol": false,
+      "status": "CONFIRMED_NSE_HOLIDAY_404",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_06022010.csv"
+    },
+    "2011-05-31": {
+      "http_status": 404,
+      "is_suspect_eq_zero_vol": false,
+      "status": "CONFIRMED_NSE_HOLIDAY_404",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_31052011.csv"
+    },
+    "2011-07-14": {
+      "http_status": 404,
+      "is_suspect_eq_zero_vol": false,
+      "status": "CONFIRMED_NSE_HOLIDAY_404",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_14072011.csv"
+    },
+    "2011-11-24": {
+      "http_status": 404,
+      "is_suspect_eq_zero_vol": false,
+      "status": "CONFIRMED_NSE_HOLIDAY_404",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_24112011.csv"
+    },
+    "2011-12-26": {
+      "http_status": 404,
+      "is_suspect_eq_zero_vol": false,
+      "status": "CONFIRMED_NSE_HOLIDAY_404",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_26122011.csv"
+    },
+    "2012-01-02": {
+      "http_status": 404,
+      "is_suspect_eq_zero_vol": false,
+      "status": "CONFIRMED_NSE_HOLIDAY_404",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_02012012.csv"
+    },
+    "2012-05-21": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_21052012.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_21052012.csv"
+    },
+    "2012-08-28": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_28082012.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_28082012.csv"
+    },
+    "2013-01-01": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_01012013.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012013.csv"
+    },
+    "2014-01-01": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_01012014.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012014.csv"
+    },
+    "2014-02-17": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_17022014.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_17022014.csv"
+    },
+    "2014-04-24": {
+      "http_status": 404,
+      "is_suspect_eq_zero_vol": true,
+      "status": "CONFIRMED_NSE_HOLIDAY_404",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_24042014.csv"
+    },
+    "2014-10-15": {
+      "http_status": 404,
+      "is_suspect_eq_zero_vol": true,
+      "status": "CONFIRMED_NSE_HOLIDAY_404",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_15102014.csv"
+    },
+    "2015-01-01": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_01012015.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012015.csv"
+    },
+    "2015-04-15": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_15042015.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_15042015.csv"
+    },
+    "2016-01-01": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_01012016.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012016.csv"
+    },
+    "2016-08-12": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_12082016.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_12082016.csv"
+    },
+    "2018-01-01": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_01012018.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012018.csv"
+    },
+    "2019-01-01": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_01012019.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012019.csv"
+    },
+    "2019-10-27": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_27102019.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_27102019.csv"
+    },
+    "2020-01-01": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_01012020.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012020.csv"
+    },
+    "2020-11-14": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_14112020.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_14112020.csv"
+    },
+    "2021-01-01": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_01012021.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_01012021.csv"
+    },
+    "2021-01-22": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_22012021.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_22012021.csv"
+    },
+    "2021-02-15": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_15022021.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_15022021.csv"
+    },
+    "2021-02-17": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_17022021.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_17022021.csv"
+    },
+    "2021-05-05": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_05052021.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_05052021.csv"
+    },
+    "2021-05-11": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_11052021.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_11052021.csv"
+    },
+    "2021-05-20": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_20052021.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_20052021.csv"
+    },
+    "2021-05-25": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_25052021.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_25052021.csv"
+    },
+    "2021-05-31": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_31052021.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_31052021.csv"
+    },
+    "2021-07-05": {
+      "http_status": 200,
+      "is_suspect_eq_zero_vol": false,
+      "raw_file": "raw/nse_archive_days/ind_close_all_05072021.csv",
+      "status": "ACTIVE_NSE_SESSION",
+      "url": "https://nsearchives.nseindia.com/content/indices/ind_close_all_05072021.csv"
+    }
+  }
+}

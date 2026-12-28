@@ -1,0 +1,9 @@
+check_id,section,description,status,observed,expected
+PF-01,Protocol_Docs,Task 12.13 protocol integrity checks all PASS,PASS,11/11 PASS,11/11 PASS
+PF-02,Features,15 Group A features exact match & zero forbidden columns,PASS,"count=15, exact_order=True",15 causal features exact match
+PF-03,Models,14 fixed model configurations with seed=42 and TRAIN_ONLY policy,PASS,"n_models=14, families=5","14 models, 5 families, seed=42"
+PF-04,Baselines,5 locked causal baselines verified,PASS,"n_baselines=5, causal=5",5 causal baselines
+PF-05,Walk_Forward,3 expanding WF folds & 5-session purges exact match; max Date <= 2022-06-24,PASS,"folds=3, max_val_end=2022-06-24","3 folds exact match, max<=2022-06-24"
+PF-06,Data_Isolation,"Pre-TEST slice alignment, WF row counts, zero nulls/inf, zero TEST rows",PASS,"pre_rows=20790, wf_counts_ok=True, nulls_or_inf=False","20790 pre-test rows, exact WF counts, zero TEST"
+PF-07,Governance,"Target formulas, Merit Gates (G1-G4), and TEST governance locked",PASS,"C3+C7 specs, G1-G4 gates, and Stage-1/Stage-2 rules verified",All specs & gates intact
+PF-08,Model_Params_Audit,LGBM subsample=0.8 paired with subsample_freq=1 per Task 12.9.1 spec,PASS,Task 12.9.1 specifies subsample_freq=1 for active 0.8 bagging,Consistent estimator semantics

@@ -1,0 +1,116 @@
+{
+  "5": {
+    "M_LGBM_Gamma_Deviance": {
+      "G1_qlike_and_point_beats_gjr_ewma": true,
+      "G2_3of3_folds_qlike_and_mae": true,
+      "G3_company_breadth_and_no_regime_degrad": true,
+      "G4_interval_calibration_tolerances": false,
+      "G5_no_leakage_or_validation_contamination": true,
+      "G6_reproducible_positive_variance_inference": true,
+      "ALL_GATES_PASSED": false,
+      "qualifying_interval_method": null,
+      "metrics": {
+        "horizon": 5,
+        "method": "M_LGBM_Gamma_Deviance",
+        "N": 91911,
+        "MAE_AnnPct": 12.0939,
+        "RMSE_AnnPct": 19.0783,
+        "MASE_vs_EWMA": 0.9067,
+        "QLIKE": 0.5034,
+        "Folds_Beat_GJR_QLIKE": "3/3",
+        "Folds_Beat_EWMA_MAE": "3/3",
+        "Stocks_Beat_EWMA_MAE": "76/77",
+        "Stocks_Beat_GJR_QLIKE": "68/77",
+        "Worst_Stock_MASE": 1.0329,
+        "Worst_Stock_QLIKE_Ratio_vs_GJR": 1.2819,
+        "Worst_Regime_MASE": 0.9444
+      }
+    },
+    "M_InnerCV_ML_GJR_Ensemble": {
+      "G1_qlike_and_point_beats_gjr_ewma": true,
+      "G2_3of3_folds_qlike_and_mae": true,
+      "G3_company_breadth_and_no_regime_degrad": true,
+      "G4_interval_calibration_tolerances": false,
+      "G5_no_leakage_or_validation_contamination": true,
+      "G6_reproducible_positive_variance_inference": true,
+      "ALL_GATES_PASSED": false,
+      "qualifying_interval_method": null,
+      "metrics": {
+        "horizon": 5,
+        "method": "M_InnerCV_ML_GJR_Ensemble",
+        "N": 91911,
+        "MAE_AnnPct": 12.1724,
+        "RMSE_AnnPct": 18.9004,
+        "MASE_vs_EWMA": 0.9125,
+        "QLIKE": 0.5006,
+        "Folds_Beat_GJR_QLIKE": "3/3",
+        "Folds_Beat_EWMA_MAE": "3/3",
+        "Stocks_Beat_EWMA_MAE": "74/77",
+        "Stocks_Beat_GJR_QLIKE": "69/77",
+        "Worst_Stock_MASE": 1.0388,
+        "Worst_Stock_QLIKE_Ratio_vs_GJR": 1.1367,
+        "Worst_Regime_MASE": 0.9506
+      }
+    },
+    "G5_no_leakage_or_validation_contamination": true,
+    "G6_reproducible_positive_variance_inference": true,
+    "ANY_MODEL_PASSED": false
+  },
+  "21": {
+    "M_LGBM_Gamma_Deviance": {
+      "G1_qlike_and_point_beats_gjr_ewma": false,
+      "G2_3of3_folds_qlike_and_mae": false,
+      "G3_company_breadth_and_no_regime_degrad": false,
+      "G4_interval_calibration_tolerances": false,
+      "G5_no_leakage_or_validation_contamination": true,
+      "G6_reproducible_positive_variance_inference": true,
+      "ALL_GATES_PASSED": false,
+      "qualifying_interval_method": null,
+      "metrics": {
+        "horizon": 21,
+        "method": "M_LGBM_Gamma_Deviance",
+        "N": 88215,
+        "MAE_AnnPct": 9.1697,
+        "RMSE_AnnPct": 16.0206,
+        "MASE_vs_EWMA": 0.8428,
+        "QLIKE": 0.3226,
+        "Folds_Beat_GJR_QLIKE": "2/3",
+        "Folds_Beat_EWMA_MAE": "3/3",
+        "Stocks_Beat_EWMA_MAE": "75/77",
+        "Stocks_Beat_GJR_QLIKE": "43/77",
+        "Worst_Stock_MASE": 1.1276,
+        "Worst_Stock_QLIKE_Ratio_vs_GJR": 1.4132,
+        "Worst_Regime_MASE": 0.906
+      }
+    },
+    "M_InnerCV_ML_GJR_Ensemble": {
+      "G1_qlike_and_point_beats_gjr_ewma": true,
+      "G2_3of3_folds_qlike_and_mae": false,
+      "G3_company_breadth_and_no_regime_degrad": true,
+      "G4_interval_calibration_tolerances": false,
+      "G5_no_leakage_or_validation_contamination": true,
+      "G6_reproducible_positive_variance_inference": true,
+      "ALL_GATES_PASSED": false,
+      "qualifying_interval_method": null,
+      "metrics": {
+        "horizon": 21,
+        "method": "M_InnerCV_ML_GJR_Ensemble",
+        "N": 88215,
+        "MAE_AnnPct": 9.2173,
+        "RMSE_AnnPct": 15.7937,
+        "MASE_vs_EWMA": 0.8472,
+        "QLIKE": 0.3127,
+        "Folds_Beat_GJR_QLIKE": "2/3",
+        "Folds_Beat_EWMA_MAE": "3/3",
+        "Stocks_Beat_EWMA_MAE": "75/77",
+        "Stocks_Beat_GJR_QLIKE": "51/77",
+        "Worst_Stock_MASE": 1.0479,
+        "Worst_Stock_QLIKE_Ratio_vs_GJR": 1.12,
+        "Worst_Regime_MASE": 0.905
+      }
+    },
+    "G5_no_leakage_or_validation_contamination": true,
+    "G6_reproducible_positive_variance_inference": true,
+    "ANY_MODEL_PASSED": false
+  }
+}

@@ -1,0 +1,17 @@
+[2026-12-01 12:16:59] ================================================================================
+[2026-12-01 12:16:59] TASK 12.14 — FINAL CONTROLLED MULTI-TARGET TECHNICAL AGENT TRAINING TOURNAMENT
+[2026-12-01 12:16:59] ================================================================================
+[2026-12-01 12:16:59] Loaded pre-TEST data ONLY: n=20790, X_shape=(20790, 15), max_Date=2022-06-24
+[2026-12-01 12:16:59] Target construction verified and written (target_distribution_by_split.csv, target_validation_report.md).
+[2026-12-01 12:16:59] --- Starting Track: C3_Vol60D_k0.50 ---
+[2026-12-01 12:17:06]   Completed WF-Fold 1: 14 models + 5 baselines (n_tr=8560, n_va=4250)
+[2026-12-01 12:17:14]   Completed WF-Fold 2: 14 models + 5 baselines (n_tr=12860, n_va=4210)
+[2026-12-01 12:17:21]   Completed WF-Fold 3 (Official VAL): 14 models + 5 baselines (n_tr=17120, n_va=3620)
+[2026-12-01 12:17:23]   NO CHAMPION QUALIFIED for C3_Vol60D_k0.50: declaring NO_USEFUL_ML_CHAMPION_DECLARED
+[2026-12-01 12:17:23] --- Starting Track: C7_Fixed_1.5pct ---
+[2026-12-01 12:17:29]   Completed WF-Fold 1: 14 models + 5 baselines (n_tr=8560, n_va=4250)
+[2026-12-01 12:17:36]   Completed WF-Fold 2: 14 models + 5 baselines (n_tr=12860, n_va=4210)
+[2026-12-01 12:17:44]   Completed WF-Fold 3 (Official VAL): 14 models + 5 baselines (n_tr=17120, n_va=3620)
+[2026-12-01 12:17:45]   NO CHAMPION QUALIFIED for C7_Fixed_1.5pct: declaring NO_USEFUL_ML_CHAMPION_DECLARED
+[2026-12-01 12:17:45] Finished Stage 1 execution in 45.22s.
+[2026-12-01 12:17:45] Environment: Python 3.13.5, sklearn 1.9.1, lightgbm 4.7.0, numpy 2.5.4, pandas 3.1.1

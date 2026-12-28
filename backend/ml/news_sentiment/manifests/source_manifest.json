@@ -1,0 +1,180 @@
+{
+  "task": "Task 13.2 \u2014 News & Sentiment Dataset Acquisition",
+  "generated_at_utc": "2026-12-08T11:44:36.549420+00:00",
+  "approved_sources": [
+    {
+      "dataset_id": "zeroshot/twitter-financial-news-sentiment",
+      "short_name": "zeroshot_tfns",
+      "hf_revision": "ccbe24de388e287beb92dd393a335c376b350ac3",
+      "declared_license": "MIT",
+      "commercial_permitted": true,
+      "provenance": "Original annotated financial tweet & market headline corpus (TFNS v1.0.0)",
+      "files": [
+        "README.md",
+        "sent_dataset_meta.txt",
+        "sent_train.csv",
+        "sent_valid.csv"
+      ],
+      "acquired_files": [
+        {
+          "dataset_id": "zeroshot/twitter-financial-news-sentiment",
+          "short_name": "zeroshot_tfns",
+          "hf_revision": "ccbe24de388e287beb92dd393a335c376b350ac3",
+          "relative_path": "data/raw/zeroshot_tfns/README.md",
+          "sha256": "8dd3a8a9c680c8bb6fdd6f3f329b2fb619a64260cd429db05ff304b68b7f533b",
+          "size_bytes": 1390,
+          "verified_at_utc": "2026-12-08T11:44:30.384702+00:00",
+          "downloaded_in_this_run": true,
+          "license": "MIT"
+        },
+        {
+          "dataset_id": "zeroshot/twitter-financial-news-sentiment",
+          "short_name": "zeroshot_tfns",
+          "hf_revision": "ccbe24de388e287beb92dd393a335c376b350ac3",
+          "relative_path": "data/raw/zeroshot_tfns/sent_dataset_meta.txt",
+          "sha256": "692912b7642fe23ace6e26cd4461e21614793eddf2f39ee1df6bff06141bc799",
+          "size_bytes": 48,
+          "verified_at_utc": "2026-12-08T11:44:31.029082+00:00",
+          "downloaded_in_this_run": true,
+          "license": "MIT"
+        },
+        {
+          "dataset_id": "zeroshot/twitter-financial-news-sentiment",
+          "short_name": "zeroshot_tfns",
+          "hf_revision": "ccbe24de388e287beb92dd393a335c376b350ac3",
+          "relative_path": "data/raw/zeroshot_tfns/sent_train.csv",
+          "sha256": "71aa99d0d37feced03c999ec23b5b25302c92f39d69b6acb0a37aa076c5420e8",
+          "size_bytes": 858645,
+          "verified_at_utc": "2026-12-08T11:44:31.566250+00:00",
+          "downloaded_in_this_run": true,
+          "license": "MIT"
+        },
+        {
+          "dataset_id": "zeroshot/twitter-financial-news-sentiment",
+          "short_name": "zeroshot_tfns",
+          "hf_revision": "ccbe24de388e287beb92dd393a335c376b350ac3",
+          "relative_path": "data/raw/zeroshot_tfns/sent_valid.csv",
+          "sha256": "31ea8274c98b52212daa68f2fb962811bf1913c1efe51b99765c8e2311806de6",
+          "size_bytes": 217378,
+          "verified_at_utc": "2026-12-08T11:44:31.973116+00:00",
+          "downloaded_in_this_run": true,
+          "license": "MIT"
+        }
+      ]
+    },
+    {
+      "dataset_id": "TimKoornstra/financial-tweets-sentiment",
+      "short_name": "timkoornstra_tweets",
+      "hf_revision": "bba602698fd6f18226f6404fd8fb637ef67fa1eb",
+      "declared_license": "MIT",
+      "commercial_permitted": true,
+      "provenance": "Curated English financial market tweets (deduplicated against TFNS downstream)",
+      "files": [
+        "README.md",
+        "data/train-00000-of-00001.parquet"
+      ],
+      "acquired_files": [
+        {
+          "dataset_id": "TimKoornstra/financial-tweets-sentiment",
+          "short_name": "timkoornstra_tweets",
+          "hf_revision": "bba602698fd6f18226f6404fd8fb637ef67fa1eb",
+          "relative_path": "data/raw/timkoornstra_tweets/README.md",
+          "sha256": "0656935b4a8a90ad2b27d621ca43b8384492dacd0d21fe9773a7e31aa1a737bb",
+          "size_bytes": 4209,
+          "verified_at_utc": "2026-12-08T11:44:32.564718+00:00",
+          "downloaded_in_this_run": true,
+          "license": "MIT"
+        },
+        {
+          "dataset_id": "TimKoornstra/financial-tweets-sentiment",
+          "short_name": "timkoornstra_tweets",
+          "hf_revision": "bba602698fd6f18226f6404fd8fb637ef67fa1eb",
+          "relative_path": "data/raw/timkoornstra_tweets/data/train-00000-of-00001.parquet",
+          "sha256": "307df8a124a2d3c52283042e94aa02dbbb46e854fb455118f2b7ad06b2a4c68b",
+          "size_bytes": 2648082,
+          "verified_at_utc": "2026-12-08T11:44:34.132963+00:00",
+          "downloaded_in_this_run": true,
+          "license": "MIT"
+        }
+      ]
+    },
+    {
+      "dataset_id": "Jean-Baptiste/financial_news_sentiment",
+      "short_name": "jb_financial_news",
+      "hf_revision": "547fa98342d2c80734a1c841dbf3de2cfcaaab95",
+      "declared_license": "MIT",
+      "commercial_permitted": true,
+      "provenance": "Manually validated sentiment on ~1,779 formal Canadian corporate news articles",
+      "files": [
+        "README.md",
+        "data/train-00000-of-00001-f6c9e78174b9882e.parquet",
+        "data/test-00000-of-00001-f8c02546a74f96bb.parquet"
+      ],
+      "acquired_files": [
+        {
+          "dataset_id": "Jean-Baptiste/financial_news_sentiment",
+          "short_name": "jb_financial_news",
+          "hf_revision": "547fa98342d2c80734a1c841dbf3de2cfcaaab95",
+          "relative_path": "data/raw/jb_financial_news/README.md",
+          "sha256": "37737897f1e1224190e14040a47e719ff581fa5c278ab87215ec4b1bd4b89e15",
+          "size_bytes": 880,
+          "verified_at_utc": "2026-12-08T11:44:34.720715+00:00",
+          "downloaded_in_this_run": true,
+          "license": "MIT"
+        },
+        {
+          "dataset_id": "Jean-Baptiste/financial_news_sentiment",
+          "short_name": "jb_financial_news",
+          "hf_revision": "547fa98342d2c80734a1c841dbf3de2cfcaaab95",
+          "relative_path": "data/raw/jb_financial_news/data/train-00000-of-00001-f6c9e78174b9882e.parquet",
+          "sha256": "a476ad6784ca23aa59d2c6281cbd2e8bf41ab29422352e8ad314ed37cbdc9af6",
+          "size_bytes": 768177,
+          "verified_at_utc": "2026-12-08T11:44:35.745784+00:00",
+          "downloaded_in_this_run": true,
+          "license": "MIT"
+        },
+        {
+          "dataset_id": "Jean-Baptiste/financial_news_sentiment",
+          "short_name": "jb_financial_news",
+          "hf_revision": "547fa98342d2c80734a1c841dbf3de2cfcaaab95",
+          "relative_path": "data/raw/jb_financial_news/data/test-00000-of-00001-f8c02546a74f96bb.parquet",
+          "sha256": "20604593ca599e8ddea5e35495a036730a9154c781a2ab75a631ef7d91263279",
+          "size_bytes": 145208,
+          "verified_at_utc": "2026-12-08T11:44:36.549304+00:00",
+          "downloaded_in_this_run": true,
+          "license": "MIT"
+        }
+      ]
+    }
+  ],
+  "excluded_incompatible_sources": [
+    {
+      "dataset_id": "FinGPT/fingpt-sentiment-train",
+      "hf_revision": "a2701f2155c1371ba38b92a2c41e8b0c0fca7614",
+      "declared_license": "None on HF dataset card (MIT on code repo only); bundles mixed upstream sources",
+      "commercial_permitted": false,
+      "reason_excluded": "Per AI4Finance-Foundation/FinGPT making_data.ipynb, includes takala/financial_phrasebank (21,804 repeated rows under CC BY-NC-SA 3.0 Non-Commercial), pauri32/fiqa-2018 (19,698 repeated rows, unspecified license), and oliverwang15/news_with_gpt_instructions (16,184 rows, unspecified license / OpenAI synthetic outputs), plus 2x repeated TFNS (already acquired directly under MIT)."
+    },
+    {
+      "dataset_id": "FinGPT/fingpt-sentiment-cls",
+      "hf_revision": "5527379ef81887a5f37231de630f97d2f2b26278",
+      "declared_license": "None on HF dataset card",
+      "commercial_permitted": false,
+      "reason_excluded": "Bundles identical non-commercial FPB / unspecified FiQA & NWGI sources and collapses labels to binary negative/positive (drops NEUTRAL)."
+    },
+    {
+      "dataset_id": "takala/financial_phrasebank",
+      "hf_revision": "8d3fe0c36d5feec6b3cc5e455b0fcb4820fb9964",
+      "declared_license": "CC BY-NC-SA 3.0",
+      "commercial_permitted": false,
+      "reason_excluded": "Non-Commercial Share-Alike license incompatible with Stockly production/commercial use."
+    },
+    {
+      "dataset_id": "ProsusAI/finbert",
+      "hf_revision": "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031",
+      "declared_license": "CC BY-NC-SA 4.0",
+      "commercial_permitted": false,
+      "reason_excluded": "Pretrained weights licensed CC BY-NC-SA 4.0 (Non-Commercial); replaced by Apache-2.0 yiyanghkust/finbert-pretrain."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+check_id,category,description,status,observed
+INT-01,Upstream_Immutability,All 27 upstream datasets & locked protocols match pre-run SHA-256,PASS,27/27 MATCH
+INT-02,Preflight_Compliance,All pre-execution protocol audit checks PASS,PASS,8/8 PASS
+INT-03,Model_Execution,Exact 14 models x 2 targets x 3 WF folds executed,PASS,"wf=84, comp=28, stab=28"
+INT-04,Baseline_Execution,Exact 5 baselines x 2 targets x 3 WF folds evaluated,PASS,baseline_rows=30
+INT-05,Stock_Wise_Scope,10 stocks x 19 entities x 2 targets x 3 folds = 1140 rows,PASS,stock_rows=1140
+INT-06,Pooled_Scope,19 entities x 2 targets x 2 pooled scopes = 76 rows,PASS,pooled_rows=76
+INT-07,TEST_Isolation,Zero TEST rows or predictions in any artifact,PASS,max_date=
+INT-08,C4_12Feat_Excluded,Zero C4 target or 12-feature variant runs in outputs,PASS,"targets=['C3_Vol60D_k0.50', 'C7_Fixed_1.5pct']"
+INT-09,Champion_Decision,Merit gates enforced cleanly without forcing a champion,PASS,Both tracks NO_USEFUL_ML_CHAMPION_DECLARED; 0 .joblib forced
+INT-10,Report_Reconciliation,Top numeric C3 RF_d5_l50_bal (0.3487) and C7 ET_d7_l25_bal (0.3678) reconcile CSV vs JSON,PASS,"C3=0.3487, C7=0.3678 exact match"

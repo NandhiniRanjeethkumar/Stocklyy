@@ -24,3 +24,5 @@ build/
 
 # Local Postman settings
 .postman/
+backend/ml/news_sentiment/artifacts/best_model/model.safetensors
+backend/ml/risk_agent/data/processed/nse_risk_features_dev.csv

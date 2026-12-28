@@ -1,0 +1,42 @@
+# Task 12.37 — Phase E: Proposed Dataset Expansion & Feature Architecture
+
+Based on the Phase A audit (only `10` survivor stocks, missing sector indices, `11` missing NIFTY 50 sessions vs equities, `21` stale `Volume=0` election-holiday bars, zero point-in-time macro/fundamental panel history), this blueprint defines the **point-in-time causal data architecture** required before training Stockly's next ML iteration.
+
+---
+
+## 1. Universe & Raw Data Expansion Pillars
+
+| Pillar | Current Stockly State | Proposed Expansion Target | Expected Statistical / Domain Impact |
+| --- | --- | --- | --- |
+| **1. Equity Cross-Section (`OHLCV`)** | `10` NIFTY large-cap survivors (`2013-01-01..2022-06-24` approved dev) | **NIFTY 50 / NIFTY 100 universe** (`50–100` liquid NSE equities, plus historical constituent membership tracker where available to mitigate survivorship bias) back to **`2007-01-01`** | Increases cross-sectional breadth `5x–10x` (`N_cs = 50–100`), expands training episodes across **both 2008 GFC and 2020 COVID crises**, and stabilizes cross-sectional excess-return targets |
+| **2. Broad Index & Volatility (`NIFTY 50`, `INDIA VIX`)** | `raw_NSEI.csv` (11 missing `TRAIN` dates), `raw_INDIAVIX.csv` (15 missing dev dates) | Reconcile against official NSE historical index archives (`niftyindices.com`) to restore Muhurat/partial sessions (`2019-10-27`, `2020-11-14`, etc.) | Eliminates broken index-relative lag windows (`ret_5d`, `beta`) around Diwali & exchange special sessions |
+| **3. NSE Sectoral Indices (`MISSING TODAY`)** | **`NOT AVAILABLE`** (approximated via 10-stock mean in Task 12.36) | Add **NIFTY BANK**, **NIFTY IT**, **NIFTY PHARMA**, **NIFTY AUTO**, **NIFTY FMCG**, **NIFTY ENERGY**, **NIFTY INFRA**, **NIFTY METAL** | Separates **sector-wide beta swings** (e.g., IT USD tailwinds or Banking RBI rate sensitivity) from stock-specific alpha cleanly |
+| **4. Corporate Actions Ledger** | Split-adjusted `Adj_Close` + `12` splits & `152` dividends (`<= cutoff`) | Official **NSE corporate-action ledger** (Ex-Date, Record-Date, Ratio/Dividend Amount, Action Type: Split/Bonus/Rights/Dividend) | Deterministic verification of price continuity on Ex-Date `t`; avoids forward/backward ratio contamination across train/val splits |
+| **5. Authoritative NSE Trading Calendar** | Implicit Yahoo Finance rows (incl. `2014-04-24` & `2014-10-15` stale `Volume=0` bars) | Official **NSE Exchange Holiday + Muhurat Session Calendar** + session flag (`regular`, `muhurat`, `closed`) | Strips stale non-trading bars (`Volume == 0 & High == Low`) before feature computation; preserves exact session counting `t + 5`, `t + 21` |
+| **6. Point-in-Time Macro & FX Context** | None (only `^NSEI` & `^INDIAVIX`) | Add **strictly timestamped** market-close series: **USD/INR spot close** (`17:00 IST` -> available `t+1` open or `t-1`!), **RBI Policy Repo Rate** (effective announcement date), **India 10Y G-Sec yield**, and **US S&P 500 / Brent Crude** (**strictly lagged `t-1` US/London close!**) | Captures domestic liquidity regimes & USD/crude shocks affecting IT (`INFY`/`TCS`), Banks (`HDFCBANK`/`ICICIBANK`), and Oil/Energy (`RELIANCE`) without lookahead |
+
+---
+
+## 2. Feature Specification & Leakage-Prevention Schema
+
+Every prediction generated for NSE session $t$ (at market close **15:30 IST**) may only consume data published strictly **at or before `15:30 IST` on date $t$**. Notice the **Strict Lag Rule** for non-IST assets: US equities/S&P 500 close at ~01:30–02:30 IST *the following calendar morning* -> therefore date $t$ NSE predictions MUST use **US close from session $t-1$**!
+
+| Feature Group | Specific Proposed Features | Source | Frequency | Timestamp & Availability Time | Lookback Needed | Missing-Data Strategy | Leakage Prevention Method |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Equity Returns & Autocorrelation** | `ret_1d, ret_2d, ret_5d, ret_20d, ret_60d`, `mom_accel_5_20`, reversal ratios | Authorised EOD vendor (`EODHD`/`TrueData`) + NSE Bhavcopy audit | Daily (`1D`) | `15:30 IST` (provisional EOD) / NSE finalized ~`18:00 IST` (only predict next-day+!) | `2–61` trading sessions | Filter stale holiday bars (`Vol=0` flat OHLC); **drop/NaN** if symbol suspended, never `bfill` | Compute strictly backward `log(C_t / C_{t-k})`; verify adjustment factors strictly using cumulative splits known `<= t` (point-in-time rebase or total-return index) |
+| **Realized Volatility & Range** | `vol_5d, vol_20d, vol_60d`, `ewma_vol_30d`, Parkinson/Garman-Klass OHLC vol, `atr_pct_14` | Stock EOD OHLC | Daily (`1D`) | `15:30 IST` on date $t$ | `14–60` trading sessions | Require `min_periods = window`; NaN until warmed up | Strictly causal rolling window `[t-W+1 .. t]`; zero centered rolling windows |
+| **Volume & Liquidity Flow** | `log_dollar_vol_20d`, `amihud_illiq_20d` ($\|r_t\| / \text{Turnover}_t$), `vol_ratio_5_20d`, NSE **Delivery %** (`Bhavcopy`) | NSE `sec_bhavdata_full` / EOD vendor | Daily (`1D`) | `~18:00 IST` post-market (valid before `t+1` open / end-of-day prediction cycle) | `20` trading sessions | Replace flat holiday `Vol=0` bars with `NaN` prior to moving average; never zero-fill | Causal trailing rolling mean `[t-19 .. t]` |
+| **Market & Sector Relative Excess** | `nifty_ret_5d/20d`, `sector_idx_ret_5d/20d`, **`rel_vs_sector_5d/20d`**, causal `rolling_beta_60d`, **cross-sectional rank `[0,1]`** | NSE Indices / `niftyindices.com` | Daily (`1D`) | `15:30 IST` on date $t$ | `60–252` trading sessions | Forward-fill (`ffill`) ONLY for non-trading index holiday lag `<= 2 sessions` after merging onto stock calendar; **NEVER `bfill`** | Compute cross-sectional mean/rank **within single date slice `t` only** (`groupby("Date")`), never across `[t-k..t+k]` |
+| **Implied Risk (`India VIX`)** | `vix_level`, `vix_z_252`, `vix_chg_5d`, `vrp_spread` (`vix - vol_20d_ann`) | NSE Indices (`INDIA VIX`) | Daily (`1D`) | `15:30 IST` on date $t$ | `252` trading sessions | `ffill` ONLY up to `2` missing sessions on aligned dates; NaN if gap >2 days | Causal rolling `252d` mean/std `[t-251..t]`; zero future percentile scaling |
+| **Macro & Cross-Asset (India/Global)** | `rbi_repo_rate`, `rbi_repo_chg_60d`, `usdinr_ret_5d`, `sp500_ret_5d_lag1`, `brent_ret_5d_lag1` | RBI DBIE / FBIL (`USD/INR`), Global EOD (`S&P 500`, `Brent`) | Event/Daily | **RBI Repo:** Effective date $t_{ann} + 1$ session.<br>**USD/INR (FBIL):** `13:30 IST` ($t$ OK) or EOD Spot `17:00 IST` (lag `t-1`).<br>**S&P 500 / Brent:** **Strictly `t-1` close** (`shift(1)`) | `5–252` calendar/trading days | **`ffill`** event-step policy rates (`RBI Repo`) cleanly after `publication_date <= t`; max-age flag for global series (`<= 3 days`); **NEVER `bfill`** | Explicit **`available_at_utc` <= prediction cutoff** enforcement in pipeline join (`merge_asof(..., direction="backward")` strictly with lagged timestamps) |
+| **Calendar & Event Proximity** | `is_expiry_week` (NSE monthly/weekly F&O expiry), `days_since_ex_div` (where history available), `day_of_week`, `quarter_end_flag` | Authoritative NSE Exchange Calendar | Deterministic / Event | Known pre-open on date $t$ (`ex-dividend dates` only if announced `<= t`) | `0` | Deterministic from official calendar table | Ex-date features allowed ONLY if announcement date `<= t` (never future unannounced dividend dates!) |
+
+---
+
+## 3. Non-Negotiable Leakage & Alignment Rules
+
+1. **Strict As-Of Temporal Joins:** Replace date-string left joins with `pandas.merge_asof(..., direction="backward")` sorted by **exact availability timestamp** (`available_at_ist`), guaranteeing no macro, FX, or US close released after `15:30 IST` on day $t$ ever touches day $t$'s feature row.
+2. **Permitted vs. Forbidden Fill Rules:**
+   - **`ffill` Permitted ONLY:** After ascending timestamp sorting (`available_at <= prediction_cutoff`) for piecewise-constant policy rates (`RBI Repo`) or single-session exchange calendar mismatches (`max limit = 2–3 sessions`).
+   - **`bfill` STRICTLY FORBIDDEN:** Never backfill leading `NaN`s in 2013 or missing series starts — rows with missing warmed-up features must remain `NaN` (dropped or imputed strictly via training-fold medians).
+3. **Training-Only Cross-Sectional & Temporal Scaling:** Quantile scalers, Robust/Standard scalers, Winsorization caps (`1%/99%`), and PCA/sector neutralization transforms must be **fit exclusively on `TRAIN` fold rows** (or purely causal single-day cross-sections) and applied read-only to validation splits.

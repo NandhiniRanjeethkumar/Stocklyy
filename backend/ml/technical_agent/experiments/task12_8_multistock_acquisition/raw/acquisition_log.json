@@ -1,0 +1,295 @@
+{
+  "stock_status": {
+    "RELIANCE.NS": {
+      "status": "ACQUIRED",
+      "rows": 2718,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05"
+    },
+    "TCS.NS": {
+      "status": "ACQUIRED",
+      "rows": 2718,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05"
+    },
+    "HDFCBANK.NS": {
+      "status": "ACQUIRED",
+      "rows": 2718,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05"
+    },
+    "ICICIBANK.NS": {
+      "status": "ACQUIRED",
+      "rows": 2718,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05"
+    },
+    "INFY.NS": {
+      "status": "ACQUIRED",
+      "rows": 2718,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05"
+    },
+    "HINDUNILVR.NS": {
+      "status": "ACQUIRED",
+      "rows": 2718,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05"
+    },
+    "ITC.NS": {
+      "status": "ACQUIRED",
+      "rows": 2718,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05"
+    },
+    "TATAMOTORS.NS": {
+      "status": "FAILED",
+      "rows": 0,
+      "error": "Empty DataFrame"
+    },
+    "SUNPHARMA.NS": {
+      "status": "ACQUIRED",
+      "rows": 2718,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05"
+    },
+    "LT.NS": {
+      "status": "ACQUIRED",
+      "rows": 2718,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05"
+    },
+    "MARUTI.NS": {
+      "status": "ACQUIRED_FALLBACK",
+      "rows": 2718,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05",
+      "replaces": "TATAMOTORS.NS",
+      "fallback_reason": "TATAMOTORS.NS failed with HTTP 404 (possibly delisted/ticker format changed on Yahoo Finance); MARUTI.NS used as approved Automobile sector peer."
+    }
+  },
+  "macro_status": {
+    "^NSEI": {
+      "status": "ACQUIRED",
+      "rows": 2705,
+      "min_date": "2013-01-02",
+      "max_date": "2024-01-05"
+    },
+    "^INDIAVIX": {
+      "status": "ACQUIRED",
+      "rows": 2701,
+      "min_date": "2013-01-01",
+      "max_date": "2024-01-05"
+    }
+  },
+  "log": [
+    {
+      "timestamp": "2026-11-30 22:47:48",
+      "message": "================================================================================"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:48",
+      "message": "TASK 12.8: MULTI-STOCK DATA ACQUISITION"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:48",
+      "message": "================================================================================"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:48",
+      "message": "Target Symbols (10): ['RELIANCE.NS', 'TCS.NS', 'HDFCBANK.NS', 'ICICIBANK.NS', 'INFY.NS', 'HINDUNILVR.NS', 'ITC.NS', 'TATAMOTORS.NS', 'SUNPHARMA.NS', 'LT.NS']"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:48",
+      "message": "Macro Symbols (2): ['^NSEI', '^INDIAVIX']"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:48",
+      "message": "Date Range: 2013-01-01 to 2024-01-06"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:48",
+      "message": "\nFetching data for RELIANCE.NS..."
+    },
+    {
+      "timestamp": "2026-11-30 22:47:48",
+      "message": "  Saved raw data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_RELIANCE_NS.csv (2718 rows, 2013-01-01 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:49",
+      "message": "  Found 1 split events in window: [{'Date': '2017-09-07', 'Split_Ratio': 2.0, 'Symbol': 'RELIANCE.NS'}]"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:49",
+      "message": "  Found 11 dividend events in window"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:50",
+      "message": "\nFetching data for TCS.NS..."
+    },
+    {
+      "timestamp": "2026-11-30 22:47:51",
+      "message": "  Saved raw data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_TCS_NS.csv (2718 rows, 2013-01-01 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:51",
+      "message": "  Found 1 split events in window: [{'Date': '2018-05-31', 'Split_Ratio': 2.0, 'Symbol': 'TCS.NS'}]"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:51",
+      "message": "  Found 45 dividend events in window"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:52",
+      "message": "\nFetching data for HDFCBANK.NS..."
+    },
+    {
+      "timestamp": "2026-11-30 22:47:53",
+      "message": "  Saved raw data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_HDFCBANK_NS.csv (2718 rows, 2013-01-01 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:53",
+      "message": "  Found 1 split events in window: [{'Date': '2019-09-19', 'Split_Ratio': 2.0, 'Symbol': 'HDFCBANK.NS'}]"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:53",
+      "message": "  Found 11 dividend events in window"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:55",
+      "message": "\nFetching data for ICICIBANK.NS..."
+    },
+    {
+      "timestamp": "2026-11-30 22:47:55",
+      "message": "  Saved raw data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_ICICIBANK_NS.csv (2718 rows, 2013-01-01 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:56",
+      "message": "  Found 2 split events in window: [{'Date': '2014-12-04', 'Split_Ratio': 5.0, 'Symbol': 'ICICIBANK.NS'}, {'Date': '2017-06-20', 'Split_Ratio': 1.1, 'Symbol': 'ICICIBANK.NS'}]"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:56",
+      "message": "  Found 11 dividend events in window"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:57",
+      "message": "\nFetching data for INFY.NS..."
+    },
+    {
+      "timestamp": "2026-11-30 22:47:58",
+      "message": "  Saved raw data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_INFY_NS.csv (2718 rows, 2013-01-01 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:58",
+      "message": "  Found 3 split events in window: [{'Date': '2014-12-02', 'Split_Ratio': 2.0, 'Symbol': 'INFY.NS'}, {'Date': '2015-06-15', 'Split_Ratio': 2.0, 'Symbol': 'INFY.NS'}, {'Date': '2018-09-04', 'Split_Ratio': 2.0, 'Symbol': 'INFY.NS'}]"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:58",
+      "message": "  Found 23 dividend events in window"
+    },
+    {
+      "timestamp": "2026-11-30 22:47:59",
+      "message": "\nFetching data for HINDUNILVR.NS..."
+    },
+    {
+      "timestamp": "2026-11-30 22:48:00",
+      "message": "  Saved raw data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_HINDUNILVR_NS.csv (2718 rows, 2013-01-01 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:00",
+      "message": "  Found 0 split events in window: []"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:00",
+      "message": "  Found 23 dividend events in window"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:02",
+      "message": "\nFetching data for ITC.NS..."
+    },
+    {
+      "timestamp": "2026-11-30 22:48:02",
+      "message": "  Saved raw data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_ITC_NS.csv (2718 rows, 2013-01-01 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:03",
+      "message": "  Found 1 split events in window: [{'Date': '2016-07-01', 'Split_Ratio': 1.5, 'Symbol': 'ITC.NS'}]"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:03",
+      "message": "  Found 14 dividend events in window"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:04",
+      "message": "\nFetching data for TATAMOTORS.NS..."
+    },
+    {
+      "timestamp": "2026-11-30 22:48:05",
+      "message": "  [ERROR] Empty dataframe returned for TATAMOTORS.NS"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:05",
+      "message": "\nFetching data for SUNPHARMA.NS..."
+    },
+    {
+      "timestamp": "2026-11-30 22:48:06",
+      "message": "  Saved raw data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_SUNPHARMA_NS.csv (2718 rows, 2013-01-01 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:07",
+      "message": "  Found 1 split events in window: [{'Date': '2013-07-29', 'Split_Ratio': 2.0, 'Symbol': 'SUNPHARMA.NS'}]"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:07",
+      "message": "  Found 15 dividend events in window"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:08",
+      "message": "\nFetching data for LT.NS..."
+    },
+    {
+      "timestamp": "2026-11-30 22:48:09",
+      "message": "  Saved raw data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_LT_NS.csv (2718 rows, 2013-01-01 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:09",
+      "message": "  Found 2 split events in window: [{'Date': '2013-07-11', 'Split_Ratio': 1.5, 'Symbol': 'LT.NS'}, {'Date': '2017-07-13', 'Split_Ratio': 1.5, 'Symbol': 'LT.NS'}]"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:09",
+      "message": "  Found 14 dividend events in window"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:11",
+      "message": "\nSaved combined raw stock data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_stock_data.csv (24462 total rows)"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:11",
+      "message": "Saved raw splits to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_splits.csv (12 events)"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:11",
+      "message": "Saved raw dividends to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_dividends.csv (167 events)"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:11",
+      "message": "\nFetching macro data for ^NSEI..."
+    },
+    {
+      "timestamp": "2026-11-30 22:48:12",
+      "message": "  Saved raw macro data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_NSEI.csv (2705 rows, 2013-01-02 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:13",
+      "message": "\nFetching macro data for ^INDIAVIX..."
+    },
+    {
+      "timestamp": "2026-11-30 22:48:13",
+      "message": "  Saved raw macro data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_INDIAVIX.csv (2701 rows, 2013-01-01 to 2024-01-05)"
+    },
+    {
+      "timestamp": "2026-11-30 22:48:15",
+      "message": "Saved combined raw macro data to backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/raw/raw_macro_data.csv (5406 total rows)"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "task": "Task 12.8.2 — Dataset Remediation & Leakage Prevention",
+  "source_panel": "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/processed/multistock_panel_dataset.csv",
+  "derived_feature_safe_panel": "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/task12_8_2_remediation/feature_safe_panel_dataset.csv",
+  "separated_files": {
+    "features_X": "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/task12_8_2_remediation/model_features_X.csv",
+    "targets_y": "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/task12_8_2_remediation/targets_y.csv",
+    "metadata": "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/task12_8_2_remediation/metadata.csv"
+  },
+  "approved_feature_count": 33,
+  "approved_features": [
+    "Adj_Open",
+    "Adj_High",
+    "Adj_Low",
+    "Adj_Close",
+    "Adj_Volume",
+    "Daily_Return",
+    "Log_Return",
+    "Intraday_Return",
+    "Price_Range",
+    "SMA_10",
+    "SMA_20",
+    "SMA_50",
+    "Close_to_SMA_10",
+    "Close_to_SMA_20",
+    "Close_to_SMA_50",
+    "RSI_14",
+    "MACD_Line",
+    "MACD_Signal",
+    "MACD_Hist",
+    "ATR_14",
+    "ATR_Pct_14",
+    "BB_Upper",
+    "BB_Lower",
+    "BB_Width",
+    "BB_PctB",
+    "Vol_20D",
+    "Volume_SMA_20",
+    "Volume_Ratio_20",
+    "Nifty50_Close",
+    "Nifty50_Return",
+    "IndiaVIX_Close",
+    "IndiaVIX_Daily_Change",
+    "Macro_Imputed_Flag"
+  ],
+  "target_columns": [
+    "Target_5D",
+    "Target_3Class",
+    "Target_3Class_Num"
+  ],
+  "metadata_columns": [
+    "Date",
+    "Symbol",
+    "Split"
+  ],
+  "forbidden_forward_looking_columns": [
+    "Forward_Close_5D",
+    "Forward_Return_5D"
+  ],
+  "excluded_auxiliary_columns": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume",
+    "Adjustment_Factor_k",
+    "Split_Factor_S",
+    "Dividends",
+    "Stock Splits",
+    "Threshold_5D"
+  ],
+  "downstream_usage_rules": {
+    "selection_pattern": "EXPLICIT_WHITELIST_ONLY",
+    "prohibited_patterns": [
+      "df.drop(columns=['Target_5D'])",
+      "df.select_dtypes(include=[np.number])",
+      "all columns except targets",
+      "including Date, Symbol, or Split in X without separate explicit approval",
+      "including any Forward_* column"
+    ],
+    "recommended_loading_snippet": "X = df[whitelist['approved_features']]"
+  }
+}

@@ -1,0 +1,9 @@
+check_id,category,description,status,observed
+E-01,Root_Cause_Proven,Live Yahoo 5y/2y NSE trailing row 2026-12-02 has NaN OHLC + non-null Volume bypassing dropna(how='all'),PASS,Observed identically on RELIANCE.NS/TCS.NS/INFY.NS (1236 -> 1 NaN OHLC row)
+E-02,Safe_Data_Cleaning,"Numeric coercion, NaN/Inf removal, OHLC invariants, chronological dedup, zero fabrication, 10% threshold",PASS,clean_yahoo_ohlcv_dataframe implemented at ingestion boundary
+E-03,Core_And_Formula_Integrity,Strict validation in core.py and all indicator/trend/comparison formulas preserved,PASS,11/11 core tests pass without modification
+E-04,Upstream_Immutability,All 27 upstream datasets and closed TEST artifacts untouched,PASS,27/27 SHA-256 MATCH (mismatches: 0)
+E-05,Automated_Test_Suite,"Unit + integration tests across core, technical, cleaning, watchlist, and fundamental/peer",PASS,"79/79 PASS (11 core + 68 backend tests including 10 new cleaning tests)"
+E-06,Live_API_Verification,"POST /api/technical/analyze 5y + include_series=True live for RELIANCE.NS, TCS.NS, INFY.NS",PASS,"All HTTP 200; 1235 finite obs each; close & sma_200 parity True; 0 non-finite values"
+E-07,Frontend_Lint_And_Build,Targeted oxlint and Vite production bundle unaffected,PASS,"0 errors / 0 warnings on 10 technical+nav files; vite build 2165 modules OK"
+E-08,Deliverable_Completeness,All 6 Task 12.28 deliverables written and validated,PASS,6/6 files present under task12_28_ohlcv_data_quality/

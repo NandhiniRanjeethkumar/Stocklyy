@@ -1,0 +1,19 @@
+[
+  "Daily_Return",
+  "Close_MA5_Ratio",
+  "Close_MA10_Ratio",
+  "Close_MA20_Ratio",
+  "Volatility_5",
+  "Price_Range",
+  "Intraday_Return",
+  "Volume_Change",
+  "Close_SMA50_Ratio",
+  "MACD",
+  "MACD_Signal",
+  "MACD_Hist",
+  "RSI_14",
+  "BB_Width",
+  "BB_PctB",
+  "Volatility_20",
+  "ATR_14_Ratio"
+]

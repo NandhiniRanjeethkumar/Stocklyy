@@ -1,0 +1,7 @@
+check_id,category,description,status,observed
+AUD-01,Read_Only_Source,"Zero backend source, frontend, DB schema, API contract, or package edits made",PASS,git status clean outside task12_21_requirements_audit/
+AUD-02,Upstream_Immutability,All 27 upstream datasets and Task 12.8-12.13 protocols unchanged,PASS,27/27 SHA-256 MATCH
+AUD-03,Backend_Test_Baseline,"Existing backend unit, service, Fundamental, and Technical API tests verified",PASS,"53/53 PASS (7 core + 46 backend tests, 0 failed/skipped)"
+AUD-04,Frontend_Static_Checks,Frontend lint and production bundle verified read-only,PASS,"oxlint 0 errors (13 warnings), vite build 409ms; 0 frontend automated tests exist"
+AUD-05,Numerical_Parity_Audit,Python core.py vs Node execution of Markets.jsx formulas checked across 3 test regimes,PASS,Exact match on 250-bar 1y; documented 1mo clamping (RSI11/MACD8-16-5) & flat RSI=100 defect
+AUD-06,Deliverable_Completeness,All 8 required audit deliverables created and validated,PASS,8/8 files present; 8/8 matrix rows use exact allowed status vocabulary

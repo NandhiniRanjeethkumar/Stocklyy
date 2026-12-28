@@ -1,0 +1,25 @@
+horizon,fold,method,N,MAE,MASE,PICP_80,PICP_95
+5,WF-Fold 1,B0_Naive_Persistence,850,36.0598,1.0,0.7812,0.9188
+5,WF-Fold 1,B1_Moving_Avg_MeanRev,850,39.3064,1.09,0.7447,0.9059
+5,WF-Fold 1,M1_Shrunk_LogDrift_Conformal,850,36.0052,0.9985,0.7776,0.9318
+5,WF-Fold 1,M2_Damped_Holt_Conformal,850,37.9266,1.0518,0.8059,0.9318
+5,WF-Fold 2,B0_Naive_Persistence,840,46.8049,1.0,0.7952,0.9071
+5,WF-Fold 2,B1_Moving_Avg_MeanRev,840,50.336,1.0754,0.769,0.8988
+5,WF-Fold 2,M1_Shrunk_LogDrift_Conformal,840,46.907,1.0022,0.775,0.9024
+5,WF-Fold 2,M2_Damped_Holt_Conformal,840,49.1787,1.0507,0.8119,0.919
+5,WF-Fold 3 (Official VAL),B0_Naive_Persistence,720,51.104,1.0,0.8,0.9236
+5,WF-Fold 3 (Official VAL),B1_Moving_Avg_MeanRev,720,54.832,1.0729,0.7694,0.9153
+5,WF-Fold 3 (Official VAL),M1_Shrunk_LogDrift_Conformal,720,51.0269,0.9985,0.7681,0.9306
+5,WF-Fold 3 (Official VAL),M2_Damped_Holt_Conformal,720,54.657,1.0695,0.7917,0.9347
+21,WF-Fold 1,B0_Naive_Persistence,200,70.9796,1.0,0.76,0.92
+21,WF-Fold 1,B1_Moving_Avg_MeanRev,200,85.2324,1.2008,0.725,0.905
+21,WF-Fold 1,M1_Shrunk_LogDrift_Conformal,200,69.2233,0.9753,0.765,0.93
+21,WF-Fold 1,M2_Damped_Holt_Conformal,200,74.5354,1.0501,0.77,0.925
+21,WF-Fold 2,B0_Naive_Persistence,200,99.453,1.0,0.775,0.885
+21,WF-Fold 2,B1_Moving_Avg_MeanRev,200,109.1306,1.0973,0.745,0.87
+21,WF-Fold 2,M1_Shrunk_LogDrift_Conformal,200,100.5204,1.0107,0.775,0.895
+21,WF-Fold 2,M2_Damped_Holt_Conformal,200,107.4294,1.0802,0.805,0.905
+21,WF-Fold 3 (Official VAL),B0_Naive_Persistence,170,97.1188,1.0,0.7882,0.9412
+21,WF-Fold 3 (Official VAL),B1_Moving_Avg_MeanRev,170,107.087,1.1026,0.7647,0.8824
+21,WF-Fold 3 (Official VAL),M1_Shrunk_LogDrift_Conformal,170,97.5121,1.004,0.8235,0.9529
+21,WF-Fold 3 (Official VAL),M2_Damped_Holt_Conformal,170,95.8846,0.9873,0.8176,0.9529

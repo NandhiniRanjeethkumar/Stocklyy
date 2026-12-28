@@ -1,0 +1,4 @@
+source_table,company_name,process_outcome,commencement_date,event_date,initiated_by,admitted_claims_inr_cr,liquidation_value_inr_cr,realisable_or_sale_inr_cr
+Table 5: Resolution Plans,RG Buildestate Private Limited,RESOLUTION_APPROVED,2020-01-30,2021-10-07,FC,4.95,2.49,2.42
+Table 5: Resolution Plans,Bansal Multiflex Limited,RESOLUTION_APPROVED,2020-12-18,2022-05-31,OC,1.31,0.0,0.15
+Table 9: Closed Liquidations,Baid Narrow Fab Private Limited,LIQUIDATION_CLOSED,2021-01-08,2022-06-07,,90.25,0.6,0.32

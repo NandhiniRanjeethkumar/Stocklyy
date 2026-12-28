@@ -1,0 +1,7 @@
+check_id,category,description,status,observed
+PHB-01,Scope_Isolation,"Zero edits to frontend/, models/, yahoo_finance.py caching, requirements.txt, Fundamental Agent, or TEST",PASS,git status clean on all excluded paths
+PHB-02,Upstream_Immutability,All 27 upstream datasets and Task 12.8-12.13 protocols unchanged,PASS,27/27 SHA-256 MATCH
+PHB-03,Full_Regression_Pass,"All core, technical service/API, and Fundamental regression tests passed",PASS,"60/60 PASS (11 core + 49 backend tests, 0 failed/skipped)"
+PHB-04,Series_Scalar_Parity,Final chart_series row matches scalar indicators and latest_market_values identically,PASS,Verified in core & service tests
+PHB-05,Backward_Compatibility,include_series defaults to False and omits chart_series keys cleanly (~11 KB),PASS,Verified in API & service tests
+PHB-06,Deliverable_Completeness,All 7 Task 12.24 Phase B deliverables generated and verified,PASS,7/7 files present in task12_24_phase_b/

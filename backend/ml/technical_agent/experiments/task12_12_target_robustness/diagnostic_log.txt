@@ -1,0 +1,58 @@
+[2026-12-01 12:03:03] ================================================================================
+[2026-12-01 12:03:03] TASK 12.12 — VALIDATION-ONLY TARGET ROBUSTNESS & RESEARCH DESIGN
+[2026-12-01 12:03:03] ================================================================================
+[2026-12-01 12:03:03] TEST isolation verified: max Date = 2022-06-24, splits present = ['PURGE_1', 'TRAIN', 'VAL'], rows = 20790
+[2026-12-01 12:03:03] Saved target_distribution_by_period.csv and threshold_statistics_by_period.csv.
+[2026-12-01 12:03:03] Saved volatility_regime_target_analysis.csv.
+[2026-12-01 12:03:03] 
+--- Target Distribution By Period ---
+[2026-12-01 12:03:03]        period_type                      period_name             date_range  total_samples  up_count  up_pct  down_count  down_pct  neutral_count  neutral_pct
+    Official Split                            TRAIN 2014-01-02..2020-12-31          17120      5582   32.61        4381     25.59           7157        41.80
+Walk-Forward Slice                WF-Fold 1 [Train] 2014-01-02..2017-07-07           8560      2858   33.39        2139     24.99           3563        41.62
+Walk-Forward Slice                  WF-Fold 1 [Val] 2017-07-17..2019-04-08           4250      1382   32.52        1073     25.25           1795        42.24
+Walk-Forward Slice                WF-Fold 2 [Train] 2014-01-02..2019-04-08          12860      4266   33.17        3220     25.04           5374        41.79
+Walk-Forward Slice                  WF-Fold 2 [Val] 2019-04-16..2020-12-31           4210      1293   30.71        1151     27.34           1766        41.95
+Walk-Forward Slice WF-Fold 3 (Official VAL) [Train] 2014-01-02..2020-12-31          17120      5582   32.61        4381     25.59           7157        41.80
+Walk-Forward Slice   WF-Fold 3 (Official VAL) [Val] 2021-01-08..2022-06-24           3620      1185   32.73         994     27.46           1441        39.81
+    Official Split                              VAL 2021-01-08..2022-06-24           3620      1185   32.73         994     27.46           1441        39.81
+[2026-12-01 12:03:03] 
+--- Volatility Regime Target Analysis (TRAIN + VAL) ---
+[2026-12-01 12:03:03] split      regime_definition             regime_bucket  n_samples  share_of_split_pct  up_pct  down_pct  neutral_pct  threshold_5d_mean  abs_ret_to_thresh_mean
+TRAIN TRAIN_IndiaVIX_Tercile        HIGH_VIX (> 17.35)       5680               33.18   33.26     24.40        42.34            0.02189                  1.7208
+TRAIN TRAIN_IndiaVIX_Tercile        LOW_VIX (<= 14.51)       5720               33.41   32.26     26.26        41.49            0.01533                  1.7201
+TRAIN TRAIN_IndiaVIX_Tercile MEDIUM_VIX (14.51..17.35)       5720               33.41   32.31     26.10        41.59            0.01708                  1.6753
+TRAIN  TRAIN_Vol20D_Quartile        Q1_Low (<= 0.0116)       4280               25.00   37.45     29.39        33.15            0.01087                  2.1823
+TRAIN  TRAIN_Vol20D_Quartile       Q2 (0.0116..0.0144)       4280               25.00   32.13     28.32        39.56            0.01456                  1.7485
+TRAIN  TRAIN_Vol20D_Quartile       Q3 (0.0144..0.0186)       4280               25.00   32.66     24.65        42.69            0.01820                  1.6105
+TRAIN  TRAIN_Vol20D_Quartile        Q4_High (> 0.0186)       4280               25.00   28.18     20.00        51.82            0.02874                  1.2802
+  VAL TRAIN_IndiaVIX_Tercile        HIGH_VIX (> 17.35)       2320               64.09   30.47     28.66        40.86            0.01926                  1.6390
+  VAL TRAIN_IndiaVIX_Tercile        LOW_VIX (<= 14.51)        540               14.92   41.30     20.37        38.33            0.01291                  1.8676
+  VAL TRAIN_IndiaVIX_Tercile MEDIUM_VIX (14.51..17.35)        760               20.99   33.55     28.82        37.63            0.01571                  1.8170
+  VAL  TRAIN_Vol20D_Quartile        Q1_Low (<= 0.0116)        796               21.99   42.96     28.02        29.02            0.01102                  2.2892
+  VAL  TRAIN_Vol20D_Quartile       Q2 (0.0116..0.0144)        818               22.60   36.92     30.44        32.64            0.01469                  1.9444
+  VAL  TRAIN_Vol20D_Quartile       Q3 (0.0144..0.0186)       1082               29.89   31.52     25.69        42.79            0.01827                  1.5595
+  VAL  TRAIN_Vol20D_Quartile        Q4_High (> 0.0186)        924               25.52   21.65     26.41        51.95            0.02494                  1.1816
+[2026-12-01 12:03:03] 
+--- Research Candidate Summary ---
+[2026-12-01 12:03:03]             candidate_id                                      description                     formula  train_neutral_pct  val_neutral_pct  val_disagreement_vs_existing_pct  wf_neutral_range_pp  wf_threshold_cv_pct  val_vol_quartile_neutral_spread_pp extreme_imbalance
+C0_Existing_Vol20D_k0.50 Existing multi-stock target (baseline reference)    0.50 * Vol_20D * sqrt(5)              41.80            39.81                              0.00                 2.43                17.45                               22.93             FALSE
+         C1_Vol20D_k0.35               Tighter Vol_20D multiplier (0.35x)    0.35 * Vol_20D * sqrt(5)              30.81            28.92                             10.88                 2.82                17.45                               18.05             FALSE
+         C2_Vol20D_k0.75                 Wider Vol_20D multiplier (0.75x)    0.75 * Vol_20D * sqrt(5)              57.52            56.30                             16.49                 1.71                17.45                               26.12             FALSE
+         C3_Vol60D_k0.50       Medium-horizon 60D trailing std volatility    0.50 * Vol_60D * sqrt(5)              43.61            41.38                              6.27                 3.58                18.45                               10.21             FALSE
+        C4_Vol126D_k0.50  Long-horizon 126D (~6M) trailing std volatility   0.50 * Vol_126D * sqrt(5)              44.94            41.99                              8.26                 5.23                20.10                                5.91             FALSE
+       C5_ATR14_Task12_5          Original Task 12.5 unscaled ATR formula           0.50 * ATR_Pct_14              29.82            27.96                             11.96                 3.24                15.32                                9.06             FALSE
+    C6_ATR14_ScaledSqrt5         5-day sqrt(5)-scaled ATR range threshold 0.50 * ATR_Pct_14 * sqrt(5)              58.76            56.63                             16.99                 3.23                15.32                               10.92             FALSE
+         C7_Fixed_1.5pct   Fixed percentage diagnostic threshold (+-1.5%)        0.015 (fixed +-1.5%)              38.13            36.19                              9.53                 7.64                 0.00                                5.97             FALSE
+         C8_Fixed_2.0pct   Fixed percentage diagnostic threshold (+-2.0%)        0.020 (fixed +-2.0%)              48.89            46.60                             11.16                 8.60                 0.00                                8.88             FALSE
+[2026-12-01 12:03:03] 
+--- Walk-Forward Target Stability ---
+[2026-12-01 12:03:03]             candidate_id                     formula  wf1_neutral_pct  wf2_neutral_pct  wf3_val_neutral_pct  wf_neutral_range_pp  wf_neutral_std_pp  wf_down_range_pp  wf_up_range_pp  wf_threshold_mean_cv_pct  val_vol_quartile_neutral_spread_pp extreme_imbalance_any_period
+C0_Existing_Vol20D_k0.50    0.50 * Vol_20D * sqrt(5)            42.24            41.95                39.81                 2.43               1.33              2.21            2.02                     17.45                               22.93                        FALSE
+         C1_Vol20D_k0.35    0.35 * Vol_20D * sqrt(5)            31.74            30.86                28.92                 2.82               1.44              2.81            2.20                     17.45                               18.05                        FALSE
+         C2_Vol20D_k0.75    0.75 * Vol_20D * sqrt(5)            57.62            58.00                56.30                 1.71               0.90              1.71            2.09                     17.45                               26.12                        FALSE
+         C3_Vol60D_k0.50    0.50 * Vol_60D * sqrt(5)            43.76            44.96                41.38                 3.58               1.82              2.61            3.23                     18.45                               10.21                        FALSE
+        C4_Vol126D_k0.50   0.50 * Vol_126D * sqrt(5)            44.59            47.22                41.99                 5.23               2.62              2.75            3.90                     20.10                                5.91                        FALSE
+       C5_ATR14_Task12_5           0.50 * ATR_Pct_14            31.20            29.62                27.96                 3.24               1.62              3.42            1.92                     15.32                                9.06                        FALSE
+    C6_ATR14_ScaledSqrt5 0.50 * ATR_Pct_14 * sqrt(5)            59.86            58.72                56.63                 3.23               1.64              2.63            1.59                     15.32                               10.92                        FALSE
+         C7_Fixed_1.5pct        0.015 (fixed +-1.5%)            41.36            33.73                36.19                 7.64               3.90              6.04            1.60                      0.00                                5.97                        FALSE
+         C8_Fixed_2.0pct        0.020 (fixed +-2.0%)            52.26            43.66                46.60                 8.60               4.37              5.63            2.97                      0.00                                8.88                        FALSE

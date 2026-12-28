@@ -1,0 +1,126 @@
+{
+  "dataset_inspection": {
+    "source_file": "backend/ml/financial_agent/data/processed/reliance_features.csv",
+    "total_raw_rows": 2648,
+    "raw_date_range": [
+      "2010-02-01",
+      "2020-09-30"
+    ],
+    "raw_columns_count": 33,
+    "raw_columns": [
+      "Date",
+      "Symbol",
+      "Series",
+      "Prev Close",
+      "Open",
+      "High",
+      "Low",
+      "Last",
+      "Close",
+      "VWAP",
+      "Volume",
+      "Turnover",
+      "Deliverable Volume",
+      "%Deliverble",
+      "Daily_Return",
+      "MA_5",
+      "MA_10",
+      "MA_20",
+      "Close_MA5_Ratio",
+      "Close_MA10_Ratio",
+      "Close_MA20_Ratio",
+      "Volatility_5",
+      "Price_Range",
+      "Intraday_Return",
+      "Volume_Change",
+      "Target",
+      "Close_5D_Ahead",
+      "Forward_Return_5D",
+      "Target_5D",
+      "ATR_14",
+      "Threshold_5D",
+      "Target_3Class",
+      "Target_3Class_Num"
+    ],
+    "ohlc_available": true
+  },
+  "target_a_5day_direction": {
+    "eligible_samples": 2643,
+    "dropped_samples": 5,
+    "date_range": [
+      "2010-02-01",
+      "2020-09-23"
+    ],
+    "formula": "Forward_Return_5D = (Close[t+5] - Close[t]) / Close[t]; Target_5D = 1 if Forward_Return_5D > 0 else 0",
+    "class_distribution": {
+      "UP (1)": {
+        "count": 1421,
+        "percentage": 53.7646613696557
+      },
+      "DOWN (0)": {
+        "count": 1222,
+        "percentage": 46.23533863034431
+      }
+    },
+    "comparison_with_1day_target": {
+      "1D_UP (1)": {
+        "count": 1330,
+        "percentage": 50.321604237608774
+      },
+      "1D_DOWN (0)": {
+        "count": 1313,
+        "percentage": 49.67839576239122
+      }
+    },
+    "output_file": "backend/ml/technical_agent/experiments/task12_5_target_preparation/reliance_5day_target_dataset.csv"
+  },
+  "target_b_3class_volatility_adjusted": {
+    "eligible_samples": 2630,
+    "dropped_samples": 18,
+    "dropped_reasons": {
+      "initial_atr14_warmup": 13,
+      "final_5day_forward_window": 5
+    },
+    "date_range": [
+      "2010-02-18",
+      "2020-09-23"
+    ],
+    "threshold_formula": "threshold_t = 0.5 * ATR_14[t] / Close[t]",
+    "threshold_statistics": {
+      "mean_pct": 1.2460187023658624,
+      "std_pct": 0.42009398909529877,
+      "min_pct": 0.7293908657657335,
+      "median_pct": 1.1504820922165906,
+      "max_pct": 5.382730356905241
+    },
+    "forward_return_5d_statistics_pct": {
+      "mean": 0.2690035221483582,
+      "std": 4.532816702531509,
+      "min": -49.54367266936175,
+      "median": 0.2959186590317501,
+      "max": 18.58938122363787
+    },
+    "class_distribution": {
+      "UP": {
+        "count": 1019,
+        "percentage": 38.745247148288975
+      },
+      "NEUTRAL": {
+        "count": 720,
+        "percentage": 27.376425855513308
+      },
+      "DOWN": {
+        "count": 891,
+        "percentage": 33.878326996197714
+      }
+    },
+    "output_file": "backend/ml/technical_agent/experiments/task12_5_target_preparation/reliance_3class_target_dataset.csv"
+  },
+  "leakage_audit": {
+    "future_data_in_features": false,
+    "future_data_in_labels_only": true,
+    "overlapping_labels": true,
+    "purge_embargo_sessions_required": 5,
+    "notes": "Forward return spans 5 sessions. For cross-validation, a 5-day purge window is required between train and validation folds."
+  }
+}

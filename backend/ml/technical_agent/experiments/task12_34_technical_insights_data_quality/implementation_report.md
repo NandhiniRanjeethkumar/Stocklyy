@@ -1,0 +1,10 @@
+# Task 12.34 — Implementation Report
+
+**Files Created:**
+- [technicalInsights.js](file:///Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/frontend/src/utils/technicalInsights.js) — Canonical pure derivation of all 5 Technical Insights cards (`TREND`, `MOMENTUM`, `VOLATILITY`, `MOVING AVERAGES`, `MACD`) directly from backend `metadata`, `indicators`, `indicator_availability`, `volatility_summary`, `trend_analysis`, and `technical_conditions`.
+- [technicalInsights.test.js](file:///Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/frontend/src/utils/technicalInsights.test.js) — Frontend Node tests for volatility regime consistency, missing-volatility handling, `PRICE_VS_SMA_*` / `MACD_*` / `RSI_MOMENTUM_ZONE` mapping, and short-history warmup messaging.
+- [test_technical_insights_completeness.py](file:///Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/backend/tests/test_technical_insights_completeness.py) — Backend regression tests verifying `>= 200` `sma_200` calculation, `< 200` & `< 34` warmup rejections, scalar vs `chart_series` equality, and invariance across `series_limit=63`.
+
+**Files Modified:**
+- [TechnicalInsightsCards.jsx](file:///Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/frontend/src/components/technical/TechnicalInsightsCards.jsx) — Updated cards to consume `deriveTechnicalInsightCards(analysis)`, display status badges (`.ta-insight-status`), computed metric readouts (`.ta-insight-values`), plain-English explanations, and safe `"Unavailable"` labels inside `View Technical Details` (eliminating `"₹—"` on missing values).
+- [TechnicalAnalysis.css](file:///Users/nandhini/Downloads/-AI-Powered-Multi-Agent-System-for-Market-Analysis-and-Research/frontend/src/pages/TechnicalAnalysis.css) — Added styled `.ta-insight-head-row`, `.ta-insight-status`, and `.ta-insight-values` matching Stockly's dark navy (`#080E1C`/`#111D30`) + lime (`#C6F36B`) design.

@@ -1,0 +1,33 @@
+{
+  "balanced_class_weights_on_TRAIN": {
+    "0": 1.302594537015902,
+    "1": 0.7973545712821946,
+    "2": 1.0223336916278514
+  },
+  "train_vol_quartiles": {
+    "q25": 0.011593121275278603,
+    "q50": 0.014431554612847172,
+    "q75": 0.018583965607184012
+  },
+  "rf_root_split_counts": {
+    "Close_to_SMA_50": 18,
+    "Vol_20D": 35,
+    "Volume_Ratio_20": 18,
+    "Close_to_SMA_20": 18,
+    "ATR_Pct_14": 30,
+    "BB_Width": 33,
+    "BB_PctB": 12,
+    "Nifty50_Return": 5,
+    "Close_to_SMA_10": 18,
+    "IndiaVIX_Daily_Change": 5,
+    "RSI_14": 4,
+    "Intraday_Return": 1,
+    "Daily_Return": 2,
+    "Log_Return": 1
+  },
+  "rf_top_depth_median_thresholds": {
+    "Vol_20D": 0.013036550022661686,
+    "BB_Width": 0.05952827259898186,
+    "ATR_Pct_14": 0.018977866508066654
+  }
+}

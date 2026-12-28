@@ -1,0 +1,42 @@
+feature_name,in_proposed_primary_matrix,leakage_class,scale_sensitivity,regime_dependence,causal_at_t,corr_is_neut_C3_train,corr_is_neut_C7_train,corr_is_neut_C3_val,corr_is_neut_C7_val,inclusion_exclusion_rationale
+Daily_Return,TRUE,NO_LEAKAGE,SCALE_INVARIANT,LOW_VOLATILITY_CLUSTERING,TRUE,0.0112,0.0063,-0.0035,-0.0015,INCLUDED: Causal dimensionless 1D return at close t; zero leakage; minimal correlation with NEUTRAL.
+Log_Return,TRUE,NO_LEAKAGE,SCALE_INVARIANT,LOW_VOLATILITY_CLUSTERING,TRUE,0.0111,0.0079,-0.0035,-0.0013,INCLUDED: Causal time-additive 1D log return at close t; zero leakage.
+Intraday_Return,TRUE,NO_LEAKAGE,SCALE_INVARIANT,LOW,TRUE,0.0061,0.0063,-0.0134,-0.0141,INCLUDED: Causal Open-to-Close session return; scale-invariant across stocks.
+Price_Range,TRUE,NO_LEAKAGE,SCALE_INVARIANT,MODERATE_REGIME_DEPENDENT,TRUE,-0.0119,-0.0958,-0.0115,-0.0392,INCLUDED: Causal intraday High-Low range ratio; weak negative correlation with C7 NEUTRAL reflects legitimate physical volatility context.
+Close_to_SMA_10,TRUE,NO_LEAKAGE,SCALE_INVARIANT,LOW,TRUE,0.0432,0.0339,0.0088,0.0012,INCLUDED: Causal short-term trend ratio invariant to rupee share price.
+Close_to_SMA_20,TRUE,NO_LEAKAGE,SCALE_INVARIANT,LOW,TRUE,0.0567,0.0464,-0.0070,-0.0186,INCLUDED: Causal medium-term trend ratio invariant to rupee share price.
+Close_to_SMA_50,TRUE,NO_LEAKAGE,SCALE_INVARIANT,LOW,TRUE,0.0562,0.0642,-0.0118,-0.0025,INCLUDED: Causal intermediate trend ratio invariant to rupee share price.
+RSI_14,TRUE,NO_LEAKAGE,BOUNDED_0_100,LOW,TRUE,0.0458,0.0618,-0.0281,-0.0211,INCLUDED: Causal bounded [0-100] momentum oscillator; tightly aligned across all 10 stocks.
+ATR_Pct_14,TRUE,NO_LEAKAGE,SCALE_INVARIANT,HIGH_REGIME_DEPENDENT,TRUE,0.0333,-0.1323,0.0660,-0.0565,INCLUDED_MONITORED: Audited per Section 4; causal time-t range volatility. Under C3 denominator coupling drops ~50% (+0.033 TR / +0.066 VAL vs +0.072/+0.124 under C0); under C7 it provides valid risk context (-0.132 TR).
+BB_Width,TRUE,NO_LEAKAGE,SCALE_INVARIANT,HIGH_REGIME_DEPENDENT,TRUE,0.0381,-0.0764,0.0415,-0.0297,INCLUDED_MONITORED: Audited per Section 4; causal 20D band width ratio. Denominator coupling under C3 drops ~65% (+0.038 TR / +0.042 VAL vs +0.106/+0.124 under C0).
+BB_PctB,TRUE,NO_LEAKAGE,APPROX_NORMALISED,LOW,TRUE,0.0398,0.0397,-0.0277,-0.0353,INCLUDED: Causal normalized Bollinger Band position centered near 0.5.
+Vol_20D,TRUE,NO_LEAKAGE,SCALE_INVARIANT,HIGH_REGIME_DEPENDENT,TRUE,0.0557,-0.1053,0.0627,-0.0510,INCLUDED_MONITORED: Audited per Section 4; causal 20D return std. No longer defines C3 or C7 threshold (coupling drops from +0.140/+0.176 under C0 to +0.056/+0.063 under C3 and flips negative -0.105 under C7).
+Volume_Ratio_20,TRUE,NO_LEAKAGE,SCALE_INVARIANT,LOW,TRUE,-0.0285,-0.0286,-0.0424,-0.0290,INCLUDED: Causal relative volume ratio removing 36.5x cross-stock share-volume spread.
+Nifty50_Return,TRUE,NO_LEAKAGE,SCALE_INVARIANT,LOW,TRUE,0.0278,0.0100,0.0450,0.0321,INCLUDED: Causal benchmark market return at close t.
+IndiaVIX_Daily_Change,TRUE,NO_LEAKAGE,DIFF_SCALE_REGIME_SENSITIVE,MODERATE_REGIME_DEPENDENT,TRUE,-0.0175,0.0021,-0.0198,-0.0018,INCLUDED: Zero-centered causal daily VIX point difference at close t.
+IndiaVIX_Close,FALSE,NO_LEAKAGE,ABSOLUTE_INDEX_LEVEL,HIGH_REGIME_DEPENDENT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (Group B only per Task 12.9.1): Non-stationary macro volatility level identical across stocks; encodes macro regime/time.
+Macro_Imputed_Flag,FALSE,NO_LEAKAGE,SPARSE_BINARY_FLAG,DATA_QUALITY_ONLY,TRUE,N/A,N/A,N/A,N/A,"EXCLUDED (AUD-05): Sparse VIX missingness indicator (0.058% TRAIN), diagnostic metadata only."
+Adj_Open,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_31.8X,HIGH_TREND_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised price level enabling indirect Symbol fingerprinting and Train->Test drift.
+Adj_High,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_31.8X,HIGH_TREND_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised price level enabling indirect Symbol fingerprinting and Train->Test drift.
+Adj_Low,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_31.8X,HIGH_TREND_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised price level enabling indirect Symbol fingerprinting and Train->Test drift.
+Adj_Close,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_31.8X,HIGH_TREND_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised price level enabling indirect Symbol fingerprinting and Train->Test drift.
+Adj_Volume,FALSE,EX_POST_SPLIT_ADJUSTED,HIGH_SCALE_SENSITIVE_36.5X,MODERATE_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised share volume enabling indirect Symbol fingerprinting.
+SMA_10,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_31.8X,HIGH_TREND_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised rupee moving average level.
+SMA_20,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_31.8X,HIGH_TREND_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised rupee moving average level.
+SMA_50,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_31.8X,HIGH_TREND_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised rupee moving average level.
+MACD_Line,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_33.7X,MODERATE_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised rupee MACD difference (not divided by price).
+MACD_Signal,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_34.1X,MODERATE_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised rupee MACD signal line.
+MACD_Hist,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_30X,LOW,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised rupee MACD histogram.
+ATR_14,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_34.5X,HIGH_REGIME_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised rupee ATR (replaced by normalized ATR_Pct_14).
+BB_Upper,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_32.0X,HIGH_TREND_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised upper Bollinger Band rupee level.
+BB_Lower,FALSE,EX_POST_BACKADJUSTED,HIGH_SCALE_SENSITIVE_31.6X,HIGH_TREND_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised lower Bollinger Band rupee level.
+Volume_SMA_20,FALSE,EX_POST_SPLIT_ADJUSTED,HIGH_SCALE_SENSITIVE_36.8X,MODERATE_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Unnormalised 20D share volume level.
+Nifty50_Close,FALSE,NO_LEAKAGE,NON_STATIONARY_INDEX_LEVEL,HIGH_TREND_DRIFT,TRUE,N/A,N/A,N/A,N/A,EXCLUDED (AUD-01): Absolute index level (9.5k->18.5k) encoding calendar time.
+Forward_Close_5D,FALSE,CRITICAL_TARGET_LEAKAGE,N/A,N/A,FALSE,N/A,N/A,N/A,N/A,FORBIDDEN: Uses Adj_Close[t+5] future price.
+Forward_Return_5D,FALSE,CRITICAL_TARGET_LEAKAGE,N/A,N/A,FALSE,N/A,N/A,N/A,N/A,FORBIDDEN: Uses future 5-day return.
+Target_5D,FALSE,TARGET_LABEL,N/A,N/A,FALSE,N/A,N/A,N/A,N/A,FORBIDDEN: Binary target label.
+Target_3Class,FALSE,TARGET_LABEL,N/A,N/A,FALSE,N/A,N/A,N/A,N/A,FORBIDDEN: Three-class target label.
+Target_3Class_Num,FALSE,TARGET_LABEL,N/A,N/A,FALSE,N/A,N/A,N/A,N/A,FORBIDDEN: Numeric target encoding.
+Date,FALSE,METADATA_IDENTIFIER,N/A,N/A,TRUE,N/A,N/A,N/A,N/A,FORBIDDEN: Calendar date identifier.
+Symbol,FALSE,METADATA_IDENTIFIER,N/A,N/A,TRUE,N/A,N/A,N/A,N/A,FORBIDDEN: Stock ticker identifier (prohibited to avoid symbol memorization).
+Split,FALSE,PARTITION_METADATA,N/A,N/A,FALSE,N/A,N/A,N/A,N/A,FORBIDDEN: Ex-post experimental partition label.

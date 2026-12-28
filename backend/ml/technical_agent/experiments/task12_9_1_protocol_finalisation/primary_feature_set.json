@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.0.0",
+  "task": "Task 12.9.1 — Experimental Protocol Corrections and Final Lock",
+  "feature_group": "Group A — Primary Feature Set",
+  "source_whitelist": "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/task12_8_2_remediation/feature_whitelist.json",
+  "source_semantic_audit": "backend/ml/technical_agent/experiments/task12_8_multistock_acquisition/task12_8_3_independent_audit/feature_semantic_audit.csv",
+  "correction_note": "Corrected from Task 12.9 (16 features) by removing IndiaVIX_Close, which is an absolute volatility-index level rather than a return/ratio-normalised feature, and keeping Macro_Imputed_Flag as diagnostic metadata only (AUD-05). Group A contains exactly 15 verified ratio, return, first-difference, oscillator, or relative-volatility features.",
+  "feature_count": 15,
+  "features": [
+    "Daily_Return",
+    "Log_Return",
+    "Intraday_Return",
+    "Price_Range",
+    "Close_to_SMA_10",
+    "Close_to_SMA_20",
+    "Close_to_SMA_50",
+    "RSI_14",
+    "ATR_Pct_14",
+    "BB_Width",
+    "BB_PctB",
+    "Vol_20D",
+    "Volume_Ratio_20",
+    "Nifty50_Return",
+    "IndiaVIX_Daily_Change"
+  ],
+  "moved_to_group_b_macro_context": [
+    "IndiaVIX_Close"
+  ],
+  "diagnostic_metadata_only": [
+    "Macro_Imputed_Flag"
+  ],
+  "target_columns": [
+    "Target_5D",
+    "Target_3Class",
+    "Target_3Class_Num"
+  ],
+  "metadata_columns": [
+    "Date",
+    "Symbol",
+    "Split"
+  ]
+}

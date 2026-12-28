@@ -1,0 +1,9 @@
+period_type,period_name,date_range,total_samples,up_count,up_pct,down_count,down_pct,neutral_count,neutral_pct
+Official Split,TRAIN,2014-01-02..2020-12-31,17120,5582,32.61,4381,25.59,7157,41.8
+Walk-Forward Slice,WF-Fold 1 [Train],2014-01-02..2017-07-07,8560,2858,33.39,2139,24.99,3563,41.62
+Walk-Forward Slice,WF-Fold 1 [Val],2017-07-17..2019-04-08,4250,1382,32.52,1073,25.25,1795,42.24
+Walk-Forward Slice,WF-Fold 2 [Train],2014-01-02..2019-04-08,12860,4266,33.17,3220,25.04,5374,41.79
+Walk-Forward Slice,WF-Fold 2 [Val],2019-04-16..2020-12-31,4210,1293,30.71,1151,27.34,1766,41.95
+Walk-Forward Slice,WF-Fold 3 (Official VAL) [Train],2014-01-02..2020-12-31,17120,5582,32.61,4381,25.59,7157,41.8
+Walk-Forward Slice,WF-Fold 3 (Official VAL) [Val],2021-01-08..2022-06-24,3620,1185,32.73,994,27.46,1441,39.81
+Official Split,VAL,2021-01-08..2022-06-24,3620,1185,32.73,994,27.46,1441,39.81

@@ -1,0 +1,7 @@
+horizon,task_type,model,Balanced_Acc,ROC_AUC,LogLoss
+5,Direction_Classification,M1_DriftSign,0.4938,0.4938,6.8103
+5,Direction_Classification,DirClass_Logistic,0.4996,0.5094,0.6987
+5,Direction_Classification,DirClass_LightGBM,0.4999,0.5063,0.6937
+21,Direction_Classification,M1_DriftSign,0.4721,0.4721,6.7381
+21,Direction_Classification,DirClass_Logistic,0.4962,0.4794,0.7098
+21,Direction_Classification,DirClass_LightGBM,0.4996,0.4973,0.6918

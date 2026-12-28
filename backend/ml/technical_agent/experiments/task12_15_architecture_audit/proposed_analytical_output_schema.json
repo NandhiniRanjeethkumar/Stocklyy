@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockly.local/schemas/technical_agent_analytical_output.v1.json",
+  "title": "TechnicalAgentAnalyticalOutput",
+  "description": "Proposed JSON output schema for the non-ML, evidence-based Technical Agent. Supplies structured descriptive technical indicators, benchmark context, conflicting evidence, and risk/data-quality limitations without generating future stock price predictions or buy/sell mandates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "agent_name",
+    "schema_version",
+    "analysis_mode",
+    "non_predictive_disclaimer",
+    "company",
+    "analysis_timestamp",
+    "data_period",
+    "data_freshness",
+    "latest_price_snapshot",
+    "trend_assessment",
+    "momentum_assessment",
+    "volatility_assessment",
+    "volume_assessment",
+    "relative_performance",
+    "nifty_context",
+    "india_vix_context",
+    "technical_evidence",
+    "conflicting_evidence",
+    "risk_observations",
+    "overall_analytical_summary",
+    "limitations",
+    "data_quality_status",
+    "error"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "agent_name": {
+      "type": "string",
+      "const": "Technical Agent"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "analysis_mode": {
+      "type": "string",
+      "const": "deterministic_evidence_non_ml"
+    },
+    "non_predictive_disclaimer": {
+      "type": "string",
+      "description": "Explicit disclosure that outputs summarize historical price, volume, and benchmark indicators and do not forecast future stock prices or recommend trades."
+    },
+    "company": {
+      "type": "object",
+      "required": ["company_name", "ticker", "normalized_ticker", "market", "currency", "sector", "industry"],
+      "properties": {
+        "company_name": { "type": ["string", "null"] },
+        "ticker": { "type": "string" },
+        "normalized_ticker": { "type": "string" },
+        "market": { "type": "string", "enum": ["NSE", "BSE", "NASDAQ", "NYSE"] },
+        "currency": { "type": ["string", "null"] },
+        "sector": { "type": ["string", "null"] },
+        "industry": { "type": ["string", "null"] }
+      }
+    },
+    "analysis_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data_period": {
+      "type": "object",
+      "required": ["requested_period", "observation_start_date", "observation_end_date", "warmup_start_date", "trading_sessions_analyzed"],
+      "properties": {
+        "requested_period": { "type": "string", "enum": ["1mo", "3mo", "6mo", "1y", "5y"] },
+        "observation_start_date": { "type": ["string", "null"] },
+        "observation_end_date": { "type": ["string", "null"] },
+        "warmup_start_date": { "type": ["string", "null"] },
+        "trading_sessions_analyzed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "data_freshness": {
+      "type": "object",
+      "required": ["retrieved_at", "data_source", "latest_bar_date", "bars_stale_warning"],
+      "properties": {
+        "retrieved_at": { "type": ["string", "null"], "format": "date-time" },
+        "data_source": { "type": "string" },
+        "latest_bar_date": { "type": ["string", "null"] },
+        "bars_stale_warning": { "type": "boolean" }
+      }
+    },
+    "latest_price_snapshot": {
+      "type": ["object", "null"],
+      "required": ["close", "adjusted_close", "daily_return_pct", "return_5d_pct", "return_20d_pct", "return_60d_pct"],
+      "properties": {
+        "close": { "type": ["number", "null"] },
+        "adjusted_close": { "type": ["number", "null"] },
+        "daily_return_pct": { "type": ["number", "null"] },
+        "return_5d_pct": { "type": ["number", "null"] },
+        "return_20d_pct": { "type": ["number", "null"] },
+        "return_60d_pct": { "type": ["number", "null"] }
+      }
+    },
+    "trend_assessment": {
+      "type": ["object", "null"],
+      "required": ["regime", "sma_10", "sma_20", "sma_50", "ema_12", "ema_26", "close_to_sma_10", "close_to_sma_20", "close_to_sma_50", "ma_alignment", "summary"],
+      "properties": {
+        "regime": { "type": "string", "enum": ["uptrend", "downtrend", "sideways_or_mixed", "insufficient_history"] },
+        "sma_10": { "type": ["number", "null"] },
+        "sma_20": { "type": ["number", "null"] },
+        "sma_50": { "type": ["number", "null"] },
+        "ema_12": { "type": ["number", "null"] },
+        "ema_26": { "type": ["number", "null"] },
+        "close_to_sma_10": { "type": ["number", "null"] },
+        "close_to_sma_20": { "type": ["number", "null"] },
+        "close_to_sma_50": { "type": ["number", "null"] },
+        "ma_alignment": { "type": "string" },
+        "summary": { "type": "string" }
+      }
+    },
+    "momentum_assessment": {
+      "type": ["object", "null"],
+      "required": ["state", "rsi_14", "rsi_zone", "macd_line", "macd_signal", "macd_hist", "macd_crossover_state", "summary"],
+      "properties": {
+        "state": { "type": "string", "enum": ["positive_strengthening", "positive_cooling", "negative_weakening", "negative_stabilizing", "neutral", "insufficient_history"] },
+        "rsi_14": { "type": ["number", "null"] },
+        "rsi_zone": { "type": "string", "enum": ["overbought_ge_70", "elevated_60_70", "neutral_40_60", "soft_30_40", "oversold_le_30", "unavailable"] },
+        "macd_line": { "type": ["number", "null"] },
+        "macd_signal": { "type": ["number", "null"] },
+        "macd_hist": { "type": ["number", "null"] },
+        "macd_crossover_state": { "type": "string" },
+        "summary": { "type": "string" }
+      }
+    },
+    "volatility_assessment": {
+      "type": ["object", "null"],
+      "required": ["regime", "vol_20d_daily", "vol_60d_daily", "vol_ratio_20_60", "atr_14", "atr_pct_14", "bb_upper", "bb_lower", "bb_width", "bb_pct_b", "summary"],
+      "properties": {
+        "regime": { "type": "string", "enum": ["low_volatility", "moderate_volatility", "elevated_volatility", "volatility_expanding", "volatility_contracting", "insufficient_history"] },
+        "vol_20d_daily": { "type": ["number", "null"] },
+        "vol_60d_daily": { "type": ["number", "null"] },
+        "vol_ratio_20_60": { "type": ["number", "null"] },
+        "atr_14": { "type": ["number", "null"] },
+        "atr_pct_14": { "type": ["number", "null"] },
+        "bb_upper": { "type": ["number", "null"] },
+        "bb_lower": { "type": ["number", "null"] },
+        "bb_width": { "type": ["number", "null"] },
+        "bb_pct_b": { "type": ["number", "null"] },
+        "summary": { "type": "string" }
+      }
+    },
+    "volume_assessment": {
+      "type": ["object", "null"],
+      "required": ["state", "latest_adj_volume", "volume_sma_20", "volume_ratio_20", "split_adjusted", "summary"],
+      "properties": {
+        "state": { "type": "string", "enum": ["above_average", "normal", "below_average", "thin_or_zero_volume", "unavailable"] },
+        "latest_adj_volume": { "type": ["number", "null"] },
+        "volume_sma_20": { "type": ["number", "null"] },
+        "volume_ratio_20": { "type": ["number", "null"] },
+        "split_adjusted": { "type": "boolean" },
+        "summary": { "type": "string" }
+      }
+    },
+    "relative_performance": {
+      "type": ["object", "null"],
+      "required": ["benchmark_symbol", "stock_return_20d_pct", "benchmark_return_20d_pct", "excess_return_20d_pct", "stock_return_60d_pct", "benchmark_return_60d_pct", "excess_return_60d_pct", "relative_stance", "summary"],
+      "properties": {
+        "benchmark_symbol": { "type": ["string", "null"] },
+        "stock_return_20d_pct": { "type": ["number", "null"] },
+        "benchmark_return_20d_pct": { "type": ["number", "null"] },
+        "excess_return_20d_pct": { "type": ["number", "null"] },
+        "stock_return_60d_pct": { "type": ["number", "null"] },
+        "benchmark_return_60d_pct": { "type": ["number", "null"] },
+        "excess_return_60d_pct": { "type": ["number", "null"] },
+        "relative_stance": { "type": "string", "enum": ["outperforming", "in_line", "underperforming", "unavailable"] },
+        "summary": { "type": "string" }
+      }
+    },
+    "nifty_context": {
+      "type": ["object", "null"],
+      "required": ["applicable", "symbol", "latest_close", "daily_return_pct", "return_20d_pct", "trend_above_sma_50", "summary"],
+      "properties": {
+        "applicable": { "type": "boolean" },
+        "symbol": { "type": ["string", "null"] },
+        "latest_close": { "type": ["number", "null"] },
+        "daily_return_pct": { "type": ["number", "null"] },
+        "return_20d_pct": { "type": ["number", "null"] },
+        "trend_above_sma_50": { "type": ["boolean", "null"] },
+        "summary": { "type": "string" }
+      }
+    },
+    "india_vix_context": {
+      "type": ["object", "null"],
+      "required": ["applicable", "symbol", "latest_close", "daily_change", "imputed_flag", "regime_label", "summary"],
+      "properties": {
+        "applicable": { "type": "boolean" },
+        "symbol": { "type": ["string", "null"] },
+        "latest_close": { "type": ["number", "null"] },
+        "daily_change": { "type": ["number", "null"] },
+        "imputed_flag": { "type": ["boolean", "null"] },
+        "regime_label": { "type": "string" },
+        "summary": { "type": "string" }
+      }
+    },
+    "technical_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id", "category", "indicator", "observed_value", "stance", "explanation"],
+        "properties": {
+          "evidence_id": { "type": "string" },
+          "category": { "type": "string", "enum": ["trend", "momentum", "volatility", "volume", "relative_strength", "market_context"] },
+          "indicator": { "type": "string" },
+          "observed_value": { "type": ["string", "number", "null"] },
+          "stance": { "type": "string", "enum": ["constructive", "cautionary", "neutral", "elevated_risk", "informational"] },
+          "explanation": { "type": "string" }
+        }
+      }
+    },
+    "conflicting_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["conflict_id", "bullish_or_constructive_signal", "cautionary_or_bearish_signal", "interpretation"],
+        "properties": {
+          "conflict_id": { "type": "string" },
+          "bullish_or_constructive_signal": { "type": "string" },
+          "cautionary_or_bearish_signal": { "type": "string" },
+          "interpretation": { "type": "string" }
+        }
+      }
+    },
+    "risk_observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["risk_id", "severity", "category", "description"],
+        "properties": {
+          "risk_id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["low", "medium", "high"] },
+          "category": { "type": "string", "enum": ["volatility", "liquidity", "benchmark_divergence", "data_quality", "regime_uncertainty"] },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "overall_analytical_summary": {
+      "type": "object",
+      "required": ["evidence_balance", "headline", "key_observations", "neutral_synthesis"],
+      "properties": {
+        "evidence_balance": { "type": "string", "enum": ["predominantly_constructive", "mixed_conflicting", "predominantly_cautionary", "insufficient_data"] },
+        "headline": { "type": "string" },
+        "key_observations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "neutral_synthesis": { "type": "string" }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "data_quality_status": {
+      "type": "object",
+      "required": ["status", "critical_count", "warning_count", "info_count", "issues"],
+      "properties": {
+        "status": { "type": "string", "enum": ["normal", "degraded_warnings", "insufficient_data"] },
+        "critical_count": { "type": "integer", "minimum": 0 },
+        "warning_count": { "type": "integer", "minimum": 0 },
+        "info_count": { "type": "integer", "minimum": 0 },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["severity", "code", "message"],
+            "properties": {
+              "severity": { "type": "string", "enum": ["critical", "warning", "info"] },
+              "code": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "type": ["string", "null"]
+    }
+  }
+}
