@@ -1,14 +1,26 @@
-import ResearchHistoryPanel from './ResearchHistoryPanel';
-import ResearchReportPanel from './ResearchReportPanel';
-import SupervisorResearchPanel from './SupervisorResearchPanel';
-import RiskAnalysisPanel from './RiskAnalysisPanel';
-import NewsSentimentPanel from './NewsSentimentPanel';
-import FundamentalPanel from './FundamentalPanel';
-import TechnicalPanel from './TechnicalPanel';
-import MLPredictionPanel from './MLPredictionPanel';
-import LangGraphWatchlistPanel from './LangGraphWatchlistPanel';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  TrendingUp,
+  LineChart,
+  ShieldAlert,
+  Newspaper,
+  BookmarkCheck,
+  FileText,
+  LogOut,
+  Search,
+  Plus,
+  Trash2,
+  Play,
+  BarChart3,
+  Activity,
+  CheckCircle2,
+  Globe,
+  Calendar,
+  Sparkles,
+  ArrowUpRight
+} from 'lucide-react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -19,14 +31,42 @@ import {
   CartesianGrid
 } from 'recharts';
 
+import ResearchHistoryPanel from './ResearchHistoryPanel';
+import ResearchReportPanel from './ResearchReportPanel';
+import SupervisorResearchPanel from './SupervisorResearchPanel';
+import RiskAnalysisPanel from './RiskAnalysisPanel';
+import NewsSentimentPanel from './NewsSentimentPanel';
+import FundamentalPanel from './FundamentalPanel';
+import TechnicalPanel from './TechnicalPanel';
+import MLPredictionPanel from './MLPredictionPanel';
+import LangGraphWatchlistPanel from './LangGraphWatchlistPanel';
+
+const NAV_ITEMS = [
+  { id: 'overview', label: 'Command Center', desc: 'Supervisor & overview', icon: LayoutDashboard },
+  { id: 'market', label: 'Market & Technicals', desc: 'Charts, indicators & ML', icon: LineChart },
+  { id: 'fundamentals', label: 'Fundamentals & Risk', desc: 'Valuation & risk profile', icon: ShieldAlert },
+  { id: 'news', label: 'News & Sentiment', desc: 'Live headlines & mood', icon: Newspaper },
+  { id: 'watchlists', label: 'Watchlists & Alerts', desc: 'Saved stocks & LangGraph', icon: BookmarkCheck },
+  { id: 'reports', label: 'Reports & History', desc: 'PDF/MD & saved runs', icon: FileText },
+];
+
+const cardStyle = {
+  backgroundColor: '#ffffff',
+  border: '1px solid #e2e8f0',
+  borderRadius: '14px',
+  padding: '22px',
+  boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
+};
+
 function Dashboard() {
+  const [activeTab, setActiveTab] = useState('overview');
   const [data, setData] = useState(null);
   const [watchlist, setWatchlist] = useState([]);
   const [stockDetails, setStockDetails] = useState({});
   const [researchHistory, setResearchHistory] = useState([]);
   const [newStock, setNewStock] = useState('');
 
-  const [preferredMarket, setPreferredMarket] = useState('NASDAQ');
+  const [preferredMarket, setPreferredMarket] = useState('NSE');
   const [preferredPeriod, setPreferredPeriod] = useState('1 Year');
 
   // Module 2: Stock Search & Market Data state
@@ -43,14 +83,14 @@ function Dashboard() {
   const fetchHistory = async (token) => {
     try {
       const response = await fetch('http://127.0.0.1:8000/research/history', {
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
         const result = await response.json();
-        setResearchHistory(result.history);
+        setResearchHistory(result.history || []);
       }
     } catch (err) {
-      console.error("Failed to fetch history");
+      console.error('Failed to fetch history');
     }
   };
 
@@ -64,26 +104,27 @@ function Dashboard() {
 
       try {
         const userResponse = await fetch('http://127.0.0.1:8000/dashboard', {
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` }
         });
 
         if (userResponse.ok) {
           const result = await userResponse.json();
           setData(result);
-          setPreferredMarket(result.preferred_market);
-          setPreferredPeriod(result.preferred_period);
+          setPreferredMarket(result.preferred_market || 'NSE');
+          setPreferredPeriod(result.preferred_period || '1 Year');
         } else {
           throw new Error('Session expired.');
         }
 
         const watchResponse = await fetch('http://127.0.0.1:8000/watchlist', {
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` }
         });
 
         if (watchResponse.ok) {
           const watchResult = await watchResponse.json();
-          setWatchlist(watchResult.watchlist);
-          watchResult.watchlist.forEach((item) => {
+          const list = watchResult.watchlist || [];
+          setWatchlist(list);
+          list.forEach((item) => {
             fetchLivePrice(item.stock_symbol, token);
           });
         }
@@ -101,11 +142,11 @@ function Dashboard() {
   const fetchLivePrice = async (symbol, token) => {
     try {
       const response = await fetch(`http://127.0.0.1:8000/stock/${symbol}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
         const result = await response.json();
-        setStockDetails(prev => ({ ...prev, [symbol]: result }));
+        setStockDetails((prev) => ({ ...prev, [symbol]: result }));
       }
     } catch (err) {
       console.error(`Failed to fetch data for ${symbol}`);
@@ -129,7 +170,7 @@ function Dashboard() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({ stock_symbol: symbolToAdd })
       });
@@ -141,7 +182,7 @@ function Dashboard() {
         fetchLivePrice(symbolToAdd, token);
       }
     } catch (err) {
-      alert("Error connecting to the server.");
+      alert('Error connecting to the server.');
     }
   };
 
@@ -150,18 +191,20 @@ function Dashboard() {
     try {
       const response = await fetch(`http://127.0.0.1:8000/watchlist/${itemId}`, {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` }
       });
 
       if (response.ok) {
-        setWatchlist(watchlist.filter(item => item.id !== itemId));
+        setWatchlist(watchlist.filter((item) => item.id !== itemId));
       }
     } catch (err) {
-      alert("Error connecting to the server.");
+      alert('Error connecting to the server.');
     }
   };
 
   const handlePreferenceChange = async (field, value) => {
+    const nextMarket = field === 'market' ? value : preferredMarket;
+    const nextPeriod = field === 'period' ? value : preferredPeriod;
     if (field === 'market') setPreferredMarket(value);
     if (field === 'period') setPreferredPeriod(value);
 
@@ -171,15 +214,15 @@ function Dashboard() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
-          preferred_market: field === 'market' ? value : preferredMarket,
-          preferred_period: field === 'period' ? value : preferredPeriod
+          preferred_market: nextMarket,
+          preferred_period: nextPeriod
         })
       });
     } catch (err) {
-      console.error("Failed to save preferences");
+      console.error('Failed to save preferences');
     }
   };
 
@@ -190,9 +233,9 @@ function Dashboard() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ ticker: ticker })
+        body: JSON.stringify({ ticker })
       });
 
       if (response.ok) {
@@ -201,14 +244,13 @@ function Dashboard() {
         alert(`${result.message || `Research completed for ${ticker}`}${tagInfo}`);
         fetchHistory(token);
       } else {
-        alert("Failed to start research.");
+        alert('Failed to start research.');
       }
     } catch (err) {
-      alert("Error connecting to the server.");
+      alert('Error connecting to the server.');
     }
   };
 
-  // Module 2: Search Companies by Name or Ticker
   const handleSearchStocks = async (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
@@ -220,7 +262,7 @@ function Dashboard() {
     try {
       const response = await fetch(
         `http://127.0.0.1:8000/stocks/search?query=${encodeURIComponent(searchQuery.trim())}`,
-        { headers: { 'Authorization': `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
       if (response.ok) {
         const result = await response.json();
@@ -235,9 +277,9 @@ function Dashboard() {
     }
   };
 
-  // Module 2: Fetch Full Market Data (OHLCV + Profile + Financials + Validation)
   const handleLoadMarketData = async (symbol) => {
     const token = localStorage.getItem('token');
+    setActiveTab('market');
     setIsLoadingMarketData(true);
     setMarketError('');
 
@@ -248,7 +290,7 @@ function Dashboard() {
       });
       const response = await fetch(
         `http://127.0.0.1:8000/stocks/data/${encodeURIComponent(symbol)}?${params.toString()}`,
-        { headers: { 'Authorization': `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       if (response.ok) {
@@ -280,7 +322,7 @@ function Dashboard() {
     const dates = Object.keys(statement);
 
     if (dates.length === 0) {
-      return <div style={{ color: '#6b7280', fontSize: '13px' }}>No statement data available for this symbol.</div>;
+      return <div style={{ color: '#64748b', fontSize: '13px' }}>No statement data available for this symbol.</div>;
     }
 
     const latestDate = dates[0];
@@ -290,21 +332,21 @@ function Dashboard() {
 
     return (
       <div style={{ overflowX: 'auto' }}>
-        <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '8px' }}>
-          Showing top metrics for period ending: <strong>{latestDate}</strong>
+        <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '10px' }}>
+          Period ending: <strong style={{ color: '#0f172a' }}>{latestDate}</strong>
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
           <thead>
-            <tr style={{ backgroundColor: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-              <th style={{ padding: '8px 12px', color: '#4b5563' }}>Metric</th>
-              <th style={{ padding: '8px 12px', color: '#4b5563', textAlign: 'right' }}>Value</th>
+            <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+              <th style={{ padding: '10px 12px', color: '#475569', fontWeight: '600' }}>Metric</th>
+              <th style={{ padding: '10px 12px', color: '#475569', fontWeight: '600', textAlign: 'right' }}>Value</th>
             </tr>
           </thead>
           <tbody>
             {entries.map(([metric, value]) => (
-              <tr key={metric} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                <td style={{ padding: '8px 12px', color: '#111827' }}>{metric}</td>
-                <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: '500', color: '#1f2937' }}>
+              <tr key={metric} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                <td style={{ padding: '9px 12px', color: '#0f172a' }}>{metric}</td>
+                <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: '600', color: '#1e293b' }}>
                   {formatNumber(value)}
                 </td>
               </tr>
@@ -315,473 +357,721 @@ function Dashboard() {
     );
   };
 
-  return (
-    <div style={{
-      minHeight: '100vh', backgroundColor: '#f3f4f6',
-      fontFamily: '"Inter", "Segoe UI", sans-serif', padding: '40px 20px'
-    }}>
-      <div style={{
-        maxWidth: '1050px', margin: '0 auto', backgroundColor: 'white',
-        borderRadius: '12px', boxShadow: '0 10px 25px rgba(0, 0, 0, 0.05)', overflow: 'hidden'
-      }}>
+  const currentNav = NAV_ITEMS.find((item) => item.id === activeTab) || NAV_ITEMS[0];
+  const completedTasks = researchHistory.filter((t) => t.status === 'Completed').length;
+  const displayName = data?.full_name || data?.email?.split('@')[0] || 'Analyst';
 
-        {/* Header Section */}
-        <div style={{
-          backgroundColor: '#1f2937', padding: '20px 30px',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-        }}>
-          <h2 style={{ margin: 0, color: 'white', fontSize: '20px', fontWeight: '600' }}>
-            Analyst Dashboard
-          </h2>
+  return (
+    <div style={{ display: 'flex', minHeight: '100vh', width: '100%', backgroundColor: '#f8fafc', color: '#0f172a' }}>
+      {/* LEFT FIXED SIDEBAR */}
+      <aside style={{
+        width: '260px',
+        flexShrink: 0,
+        backgroundColor: '#ffffff',
+        borderRight: '1px solid #e2e8f0',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        position: 'sticky',
+        top: 0,
+        height: '100vh',
+        padding: '20px 16px'
+      }}>
+        <div>
+          {/* Brand Logo */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            padding: '4px 8px 20px',
+            borderBottom: '1px solid #f1f5f9',
+            marginBottom: '18px'
+          }}>
+            <div style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, #4f46e5, #6366f1)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#ffffff',
+              boxShadow: '0 4px 10px rgba(79, 70, 229, 0.25)'
+            }}>
+              <TrendingUp size={20} />
+            </div>
+            <div>
+              <div style={{ fontWeight: '700', fontSize: '15px', color: '#0f172a', letterSpacing: '-0.01em' }}>
+                StockAI Terminal
+              </div>
+              <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500' }}>
+                Multi-Agent Research
+              </div>
+            </div>
+          </div>
+
+          {/* Navigation Menu */}
+          <div style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0 10px 8px' }}>
+            Workspaces
+          </div>
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    backgroundColor: isActive ? '#eef2ff' : 'transparent',
+                    color: isActive ? '#4f46e5' : '#475569',
+                    fontWeight: isActive ? '600' : '500',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  <Icon size={18} strokeWidth={isActive ? 2.2 : 1.9} />
+                  <div>
+                    <div style={{ fontSize: '13.5px', lineHeight: '1.2' }}>{item.label}</div>
+                    <div style={{ fontSize: '11px', color: isActive ? '#6366f1' : '#94a3b8', fontWeight: '400', marginTop: '2px' }}>
+                      {item.desc}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* User Footer Card */}
+        <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '14px' }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            padding: '10px',
+            borderRadius: '10px',
+            backgroundColor: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            marginBottom: '10px'
+          }}>
+            <div style={{
+              width: '34px',
+              height: '34px',
+              borderRadius: '999px',
+              backgroundColor: '#e0e7ff',
+              color: '#4338ca',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: '700',
+              fontSize: '14px',
+              flexShrink: 0
+            }}>
+              {displayName.charAt(0).toUpperCase()}
+            </div>
+            <div style={{ overflow: 'hidden' }}>
+              <div style={{ fontSize: '13px', fontWeight: '600', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {displayName}
+              </div>
+              <div style={{ fontSize: '11px', color: '#059669', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: '500' }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '999px', backgroundColor: '#10b981', display: 'inline-block' }} />
+                Active Session
+              </div>
+            </div>
+          </div>
+
           <button
+            type="button"
             onClick={handleLogout}
             style={{
-              backgroundColor: '#ef4444', color: 'white', border: 'none', padding: '8px 16px',
-              borderRadius: '6px', fontSize: '14px', fontWeight: '500', cursor: 'pointer'
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              padding: '9px 12px',
+              borderRadius: '8px',
+              border: '1px solid #fecaca',
+              backgroundColor: '#fef2f2',
+              color: '#dc2626',
+              fontSize: '13px',
+              fontWeight: '600',
+              cursor: 'pointer'
             }}
           >
+            <LogOut size={15} />
             Log Out
           </button>
         </div>
+      </aside>
 
-        {/* Content Section */}
-        <div style={{ padding: '30px', display: 'flex', gap: '40px', flexWrap: 'wrap' }}>
-
-          {/* Left Column: Account & Preferences */}
-          <div style={{ flex: '1', minWidth: '250px' }}>
-            <h3 style={{ margin: '0 0 16px 0', color: '#374151', fontSize: '16px', borderBottom: '1px solid #e5e7eb', paddingBottom: '8px' }}>
-              Account Details
-            </h3>
-            {data ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '30px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#6b7280', fontSize: '14px' }}>User</span>
-                  <span style={{ color: '#111827', fontWeight: '500' }}>{data.full_name || data.email.split('@')[0]}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#6b7280', fontSize: '14px' }}>Status</span>
-                  <span style={{ backgroundColor: '#dbeafe', color: '#1e40af', padding: '2px 10px', borderRadius: '9999px', fontSize: '12px', fontWeight: '600' }}>
-                    ACTIVE
-                  </span>
-                </div>
-              </div>
-            ) : <span style={{ color: '#6b7280' }}>Loading...</span>}
-
-            <h3 style={{ margin: '0 0 16px 0', color: '#374151', fontSize: '16px', borderBottom: '1px solid #e5e7eb', paddingBottom: '8px' }}>
-              Research Preferences
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ color: '#6b7280', fontSize: '13px', fontWeight: '500' }}>Default Market</label>
-                <select
-                  value={preferredMarket}
-                  onChange={(e) => handlePreferenceChange('market', e.target.value)}
-                  style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db', fontSize: '14px', outline: 'none' }}
-                >
-                  <option value="NSE">NSE (India)</option>
-                  <option value="BSE">BSE (India)</option>
-                  <option value="NASDAQ">NASDAQ (US)</option>
-                  <option value="NYSE">NYSE (US)</option>
-                </select>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ color: '#6b7280', fontSize: '13px', fontWeight: '500' }}>Analysis Period</label>
-                <select
-                  value={preferredPeriod}
-                  onChange={(e) => handlePreferenceChange('period', e.target.value)}
-                  style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db', fontSize: '14px', outline: 'none' }}
-                >
-                  <option value="1 Month">1 Month</option>
-                  <option value="3 Months">3 Months</option>
-                  <option value="6 Months">6 Months</option>
-                  <option value="1 Year">1 Year</option>
-                  <option value="5 Years">5 Years</option>
-                </select>
-              </div>
+      {/* MAIN WORKSPACE */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {/* STICKY TOP HEADER */}
+        <header style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 20,
+          backgroundColor: 'rgba(255, 255, 255, 0.92)',
+          backdropFilter: 'blur(8px)',
+          borderBottom: '1px solid #e2e8f0',
+          padding: '14px 28px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '14px'
+        }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: '19px', fontWeight: '700', color: '#0f172a' }}>
+              {currentNav.label}
+            </h1>
+            <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '2px' }}>
+              {currentNav.desc} • Real-time Multi-Agent Financial Intelligence
             </div>
           </div>
 
-          {/* Right Column: Watchlist */}
-          <div style={{ flex: '2', minWidth: '350px' }}>
-            <h3 style={{ margin: '0 0 16px 0', color: '#374151', fontSize: '16px', borderBottom: '1px solid #e5e7eb', paddingBottom: '8px' }}>
-              My Watchlist & Live Markets
-            </h3>
-
-            <form onSubmit={handleAddStock} style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-              <input
-                type="text"
-                placeholder="e.g. AAPL, RELIANCE.NS"
-                value={newStock}
-                onChange={(e) => setNewStock(e.target.value.toUpperCase())}
-                style={{
-                  flex: 1, padding: '10px 12px', fontSize: '14px',
-                  border: '1px solid #d1d5db', borderRadius: '6px', outline: 'none'
-                }}
-              />
-              <button
-                type="submit"
-                style={{
-                  backgroundColor: '#2563eb', color: 'white', border: 'none',
-                  padding: '10px 20px', borderRadius: '6px', fontWeight: '500', cursor: 'pointer'
-                }}
+          {/* Global Preferences Bar */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#f8fafc', padding: '5px 10px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+              <Globe size={14} color="#64748b" />
+              <select
+                value={preferredMarket}
+                onChange={(e) => handlePreferenceChange('market', e.target.value)}
+                style={{ border: 'none !important', backgroundColor: 'transparent', fontSize: '13px', fontWeight: '600', padding: '2px 4px', cursor: 'pointer' }}
               >
-                Add Stock
-              </button>
-            </form>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {watchlist.length > 0 ? (
-                watchlist.map((item) => {
-                  const liveData = stockDetails[item.stock_symbol];
-
-                  return (
-                    <div key={item.id} style={{
-                      backgroundColor: '#f8fafc', border: '1px solid #e2e8f0',
-                      padding: '16px', borderRadius: '8px',
-                      display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-                    }}>
-                      <div>
-                        <div style={{ fontWeight: '700', color: '#0f172a', fontSize: '16px' }}>
-                          {item.stock_symbol}
-                        </div>
-                        <div style={{ color: '#64748b', fontSize: '13px', marginTop: '4px' }}>
-                          {liveData ? liveData.company_name : 'Loading data...'}
-                        </div>
-                        <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
-                          <button
-                            onClick={() => handleLoadMarketData(item.stock_symbol)}
-                            style={{
-                              background: 'none', border: 'none', color: '#059669',
-                              fontSize: '12px', padding: 0, cursor: 'pointer', fontWeight: '600'
-                            }}
-                          >
-                            View Market Data
-                          </button>
-                          <button
-                            onClick={() => handleLaunchResearch(item.stock_symbol)}
-                            style={{
-                              background: 'none', border: 'none', color: '#2563eb',
-                              fontSize: '12px', padding: 0, cursor: 'pointer', fontWeight: '600'
-                            }}
-                          >
-                            Launch Research
-                          </button>
-                          <button
-                            onClick={() => handleDeleteStock(item.id)}
-                            style={{
-                              background: 'none', border: 'none', color: '#ef4444',
-                              fontSize: '12px', padding: 0, cursor: 'pointer', textDecoration: 'underline'
-                            }}
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </div>
-
-                      <div style={{ textAlign: 'right' }}>
-                        {liveData ? (
-                          <div style={{ fontWeight: '600', color: '#10b981', fontSize: '18px' }}>
-                            {liveData.current_price.toFixed(2)} <span style={{ fontSize: '12px', color: '#64748b' }}>{liveData.currency}</span>
-                          </div>
-                        ) : (
-                          <div style={{ color: '#94a3b8', fontSize: '14px' }}>--</div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <div style={{ color: '#6b7280', fontSize: '14px', fontStyle: 'italic' }}>
-                  No stocks in your watchlist yet.
-                </div>
-              )}
+                <option value="NSE">NSE (India)</option>
+                <option value="BSE">BSE (India)</option>
+                <option value="NASDAQ">NASDAQ (US)</option>
+                <option value="NYSE">NYSE (US)</option>
+              </select>
             </div>
-          </div>
 
-          {/* MODULE 2: Stock Search & Market Data Explorer */}
-          <div style={{ width: '100%', marginTop: '10px' }}>
-            <h3 style={{ margin: '0 0 16px 0', color: '#374151', fontSize: '16px', borderBottom: '1px solid #e5e7eb', paddingBottom: '8px' }}>
-              Stock Search & Market Data Explorer
-            </h3>
-
-            <form onSubmit={handleSearchStocks} style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>
-              <input
-                type="text"
-                placeholder="Search by company name or ticker (e.g. Apple, Reliance, TCS)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  flex: 1, padding: '10px 12px', fontSize: '14px',
-                  border: '1px solid #d1d5db', borderRadius: '6px', outline: 'none'
-                }}
-              />
-              <button
-                type="submit"
-                disabled={isSearching}
-                style={{
-                  backgroundColor: '#0f172a', color: 'white', border: 'none',
-                  padding: '10px 20px', borderRadius: '6px', fontWeight: '500', cursor: 'pointer'
-                }}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#f8fafc', padding: '5px 10px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+              <Calendar size={14} color="#64748b" />
+              <select
+                value={preferredPeriod}
+                onChange={(e) => handlePreferenceChange('period', e.target.value)}
+                style={{ border: 'none !important', backgroundColor: 'transparent', fontSize: '13px', fontWeight: '600', padding: '2px 4px', cursor: 'pointer' }}
               >
-                {isSearching ? 'Searching...' : 'Search'}
-              </button>
-            </form>
+                <option value="1 Month">1 Month</option>
+                <option value="3 Months">3 Months</option>
+                <option value="6 Months">6 Months</option>
+                <option value="1 Year">1 Year</option>
+                <option value="5 Years">5 Years</option>
+              </select>
+            </div>
 
-            {marketError && (
-              <div style={{ backgroundColor: '#fef2f2', color: '#b91c1c', padding: '10px 14px', borderRadius: '6px', fontSize: '13px', marginBottom: '16px' }}>
-                {marketError}
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => setActiveTab('reports')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 14px',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: '#4f46e5',
+                color: '#ffffff',
+                fontSize: '13px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                boxShadow: '0 2px 6px rgba(79, 70, 229, 0.25)'
+              }}
+            >
+              <Sparkles size={14} />
+              Generate Report
+            </button>
+          </div>
+        </header>
 
-            {/* Search Results List */}
-            {searchResults.length > 0 && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px', marginBottom: '20px' }}>
-                {searchResults.map((res) => (
-                  <div key={res.symbol} style={{
-                    border: '1px solid #e5e7eb', borderRadius: '8px', padding: '12px',
-                    backgroundColor: '#f9fafb', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '8px'
-                  }}>
-                    <div>
-                      <div style={{ fontWeight: '700', color: '#111827', fontSize: '14px' }}>{res.symbol}</div>
-                      <div style={{ color: '#4b5563', fontSize: '12px', marginTop: '2px' }}>{res.name}</div>
-                      <div style={{ color: '#9ca3af', fontSize: '11px', marginTop: '2px' }}>Exchange: {res.exchange || 'N/A'}</div>
-                    </div>
-                    <button
-                      onClick={() => handleLoadMarketData(res.symbol)}
-                      style={{
-                        backgroundColor: '#2563eb', color: 'white', border: 'none',
-                        padding: '6px 10px', borderRadius: '5px', fontSize: '12px', fontWeight: '500', cursor: 'pointer'
-                      }}
-                    >
-                      Load Market Data
-                    </button>
+        {/* CONTENT AREA */}
+        <main style={{ padding: '24px 28px 48px', maxWidth: '1360px', width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+
+          {/* TAB 1: COMMAND CENTER (OVERVIEW + SUPERVISOR) */}
+          {activeTab === 'overview' && (
+            <>
+              {/* KPI Summary Strip */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px' }}>
+                <div style={cardStyle}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b', fontSize: '12.5px', fontWeight: '600' }}>
+                    <span>Active Market</span>
+                    <Globe size={16} color="#4f46e5" />
                   </div>
+                  <div style={{ fontSize: '24px', fontWeight: '700', color: '#0f172a', marginTop: '8px' }}>
+                    {preferredMarket}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>
+                    Horizon: {preferredPeriod}
+                  </div>
+                </div>
+
+                <div style={cardStyle}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b', fontSize: '12.5px', fontWeight: '600' }}>
+                    <span>Tracked Watchlist</span>
+                    <BookmarkCheck size={16} color="#059669" />
+                  </div>
+                  <div style={{ fontSize: '24px', fontWeight: '700', color: '#0f172a', marginTop: '8px' }}>
+                    {watchlist.length}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#059669', marginTop: '4px', fontWeight: '500' }}>
+                    Live price feeds active
+                  </div>
+                </div>
+
+                <div style={cardStyle}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b', fontSize: '12.5px', fontWeight: '600' }}>
+                    <span>Completed Research</span>
+                    <CheckCircle2 size={16} color="#2563eb" />
+                  </div>
+                  <div style={{ fontSize: '24px', fontWeight: '700', color: '#0f172a', marginTop: '8px' }}>
+                    {completedTasks}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>
+                    Out of {researchHistory.length} total tasks
+                  </div>
+                </div>
+
+                <div style={cardStyle}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b', fontSize: '12.5px', fontWeight: '600' }}>
+                    <span>AI Agents Online</span>
+                    <Activity size={16} color="#7c3aed" />
+                  </div>
+                  <div style={{ fontSize: '24px', fontWeight: '700', color: '#0f172a', marginTop: '8px' }}>
+                    7 Agents
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#7c3aed', marginTop: '4px', fontWeight: '500' }}>
+                    LangGraph Supervisor Ready
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick Navigation Shortcuts */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+                {[
+                  { label: 'Explore Stock Charts', tab: 'market', color: '#2563eb', bg: '#eff6ff' },
+                  { label: 'Run Fundamental & Risk', tab: 'fundamentals', color: '#059669', bg: '#ecfdf5' },
+                  { label: 'Check News & Sentiment', tab: 'news', color: '#d97706', bg: '#fffbeb' },
+                  { label: 'View Saved PDF Reports', tab: 'reports', color: '#4f46e5', bg: '#eef2ff' },
+                ].map((q) => (
+                  <button
+                    key={q.tab}
+                    type="button"
+                    onClick={() => setActiveTab(q.tab)}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '13px 16px',
+                      borderRadius: '12px',
+                      border: '1px solid #e2e8f0',
+                      backgroundColor: '#ffffff',
+                      color: '#0f172a',
+                      fontSize: '13.5px',
+                      fontWeight: '600',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <span>{q.label}</span>
+                    <span style={{ backgroundColor: q.bg, color: q.color, padding: '4px', borderRadius: '6px', display: 'flex' }}>
+                      <ArrowUpRight size={15} />
+                    </span>
+                  </button>
                 ))}
               </div>
-            )}
 
-            {isLoadingMarketData && (
-              <div style={{ padding: '20px', textAlign: 'center', color: '#6b7280', fontSize: '14px' }}>
-                Fetching historical OHLCV, company profile, and financial statements...
-              </div>
-            )}
+              {/* MODULE 7: Supervisor Agent Command Center */}
+              <SupervisorResearchPanel defaultMarket={preferredMarket} />
+            </>
+          )}
 
-            {/* Market Data Details Panel */}
-            {marketData && !isLoadingMarketData && (
-              <div style={{ border: '1px solid #e5e7eb', borderRadius: '10px', padding: '20px', backgroundColor: '#ffffff' }}>
-                {/* Company Header & Metadata */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', borderBottom: '1px solid #e5e7eb', paddingBottom: '14px', marginBottom: '16px' }}>
+          {/* TAB 2: MARKET DATA, CHARTS, TECHNICALS & ML */}
+          {activeTab === 'market' && (
+            <>
+              <div style={cardStyle}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '18px', color: '#111827' }}>
-                      {marketData.profile.company_name} ({marketData.metadata.resolved_symbol})
-                    </h4>
-                    <div style={{ fontSize: '13px', color: '#6b7280', marginTop: '4px' }}>
-                      {marketData.profile.sector || 'N/A'} • {marketData.profile.industry || 'N/A'} • Market Cap: {formatNumber(marketData.profile.market_cap)} {marketData.profile.currency}
+                    <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <BarChart3 size={18} color="#4f46e5" />
+                      Stock Search & Market Data Explorer
+                    </h3>
+                    <p style={{ margin: '3px 0 0', fontSize: '13px', color: '#64748b' }}>
+                      Search any company by name or ticker to inspect historical OHLCV, interactive charts, and financial statements.
+                    </p>
+                  </div>
+                </div>
+
+                <form onSubmit={handleSearchStocks} style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>
+                  <div style={{ flex: 1, position: 'relative' }}>
+                    <input
+                      type="text"
+                      placeholder="Search by company name or ticker (e.g. Reliance, TCS, Apple)..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      style={{ width: '100%', padding: '10px 14px', fontSize: '14px' }}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={isSearching}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      backgroundColor: '#4f46e5',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '10px 20px',
+                      borderRadius: '8px',
+                      fontWeight: '600',
+                      fontSize: '14px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <Search size={15} />
+                    {isSearching ? 'Searching...' : 'Search'}
+                  </button>
+                </form>
+
+                {marketError && (
+                  <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', padding: '10px 14px', borderRadius: '8px', fontSize: '13px', marginBottom: '16px' }}>
+                    {marketError}
+                  </div>
+                )}
+
+                {searchResults.length > 0 && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px', marginBottom: '20px' }}>
+                    {searchResults.map((res) => (
+                      <div key={res.symbol} style={{
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '10px',
+                        padding: '12px',
+                        backgroundColor: '#f8fafc',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: '10px'
+                      }}>
+                        <div>
+                          <div style={{ fontWeight: '700', color: '#0f172a', fontSize: '14px' }}>{res.symbol}</div>
+                          <div style={{ color: '#475569', fontSize: '12px', marginTop: '2px' }}>{res.name}</div>
+                          <div style={{ color: '#94a3b8', fontSize: '11px', marginTop: '2px' }}>Exchange: {res.exchange || 'N/A'}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleLoadMarketData(res.symbol)}
+                          style={{
+                            backgroundColor: '#eef2ff',
+                            color: '#4f46e5',
+                            border: '1px solid #c7d2fe',
+                            padding: '6px 10px',
+                            borderRadius: '6px',
+                            fontSize: '12px',
+                            fontWeight: '600',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          Load Market Data
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {isLoadingMarketData && (
+                  <div style={{ padding: '24px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+                    Fetching historical OHLCV, company profile, and financial statements...
+                  </div>
+                )}
+
+                {marketData && !isLoadingMarketData && (
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px', backgroundColor: '#ffffff' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', borderBottom: '1px solid #f1f5f9', paddingBottom: '14px', marginBottom: '16px' }}>
+                      <div>
+                        <h4 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#0f172a' }}>
+                          {marketData.profile.company_name} <span style={{ color: '#4f46e5' }}>({marketData.metadata.resolved_symbol})</span>
+                        </h4>
+                        <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
+                          {marketData.profile.sector || 'N/A'} • {marketData.profile.industry || 'N/A'} • Market Cap: <strong>{formatNumber(marketData.profile.market_cap)} {marketData.profile.currency}</strong>
+                        </div>
+                      </div>
+                      <div style={{ textAlign: 'right', fontSize: '12px', color: '#64748b' }}>
+                        <div>Source: <strong>{marketData.metadata.source}</strong></div>
+                        <div>Retrieved: {new Date(marketData.metadata.retrieved_at).toLocaleString()}</div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}>
+                      <span style={{ backgroundColor: '#ecfdf5', color: '#065f46', padding: '4px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: '600' }}>
+                        Valid OHLCV Rows: {marketData.validation.total_rows_clean}
+                      </span>
+                      <span style={{ backgroundColor: '#f1f5f9', color: '#475569', padding: '4px 10px', borderRadius: '999px', fontSize: '12px' }}>
+                        Duplicates Removed: {marketData.validation.duplicate_dates_removed}
+                      </span>
+                      <span style={{ backgroundColor: '#f1f5f9', color: '#475569', padding: '4px 10px', borderRadius: '999px', fontSize: '12px' }}>
+                        Missing Dropped: {marketData.validation.missing_values_dropped}
+                      </span>
+                    </div>
+
+                    <h5 style={{ margin: '0 0 10px 0', color: '#334155', fontSize: '14px', fontWeight: '600' }}>
+                      Historical Closing Price ({marketData.metadata.period})
+                    </h5>
+                    <div style={{ width: '100%', height: 290, marginBottom: '24px' }}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={marketData.ohlcv} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                          <defs>
+                            <linearGradient id="priceGradient" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.28} />
+                              <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                          <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }} minTickGap={30} />
+                          <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(val) => val.toFixed(0)} />
+                          <Tooltip
+                            formatter={(value) => [`${Number(value).toFixed(2)} ${marketData.profile.currency}`, 'Close']}
+                            labelStyle={{ color: '#0f172a', fontWeight: '600' }}
+                          />
+                          <Area type="monotone" dataKey="close" stroke="#4f46e5" strokeWidth={2.2} fillOpacity={1} fill="url(#priceGradient)" />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+                      <div>
+                        <h5 style={{ margin: '0 0 10px 0', color: '#334155', fontSize: '14px', fontWeight: '600' }}>
+                          Recent OHLCV (Last 10 Days)
+                        </h5>
+                        <div style={{ overflowX: 'auto' }}>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'right' }}>
+                            <thead>
+                              <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
+                                <th style={{ padding: '8px', textAlign: 'left' }}>Date</th>
+                                <th style={{ padding: '8px' }}>Open</th>
+                                <th style={{ padding: '8px' }}>High</th>
+                                <th style={{ padding: '8px' }}>Low</th>
+                                <th style={{ padding: '8px' }}>Close</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {marketData.ohlcv.slice(-10).reverse().map((row) => (
+                                <tr key={row.date} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                  <td style={{ padding: '8px', textAlign: 'left', fontWeight: '500' }}>{row.date}</td>
+                                  <td style={{ padding: '8px' }}>{row.open.toFixed(2)}</td>
+                                  <td style={{ padding: '8px' }}>{row.high.toFixed(2)}</td>
+                                  <td style={{ padding: '8px' }}>{row.low.toFixed(2)}</td>
+                                  <td style={{ padding: '8px', fontWeight: '600', color: '#0f172a' }}>{row.close.toFixed(2)}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      <div>
+                        <h5 style={{ margin: '0 0 10px 0', color: '#334155', fontSize: '14px', fontWeight: '600' }}>
+                          Financial Statements
+                        </h5>
+                        <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
+                          {[
+                            { key: 'income_statement', label: 'Income' },
+                            { key: 'balance_sheet', label: 'Balance Sheet' },
+                            { key: 'cash_flow', label: 'Cash Flow' }
+                          ].map((tab) => (
+                            <button
+                              key={tab.key}
+                              type="button"
+                              onClick={() => setActiveFinTab(tab.key)}
+                              style={{
+                                padding: '6px 12px',
+                                borderRadius: '8px',
+                                fontSize: '12px',
+                                fontWeight: '600',
+                                cursor: 'pointer',
+                                border: activeFinTab === tab.key ? '1px solid #4f46e5' : '1px solid #cbd5e1',
+                                backgroundColor: activeFinTab === tab.key ? '#eef2ff' : '#ffffff',
+                                color: activeFinTab === tab.key ? '#4f46e5' : '#475569'
+                              }}
+                            >
+                              {tab.label}
+                            </button>
+                          ))}
+                        </div>
+                        {renderFinancialTable()}
+                      </div>
                     </div>
                   </div>
-                  <div style={{ textAlign: 'right', fontSize: '12px', color: '#6b7280' }}>
-                    <div>Source: <strong>{marketData.metadata.source}</strong></div>
-                    <div>Retrieved: {new Date(marketData.metadata.retrieved_at).toLocaleString()}</div>
+                )}
+              </div>
+
+              <TechnicalPanel defaultMarket={preferredMarket} />
+              <MLPredictionPanel defaultMarket="NSE" />
+            </>
+          )}
+
+          {/* TAB 3: FUNDAMENTALS & RISK */}
+          {activeTab === 'fundamentals' && (
+            <>
+              <FundamentalPanel defaultMarket={preferredMarket} />
+              <RiskAnalysisPanel defaultMarket={preferredMarket} />
+            </>
+          )}
+
+          {/* TAB 4: NEWS & SENTIMENT */}
+          {activeTab === 'news' && (
+            <NewsSentimentPanel defaultMarket={preferredMarket} />
+          )}
+
+          {/* TAB 5: WATCHLISTS & LANGGRAPH ALERTS */}
+          {activeTab === 'watchlists' && (
+            <>
+              <div style={cardStyle}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
+                  <div>
+                    <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: '#0f172a' }}>
+                      Quick Live Watchlist
+                    </h3>
+                    <p style={{ margin: '3px 0 0', fontSize: '13px', color: '#64748b' }}>
+                      Track live prices and launch instant market data or LangGraph research tasks.
+                    </p>
                   </div>
                 </div>
 
-                {/* Data Validation Summary */}
-                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '20px' }}>
-                  <span style={{ backgroundColor: '#ecfdf5', color: '#065f46', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
-                    Valid OHLCV Rows: {marketData.validation.total_rows_clean}
-                  </span>
-                  <span style={{ backgroundColor: '#f3f4f6', color: '#374151', padding: '4px 10px', borderRadius: '6px', fontSize: '12px' }}>
-                    Duplicates Removed: {marketData.validation.duplicate_dates_removed}
-                  </span>
-                  <span style={{ backgroundColor: '#f3f4f6', color: '#374151', padding: '4px 10px', borderRadius: '6px', fontSize: '12px' }}>
-                    Missing Dropped: {marketData.validation.missing_values_dropped}
-                  </span>
-                  <span style={{ backgroundColor: '#f3f4f6', color: '#374151', padding: '4px 10px', borderRadius: '6px', fontSize: '12px' }}>
-                    Inconsistent Removed: {marketData.validation.inconsistent_rows_removed}
-                  </span>
-                </div>
+                <form onSubmit={handleAddStock} style={{ display: 'flex', gap: '10px', marginBottom: '18px' }}>
+                  <input
+                    type="text"
+                    placeholder="Add symbol e.g. AAPL, RELIANCE.NS, TCS.NS"
+                    value={newStock}
+                    onChange={(e) => setNewStock(e.target.value.toUpperCase())}
+                    style={{ flex: 1, padding: '10px 14px', fontSize: '14px' }}
+                  />
+                  <button
+                    type="submit"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      backgroundColor: '#4f46e5',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '10px 18px',
+                      borderRadius: '8px',
+                      fontWeight: '600',
+                      fontSize: '14px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <Plus size={16} />
+                    Add Stock
+                  </button>
+                </form>
 
-                {/* Historical Stock Price Chart */}
-                <h5 style={{ margin: '0 0 10px 0', color: '#374151', fontSize: '14px' }}>
-                  Historical Closing Price ({marketData.metadata.period})
-                </h5>
-                <div style={{ width: '100%', height: 280, marginBottom: '24px' }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={marketData.ohlcv} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="priceGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#2563eb" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6b7280' }} minTickGap={30} />
-                      <YAxis
-                        domain={['auto', 'auto']}
-                        tick={{ fontSize: 11, fill: '#6b7280' }}
-                        tickFormatter={(val) => val.toFixed(0)}
-                      />
-                      <Tooltip
-                        formatter={(value) => [`${Number(value).toFixed(2)} ${marketData.profile.currency}`, 'Close']}
-                        labelStyle={{ color: '#111827', fontWeight: '600' }}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="close"
-                        stroke="#2563eb"
-                        strokeWidth={2}
-                        fillOpacity={1}
-                        fill="url(#priceGradient)"
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
+                {watchlist.length > 0 ? (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '12px' }}>
+                    {watchlist.map((item) => {
+                      const liveData = stockDetails[item.stock_symbol];
+                      return (
+                        <div key={item.id} style={{
+                          backgroundColor: '#f8fafc',
+                          border: '1px solid #e2e8f0',
+                          padding: '16px',
+                          borderRadius: '12px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
+                          gap: '12px'
+                        }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
+                            <div>
+                              <div style={{ fontWeight: '700', color: '#0f172a', fontSize: '15px' }}>{item.stock_symbol}</div>
+                              <div style={{ color: '#64748b', fontSize: '12.5px', marginTop: '2px' }}>
+                                {liveData ? liveData.company_name : 'Fetching quote...'}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: 'right' }}>
+                              {liveData ? (
+                                <div style={{ fontWeight: '700', color: '#059669', fontSize: '16px' }}>
+                                  {liveData.current_price.toFixed(2)}{' '}
+                                  <span style={{ fontSize: '11px', color: '#64748b', fontWeight: '500' }}>{liveData.currency}</span>
+                                </div>
+                              ) : (
+                                <div style={{ color: '#94a3b8', fontSize: '13px' }}>--</div>
+                              )}
+                            </div>
+                          </div>
 
-                {/* Recent Historical OHLCV Table (Latest 10 Days) */}
-                <h5 style={{ margin: '0 0 10px 0', color: '#374151', fontSize: '14px' }}>
-                  Recent Historical Prices (OHLCV — Last 10 Trading Days)
-                </h5>
-                <div style={{ overflowX: 'auto', marginBottom: '24px' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'right' }}>
-                    <thead>
-                      <tr style={{ backgroundColor: '#f9fafb', borderBottom: '1px solid #e5e7eb', color: '#4b5563' }}>
-                        <th style={{ padding: '8px 10px', textAlign: 'left' }}>Date</th>
-                        <th style={{ padding: '8px 10px' }}>Open</th>
-                        <th style={{ padding: '8px 10px' }}>High</th>
-                        <th style={{ padding: '8px 10px' }}>Low</th>
-                        <th style={{ padding: '8px 10px' }}>Close</th>
-                        <th style={{ padding: '8px 10px' }}>Volume</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {marketData.ohlcv.slice(-10).reverse().map((row) => (
-                        <tr key={row.date} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                          <td style={{ padding: '8px 10px', textAlign: 'left', fontWeight: '500' }}>{row.date}</td>
-                          <td style={{ padding: '8px 10px' }}>{row.open.toFixed(2)}</td>
-                          <td style={{ padding: '8px 10px' }}>{row.high.toFixed(2)}</td>
-                          <td style={{ padding: '8px 10px' }}>{row.low.toFixed(2)}</td>
-                          <td style={{ padding: '8px 10px', fontWeight: '600', color: '#111827' }}>{row.close.toFixed(2)}</td>
-                          <td style={{ padding: '8px 10px', color: '#6b7280' }}>{row.volume.toLocaleString()}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Financial Statements Tabs */}
-                <h5 style={{ margin: '0 0 10px 0', color: '#374151', fontSize: '14px' }}>
-                  Financial Statements
-                </h5>
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
-                  {[
-                    { key: 'income_statement', label: 'Income Statement' },
-                    { key: 'balance_sheet', label: 'Balance Sheet' },
-                    { key: 'cash_flow', label: 'Cash Flow' }
-                  ].map((tab) => (
-                    <button
-                      key={tab.key}
-                      onClick={() => setActiveFinTab(tab.key)}
-                      style={{
-                        padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: '600', cursor: 'pointer',
-                        border: activeFinTab === tab.key ? '1px solid #2563eb' : '1px solid #d1d5db',
-                        backgroundColor: activeFinTab === tab.key ? '#eff6ff' : 'white',
-                        color: activeFinTab === tab.key ? '#1d4ed8' : '#374151'
-                      }}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-                {renderFinancialTable()}
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderTop: '1px solid #e2e8f0', paddingTop: '10px' }}>
+                            <button
+                              type="button"
+                              onClick={() => handleLoadMarketData(item.stock_symbol)}
+                              style={{
+                                display: 'flex', alignItems: 'center', gap: '4px',
+                                backgroundColor: '#ecfdf5', border: '1px solid #a7f3d0', color: '#059669',
+                                fontSize: '12px', padding: '5px 10px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600'
+                              }}
+                            >
+                              <LineChart size={13} />
+                              Chart
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleLaunchResearch(item.stock_symbol)}
+                              style={{
+                                display: 'flex', alignItems: 'center', gap: '4px',
+                                backgroundColor: '#eef2ff', border: '1px solid #c7d2fe', color: '#4f46e5',
+                                fontSize: '12px', padding: '5px 10px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600'
+                              }}
+                            >
+                              <Play size={13} />
+                              Research
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteStock(item.id)}
+                              style={{
+                                marginLeft: 'auto',
+                                display: 'flex', alignItems: 'center', gap: '4px',
+                                backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626',
+                                fontSize: '12px', padding: '5px 8px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600'
+                              }}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div style={{ color: '#64748b', fontSize: '13.5px', fontStyle: 'italic' }}>
+                    No stocks in your quick watchlist yet.
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
-          {/* MODULE 3: Fundamental Analysis Agent & ML Trend Predictor */}
-          <div style={{ width: '100%' }}>
-            <FundamentalPanel defaultMarket={preferredMarket} />
-            <MLPredictionPanel defaultMarket="NSE" />
-          </div>
+              <LangGraphWatchlistPanel defaultMarket={preferredMarket} />
+            </>
+          )}
 
-          {/* MODULE 4: Technical Analysis Agent */}
-          <div style={{ width: '100%' }}>
-            <TechnicalPanel defaultMarket="NSE" />
-          </div>
-          {/* MODULE 5: News & Sentiment Analysis Agent */}
-          <div style={{ width: '100%' }}>
-            <NewsSentimentPanel defaultMarket={preferredMarket} />
-          </div>
-          {/* MODULE 6: Risk Analysis Agent */}
-          <div style={{ width: '100%' }}>
-            <RiskAnalysisPanel defaultMarket={preferredMarket} />
-          </div>
-          {/* MODULE 7: Supervisor Agent & Multi-Agent Orchestration */}
-          <div style={{ width: '100%' }}>
-            <SupervisorResearchPanel defaultMarket={preferredMarket} />
-          </div>
-          {/* MODULE 8: AI-Powered Research Report Generation */}
-          <div style={{ width: '100%' }}>
-            <ResearchReportPanel defaultMarket={preferredMarket} />
-          </div>
-          {/* MODULE 9: Dashboard Research History & Saved Reports */}
-           <div style={{ width: '100%' }}>
-             <ResearchHistoryPanel />
-            </div>
-
-
-          {/* LangGraph Multi-Watchlists, Future Price Forecast & Alerts */}
-          <div style={{ width: '100%' }}>
-            <LangGraphWatchlistPanel defaultMarket={preferredMarket} />
-          </div>
-
-          {/* Research History Section */}
-          <div style={{ width: '100%', marginTop: '10px' }}>
-            <h3 style={{ margin: '0 0 16px 0', color: '#374151', fontSize: '16px', borderBottom: '1px solid #e5e7eb', paddingBottom: '8px' }}>
-              Research History
-            </h3>
-
-            {researchHistory.length > 0 ? (
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-                  <thead>
-                    <tr style={{ backgroundColor: '#f9fafb', color: '#4b5563', borderBottom: '2px solid #e5e7eb' }}>
-                      <th style={{ padding: '12px 16px', fontWeight: '600' }}>Ticker</th>
-                      <th style={{ padding: '12px 16px', fontWeight: '600' }}>Market</th>
-                      <th style={{ padding: '12px 16px', fontWeight: '600' }}>Period</th>
-                      <th style={{ padding: '12px 16px', fontWeight: '600' }}>Date</th>
-                      <th style={{ padding: '12px 16px', fontWeight: '600' }}>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {researchHistory.map((task) => (
-                      <tr key={task.task_id} style={{ borderBottom: '1px solid #e5e7eb' }}>
-                        <td style={{ padding: '12px 16px', fontWeight: '500', color: '#111827' }}>{task.ticker}</td>
-                        <td style={{ padding: '12px 16px', color: '#6b7280' }}>{task.market}</td>
-                        <td style={{ padding: '12px 16px', color: '#6b7280' }}>{task.requested_period}</td>
-                        <td style={{ padding: '12px 16px', color: '#6b7280' }}>{new Date(task.created_at).toLocaleDateString()}</td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <span style={{
-                            backgroundColor: task.status === 'Completed' ? '#dcfce7' : task.status === 'Failed' ? '#fee2e2' : '#fef3c7',
-                            color: task.status === 'Completed' ? '#166534' : task.status === 'Failed' ? '#b91c1c' : '#d97706',
-                            padding: '2px 8px', borderRadius: '12px', fontSize: '12px', fontWeight: '600'
-                          }}>
-                            {task.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div style={{ color: '#6b7280', fontSize: '14px', fontStyle: 'italic', backgroundColor: '#f9fafb', padding: '20px', borderRadius: '8px', textAlign: 'center' }}>
-                No research tasks yet. Click "Launch Research" on a saved stock to begin.
-              </div>
-            )}
-          </div>
-
-        </div>
+          {/* TAB 6: REPORTS & HISTORY */}
+          {activeTab === 'reports' && (
+            <>
+              <ResearchReportPanel defaultMarket={preferredMarket} />
+              <ResearchHistoryPanel />
+            </>
+          )}
+        </main>
       </div>
     </div>
   );
