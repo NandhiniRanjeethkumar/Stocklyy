@@ -1,3 +1,4 @@
+import logging
 import os
 from pathlib import Path
 
@@ -5,12 +6,29 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+_log = logging.getLogger(__name__)
+
 
 def _bool(name: str, default: bool) -> bool:
     return os.getenv(name, str(default)).strip().lower() in {"1", "true", "yes"}
 
 
+def _parse_csv(name: str, default: str) -> list[str]:
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
+
+
+def _parse_cors_origins() -> list[str]:
+    origins = _parse_csv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+    safe = [o for o in origins if o != "*"]
+    if len(safe) != len(origins):
+        _log.warning("Wildcard '*' in CORS_ORIGINS ignored because allow_credentials=True requires explicit origins.")
+    return safe or ["http://localhost:5173"]
+
+
 class Settings:
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development").strip().lower() or "development"
+    LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").strip().upper() or "INFO"
+
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL",
         "postgresql+psycopg2://postgres:postgres@localhost:5432/stock_analyst",
@@ -23,6 +41,10 @@ class Settings:
 
     # bcrypt work factor (12 is a sensible default; tests lower it for speed)
     BCRYPT_ROUNDS: int = int(os.getenv("BCRYPT_ROUNDS", "12"))
+
+    # Cost model (rule-based + local ML pipeline defaults to $0.00/report; configurable if paid LLM APIs added)
+    REPORT_BASE_COST_USD: float = float(os.getenv("REPORT_BASE_COST_USD", "0.0"))
+    LLM_COST_PER_1K_TOKENS_USD: float = float(os.getenv("LLM_COST_PER_1K_TOKENS_USD", "0.0"))
 
     # Password reset (optional SMTP; when SMTP_HOST is empty on localhost, local dev link is returned)
     RESET_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("RESET_TOKEN_EXPIRE_MINUTES", "30"))
@@ -37,8 +59,13 @@ class Settings:
         not bool(os.getenv("SMTP_HOST", "").strip()),
     )
 
-    # Datasets / market-data providers
-    DATA_DIR: Path = Path(os.getenv("DATA_DIR", str(Path(__file__).resolve().parents[1] / "data")))
+    # Datasets / market-data providers (on read-only serverless hosts like Vercel, default cache to /tmp)
+    _default_data_dir = (
+        "/tmp/stock_analyst_data"
+        if os.getenv("VERCEL")
+        else str(Path(__file__).resolve().parents[1] / "data")
+    )
+    DATA_DIR: Path = Path(os.getenv("DATA_DIR", _default_data_dir))
     # SEC EDGAR requires a descriptive User-Agent with contact info, e.g. "Your Name you@example.com".
     # If empty, EDGAR is skipped and Yahoo Finance fundamentals are used instead.
     SEC_USER_AGENT: str = os.getenv("SEC_USER_AGENT", "").strip()
@@ -62,7 +89,7 @@ class Settings:
     APPLE_PRIVATE_KEY: str = os.getenv("APPLE_PRIVATE_KEY", "").strip()
     APPLE_PRIVATE_KEY_PATH: str = os.getenv("APPLE_PRIVATE_KEY_PATH", "").strip()
 
-    # Cookies
+    # Cookies, HTTPS & Security
     COOKIE_NAME: str = "access_token"
     CSRF_COOKIE_NAME: str = "csrf_token"
     CSRF_HEADER_NAME: str = "X-CSRF-Token"
@@ -70,12 +97,10 @@ class Settings:
     # Set COOKIE_SECURE=false ONLY for local http development.
     COOKIE_SECURE: bool = _bool("COOKIE_SECURE", True)
     COOKIE_SAMESITE: str = os.getenv("COOKIE_SAMESITE", "lax")
+    FORCE_HTTPS: bool = _bool("FORCE_HTTPS", False)
+    HSTS_MAX_AGE: int = int(os.getenv("HSTS_MAX_AGE", "31536000"))
 
-    CORS_ORIGINS: list[str] = [
-        o.strip()
-        for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
-        if o.strip()
-    ]
+    CORS_ORIGINS: list[str] = _parse_cors_origins()
 
 
 settings = Settings()

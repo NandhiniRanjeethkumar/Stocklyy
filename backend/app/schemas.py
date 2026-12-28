@@ -250,6 +250,28 @@ class ResearchDetail(ResearchSummary):
                 self.orchestration = None
 
 
+class ExportPdfIn(BaseModel):
+    title: str = Field(min_length=2, max_length=160)
+    markdown: str = Field(min_length=10, max_length=250_000)
+    filename: str | None = Field(default=None, max_length=120)
+    charts_data: dict[str, Any] | None = None
+
+
+class ResearchMetricsOut(BaseModel):
+    total_tasks: int
+    completed_tasks: int
+    failed_tasks: int
+    active_tasks: int
+    completion_rate_pct: float
+    avg_response_time_ms: float | None = None
+    min_response_time_ms: float | None = None
+    max_response_time_ms: float | None = None
+    p95_response_time_ms: float | None = None
+    avg_cost_per_report_usd: float
+    total_cost_usd: float
+    citation_pass_rate_pct: float | None = None
+
+
 # ---------- stock search, watchlist, preferences ----------
 
 class StockOut(BaseModel):

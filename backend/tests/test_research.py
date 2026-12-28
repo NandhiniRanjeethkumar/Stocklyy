@@ -59,12 +59,12 @@ def test_task_lifecycle_and_report(client):
 def test_status_is_processing_while_agents_run(client, monkeypatch):
     seen = []
 
-    def fake(task):
+    def fake(task, **kwargs):
         with SessionLocal() as db:
             seen.append(db.get(ResearchTask, task.id).status)
-        return "report text"
+        return "report text", {"plan": [], "progress_pct": 100}
 
-    monkeypatch.setattr("app.workflow.generate_report", fake)
+    monkeypatch.setattr("app.workflow.run_supervised_analysis", fake)
     h = sign_up_and_in(client, "a@example.com")
     start(client, h)
     assert seen == ["processing"]
@@ -72,10 +72,10 @@ def test_status_is_processing_while_agents_run(client, monkeypatch):
 
 
 def test_failure_is_recorded_clearly(client, monkeypatch):
-    def boom(task):
+    def boom(task, **kwargs):
         raise RuntimeError("secret internal detail")
 
-    monkeypatch.setattr("app.workflow.generate_report", boom)
+    monkeypatch.setattr("app.workflow.run_supervised_analysis", boom)
     h = sign_up_and_in(client, "a@example.com")
     tid = start(client, h).json()["id"]
 

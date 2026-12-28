@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { IconAlertTriangle, IconCheck, IconTrendingDown, IconTrendingUp } from "./Icons";
 import type { FundamentalAnalysis, Market } from "../types";
 
@@ -27,6 +27,41 @@ function formatPeerVal(val: number | null, metricKey: string): string {
 
 export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps) {
   const [activeTab, setActiveTab] = useState<"summary" | "trends" | "peers" | "audit">("summary");
+  const tabsWrapRef = useRef<HTMLDivElement | null>(null);
+  const tabBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [pillStyle, setPillStyle] = useState<{ left: number; top: number; width: number; height: number; ready: boolean }>({
+    left: 0,
+    top: 0,
+    width: 0,
+    height: 0,
+    ready: false,
+  });
+
+  useLayoutEffect(() => {
+    const updatePill = () => {
+      const container = tabsWrapRef.current;
+      const activeBtn = tabBtnRefs.current[activeTab];
+      if (!container || !activeBtn) return;
+      setPillStyle({
+        left: activeBtn.offsetLeft,
+        top: activeBtn.offsetTop,
+        width: activeBtn.offsetWidth,
+        height: activeBtn.offsetHeight,
+        ready: true,
+      });
+    };
+    updatePill();
+    window.addEventListener("resize", updatePill);
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && tabsWrapRef.current) {
+      ro = new ResizeObserver(updatePill);
+      ro.observe(tabsWrapRef.current);
+    }
+    return () => {
+      window.removeEventListener("resize", updatePill);
+      if (ro) ro.disconnect();
+    };
+  }, [activeTab, loading, analysis?.ticker]);
 
   if (loading) {
     return (
@@ -72,9 +107,26 @@ export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps)
           </span>
         </div>
 
-        <div className="trends-tab-buttons">
+        <div className="trends-tab-buttons" ref={tabsWrapRef} role="tablist" aria-label="Fundamental intelligence views">
+          {pillStyle.ready && (
+            <span
+              className="trends-active-pill"
+              aria-hidden="true"
+              style={{
+                width: `${pillStyle.width}px`,
+                height: `${pillStyle.height}px`,
+                transform: `translate3d(${pillStyle.left}px, ${pillStyle.top}px, 0)`,
+              }}
+            />
+          )}
+
           <button
+            ref={(el) => {
+              tabBtnRefs.current.summary = el;
+            }}
             type="button"
+            role="tab"
+            aria-selected={activeTab === "summary"}
             className={`trends-subtab-btn ${activeTab === "summary" ? "active" : ""}`}
             onClick={() => setActiveTab("summary")}
           >
@@ -82,7 +134,12 @@ export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps)
           </button>
 
           <button
+            ref={(el) => {
+              tabBtnRefs.current.trends = el;
+            }}
             type="button"
+            role="tab"
+            aria-selected={activeTab === "trends"}
             className={`trends-subtab-btn ${activeTab === "trends" ? "active" : ""}`}
             onClick={() => setActiveTab("trends")}
           >
@@ -90,7 +147,12 @@ export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps)
           </button>
 
           <button
+            ref={(el) => {
+              tabBtnRefs.current.peers = el;
+            }}
             type="button"
+            role="tab"
+            aria-selected={activeTab === "peers"}
             className={`trends-subtab-btn ${activeTab === "peers" ? "active" : ""}`}
             onClick={() => setActiveTab("peers")}
           >
@@ -98,7 +160,12 @@ export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps)
           </button>
 
           <button
+            ref={(el) => {
+              tabBtnRefs.current.audit = el;
+            }}
             type="button"
+            role="tab"
+            aria-selected={activeTab === "audit"}
             className={`trends-subtab-btn ${activeTab === "audit" ? "active" : ""}`}
             onClick={() => setActiveTab("audit")}
           >
@@ -109,7 +176,7 @@ export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps)
 
       {/* Tab 0: Agent Narrative Summary */}
       {activeTab === "summary" && (
-        <div className="trends-content-panel">
+        <div key="summary" className="trends-content-panel" role="tabpanel">
           {summary_points.length === 0 ? (
             <p className="empty-subtext">No fundamental summary points available.</p>
           ) : (
@@ -131,7 +198,7 @@ export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps)
 
       {/* Tab 1: Historical Trends */}
       {activeTab === "trends" && (
-        <div className="trends-content-panel">
+        <div key="trends" className="trends-content-panel" role="tabpanel">
           {historical_trends.length === 0 ? (
             <p className="empty-subtext">
               Insufficient multi-year financial statement periods to compute historical trends.
@@ -183,7 +250,7 @@ export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps)
 
       {/* Tab 2: Peer Benchmark */}
       {activeTab === "peers" && (
-        <div className="trends-content-panel">
+        <div key="peers" className="trends-content-panel" role="tabpanel">
           {comparisons.length === 0 ? (
             <p className="empty-subtext">No comparable peer group metrics available for {analysis.ticker}.</p>
           ) : (
@@ -242,7 +309,7 @@ export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps)
 
       {/* Tab 3: Missing / Inconsistent Financial Data Audit */}
       {activeTab === "audit" && (
-        <div className="trends-content-panel">
+        <div key="audit" className="trends-content-panel" role="tabpanel">
           {data_quality.length === 0 ? (
             <div className="audit-clean-state">
               <IconCheck size={20} className="clean-check-icon" />

@@ -53,6 +53,7 @@ def isolated_data(monkeypatch, tmp_path):
 
 @pytest.fixture()
 def client():
+    Base.metadata.drop_all(bind=engine)
     with TestClient(app) as c:  # runs lifespan -> creates tables
         yield c
     Base.metadata.drop_all(bind=engine)

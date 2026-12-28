@@ -15,11 +15,13 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import logging
 import re
+import time
 from typing import Any, Callable, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
+from ..config import settings
 from ..data import DataUnavailable
 from ..data import company as company_data
 from ..data import fundamentals as fundamentals_data
@@ -31,7 +33,7 @@ from ..data.search import live_search
 from ..stocks import PERIOD_DAYS, find_stock, search_stocks
 from . import fundamentals, risk, sentiment, technical
 from .base import AgentResult, unavailable
-from .report import WEIGHTS, build_report, combine, verdict
+from .report import WEIGHTS, build_report, combine, verdict, verify_citations_and_sources
 
 log = logging.getLogger(__name__)
 
@@ -141,6 +143,13 @@ class ValidationReport(BaseModel):
     validated_at: str
 
 
+class ExecutionMetrics(BaseModel):
+    duration_ms: float = 0.0
+    llm_tokens_used: int = 0
+    estimated_cost_usd: float = 0.0
+    citation_check: dict[str, Any] | None = None
+
+
 class OrchestrationSnapshot(BaseModel):
     graph_engine: str = "LangGraph"
     current_step: str
@@ -154,6 +163,7 @@ class OrchestrationSnapshot(BaseModel):
     incomplete_outputs: list[IncompleteOutputItem] = Field(default_factory=list)
     conflicts: list[ConflictFinding] = Field(default_factory=list)
     validation: ValidationReport | None = None
+    metrics: ExecutionMetrics | None = None
     error: str | None = None
 
 
@@ -170,6 +180,7 @@ class SupervisorGraphState(TypedDict, total=False):
     research_goal: str | None
     max_retries: int
     demo_mode: DemoMode
+    started_perf: float
 
     # Runtime objects & progress callback (not serialized into snapshot JSON)
     on_progress: Callable[[dict[str, Any]], None] | None
@@ -189,6 +200,7 @@ class SupervisorGraphState(TypedDict, total=False):
     progress_pct: int
     agent_outputs: dict[str, dict[str, Any]]
     validation: dict[str, Any] | None
+    metrics: dict[str, Any] | None
     report: str | None
     price_error: str | None
 
@@ -278,6 +290,11 @@ def _snapshot(state: SupervisorGraphState, error: str | None = None) -> dict[str
         validation=(
             ValidationReport(**state["validation"])
             if state.get("validation")
+            else None
+        ),
+        metrics=(
+            ExecutionMetrics(**state["metrics"])
+            if state.get("metrics")
             else None
         ),
         error=error,
@@ -1127,24 +1144,44 @@ def validate_and_synthesize_node(state: SupervisorGraphState) -> SupervisorGraph
         market = req.market
         analysis_period = req.analysis_period
 
-    base_report = build_report(_TaskProxy(), prices, ordered_results)
+    prof_payload = None
+    prof_meta = None
+    try:
+        prof_obj = company_data.get_profile(req.market, req.ticker)
+        prof_payload = prof_obj.payload
+        prof_meta = {"source": prof_obj.source, "retrieved_at": prof_obj.retrieved_at}
+    except Exception:
+        pass
+
+    base_report = build_report(
+        _TaskProxy(),
+        prices,
+        ordered_results,
+        profile=prof_payload,
+        profile_meta=prof_meta,
+        conflicts=state.get("conflicts") or [],
+    )
 
     schema_ok = all(outputs[k].get("validated", False) for k in outputs) and len(outputs) == 4
     score_ok = overall is not None and -1.0 <= overall <= 1.0
     weights_ok = abs(sum(WEIGHTS.values()) - 1.0) < 1e-6
     required_sections = [
         "OVERALL VIEW",
+        "COMPANY OVERVIEW",
         "TECHNICAL AGENT",
         "SENTIMENT AGENT",
         "FUNDAMENTALS AGENT",
         "RISK AGENT",
+        "CONFLICTING FINDINGS",
         "DATA SOURCES",
+        "DATA LIMITATIONS & UNCERTAINTY",
     ]
     sections_ok = all(sec in base_report for sec in required_sections)
     ran_count = sum(1 for r in ordered_results if r.available)
     retries_used = len([r for r in (state.get("retry_log") or []) if r.get("outcome") == "retrying"])
     incomplete_count = len(state.get("incomplete_outputs") or [])
     conflict_count = len(state.get("conflicts") or [])
+    citation_check = verify_citations_and_sources(base_report, ordered_results)
 
     checks = [
         ValidationCheck(
@@ -1186,6 +1223,15 @@ def validate_and_synthesize_node(state: SupervisorGraphState) -> SupervisorGraph
                 else "No agent scores available."
             ),
         ),
+        ValidationCheck(
+            id="citation_verification",
+            label="Source Links & Factual Citation Support",
+            passed=bool(citation_check["passed"]),
+            detail=(
+                f"{citation_check['declared_sources']} source(s), {citation_check['valid_urls']}/{citation_check['total_urls']} valid link(s), "
+                f"factual/calculated/AI tags={citation_check['factual_tags']}/{citation_check['calculated_tags']}/{citation_check['ai_tags']}."
+            ),
+        ),
     ]
 
     all_passed = all(c.passed for c in checks)
@@ -1211,14 +1257,28 @@ def validate_and_synthesize_node(state: SupervisorGraphState) -> SupervisorGraph
         validated_at=_utc_now(),
     )
 
+    started_perf = state.get("started_perf")
+    duration_ms = round((time.perf_counter() - float(started_perf)) * 1000.0, 2) if started_perf else 0.0
+    tokens_used = 0
+    estimated_cost = round(
+        settings.REPORT_BASE_COST_USD + (tokens_used / 1000.0) * settings.LLM_COST_PER_1K_TOKENS_USD,
+        6,
+    )
+    metrics_payload = ExecutionMetrics(
+        duration_ms=duration_ms,
+        llm_tokens_used=tokens_used,
+        estimated_cost_usd=estimated_cost,
+        citation_check=citation_check,
+    ).model_dump()
+
     supervisor_footer = [
         "",
-        "SUPERVISOR ORCHESTRATION (LangGraph)",
-        f"  - Request: {req.user_query}",
-        f"  - Intent: {req.intent}   |   Focus agents: {', '.join(req.focus_agents)}",
-        f"  - Retries executed: {retries_used} (limit {state.get('max_retries', 2)})   |   Incomplete/unavailable feeds: {incomplete_count}",
-        f"  - Conflicting findings flagged: {conflict_count}",
-        f"  - Validation: {validation.overall_status.upper()} ({sum(c.passed for c in checks)}/{len(checks)} checks passed, {ran_count}/4 agents completed)",
+        "## SUPERVISOR ORCHESTRATION (LangGraph)",
+        f"- **Request:** {req.user_query}",
+        f"- **Intent:** {req.intent}   |   **Focus agents:** {', '.join(req.focus_agents)}",
+        f"- **Retries executed:** {retries_used} (limit {state.get('max_retries', 2)})   |   **Incomplete/unavailable feeds:** {incomplete_count}",
+        f"- **Conflicting findings flagged:** {conflict_count}   |   **Response time:** {duration_ms:.1f} ms   |   **Estimated cost:** ${estimated_cost:.4f}",
+        f"- **Validation:** {validation.overall_status.upper()} ({sum(c.passed for c in checks)}/{len(checks)} checks passed, {ran_count}/4 agents completed)",
     ]
     full_report = base_report + "\n" + "\n".join(supervisor_footer)
 
@@ -1234,6 +1294,7 @@ def validate_and_synthesize_node(state: SupervisorGraphState) -> SupervisorGraph
         **state,
         "plan": plan,
         "validation": validation.model_dump(),
+        "metrics": metrics_payload,
         "report": full_report,
         "current_step": "completed",
         "progress_pct": 100,
@@ -1319,6 +1380,7 @@ def run_supervised_analysis(
         "research_goal": getattr(task, "research_goal", None),
         "max_retries": max(0, min(3, resolved_retries)),
         "demo_mode": resolved_demo,
+        "started_perf": time.perf_counter(),
         "on_progress": on_progress,
     }
     final_state = SUPERVISOR_GRAPH.invoke(initial_state)

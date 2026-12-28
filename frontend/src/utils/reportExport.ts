@@ -10,6 +10,10 @@ import type {
 
 export function triggerBlobDownload(filename: string, content: string, mimeType = "text/plain;charset=utf-8"): void {
   const blob = new Blob([content], { type: mimeType });
+  triggerBinaryDownload(filename, blob);
+}
+
+export function triggerBinaryDownload(filename: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -22,6 +26,95 @@ export function triggerBlobDownload(filename: string, content: string, mimeType 
 
 export function safeFileStem(ticker: string): string {
   return (ticker || "stock").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "") || "stock";
+}
+
+export type SpecialistAgentName = "Technical" | "Fundamentals" | "Sentiment" | "Risk";
+
+const AGENT_HEADING_PREFIX: Record<SpecialistAgentName, string> = {
+  Technical: "TECHNICAL AGENT",
+  Fundamentals: "FUNDAMENTALS AGENT",
+  Sentiment: "SENTIMENT AGENT",
+  Risk: "RISK AGENT",
+};
+
+export function extractSingleAgentReportMarkdown(
+  report: string,
+  agent: SpecialistAgentName,
+  meta?: { company_name?: string; ticker?: string; market?: string; analysis_period?: string }
+): string {
+  const targetPrefix = AGENT_HEADING_PREFIX[agent];
+  const rawLines = (report || "").split(/\r?\n/);
+  const preamble: string[] = [];
+  const sections: Array<{ heading: string; lines: string[] }> = [];
+  let curHead: string | null = null;
+  let curBody: string[] = [];
+
+  for (const line of rawLines) {
+    const s = line.trim();
+    const isH2 = s.startsWith("## ");
+    const isLegacy =
+      !isH2 &&
+      ["TECHNICAL AGENT:", "FUNDAMENTALS AGENT:", "SENTIMENT AGENT:", "RISK AGENT:", "OVERALL VIEW:"].some((p) =>
+        s.startsWith(p)
+      );
+    if (isH2 || isLegacy) {
+      if (curHead !== null) sections.push({ heading: curHead, lines: curBody });
+      curHead = isH2 ? s.slice(3).trim() : s;
+      curBody = [];
+    } else if (curHead === null) {
+      preamble.push(line);
+    } else {
+      curBody.push(line);
+    }
+  }
+  if (curHead !== null) sections.push({ heading: curHead, lines: curBody });
+
+  const label =
+    meta?.company_name && meta?.ticker
+      ? `${meta.company_name} (${meta.ticker})`
+      : meta?.ticker || "Stock";
+
+  const out: string[] = [
+    `# ${label} — ${agent} Agent Research Report`,
+    "",
+    `- **Market:** ${meta?.market || "—"} | **Analysis Period:** ${meta?.analysis_period || "—"} | **Report Scope:** \`${agent} Agent Only\``,
+  ];
+
+  for (const pl of preamble) {
+    const ps = pl.trim();
+    if (ps.startsWith("- **Price Data Window:**") || ps.startsWith("Data window:") || ps.startsWith("*** STALE DATA")) {
+      out.push(ps);
+    } else if (ps.startsWith("> **Information Classification Legend:**")) {
+      out.push("", ps);
+    }
+  }
+
+  const matched = sections.find((s) => s.heading.toUpperCase().startsWith(targetPrefix));
+  if (matched) {
+    out.push("", `## ${matched.heading}`, ...matched.lines);
+  }
+
+  if (agent === "Risk") {
+    const conflictSec = sections.find((s) => s.heading.toUpperCase().includes("CONFLICTING FINDINGS"));
+    if (conflictSec) {
+      out.push("", `## ${conflictSec.heading}`, ...conflictSec.lines);
+    }
+  }
+
+  const srcSec = sections.find((s) => s.heading.toUpperCase().includes("DATA SOURCES"));
+  if (srcSec) {
+    const relevant = srcSec.lines.filter(
+      (ln) =>
+        ln.includes(`**${agent} Source:**`) ||
+        ln.includes("**Price History") ||
+        (agent === "Sentiment" && ln.includes("**Supporting Link"))
+    );
+    if (relevant.length > 0) {
+      out.push("", "## DATA SOURCES & SUPPORTING TIMESTAMPS", ...relevant);
+    }
+  }
+
+  return out.join("\n");
 }
 
 interface DashboardReportInput {
@@ -52,33 +145,55 @@ export function buildDashboardReportMarkdown({
 
   lines.push(`# Multi-Agent Equity Research Report: ${companyName} (${stock.ticker})`);
   lines.push("");
-  lines.push(`- **Market:** ${stock.market}`);
-  lines.push(`- **Analysis Period:** ${period}`);
-  lines.push(`- **Generated:** ${generated}`);
+  lines.push(`- **Market:** ${stock.market} | **Analysis Period:** ${period} | **Generated:** ${generated}`);
+  lines.push("");
+  lines.push(
+    "> **Information Classification Legend:** `[FACTUAL DATA]` = verified external quotes, filings, dates & source URLs · " +
+      "`[CALCULATED METRICS]` = formulas, ratios, indicators & volatility stats · " +
+      "`[AI-GENERATED INTERPRETATION]` = automated agent stances, investor-impact takeaways & scenario narratives."
+  );
+  lines.push("");
+  lines.push("## Company Overview");
+  lines.push(`- \`[FACTUAL DATA]\` **Company Name:** ${companyName}`);
+  lines.push(`- \`[FACTUAL DATA]\` **Listing:** ${stock.ticker} (${stock.market}${profile?.exchange ? ` · ${profile.exchange}` : ""})`);
   if (profile?.sector || profile?.industry) {
-    lines.push(`- **Sector / Industry:** ${profile.sector || "—"} / ${profile.industry || "—"}`);
+    lines.push(`- \`[FACTUAL DATA]\` **Sector / Industry:** ${profile.sector || "—"} / ${profile.industry || "—"}`);
+  }
+  if (profile?.country || profile?.employees) {
+    lines.push(
+      `- \`[FACTUAL DATA]\` **Country / Employees:** ${profile?.country || "—"} · ${profile?.employees ? profile.employees.toLocaleString() : "—"}`
+    );
+  }
+  if (profile?.market_cap != null) {
+    lines.push(`- \`[FACTUAL DATA]\` **Market Capitalisation:** ${sym}${(profile.market_cap / 1e9).toFixed(2)}B`);
+  }
+  if (profile?.website) {
+    lines.push(`- \`[FACTUAL DATA]\` **Website:** ${profile.website}`);
+  }
+  if (profile?.summary) {
+    lines.push(`- \`[FACTUAL DATA]\` **Business Summary:** ${profile.summary}`);
   }
   lines.push("");
   lines.push("## All-Agent Executive Summary");
   lines.push(
-    `- **Technical Analysis Agent:** ${
+    `- \`[AI-GENERATED INTERPRETATION]\` **Technical Analysis Agent:** ${
       technical ? `${technical.trend_signal} (${technical.stance}, Score: ${technical.score >= 0 ? "+" : ""}${technical.score.toFixed(2)})` : "Unavailable / Not Loaded"
     }`
   );
   lines.push(
-    `- **Fundamental Analysis Agent:** ${
+    `- \`[AI-GENERATED INTERPRETATION]\` **Fundamental Analysis Agent:** ${
       fundamentals ? `${fundamentals.stance} (Score: ${fundamentals.score >= 0 ? "+" : ""}${fundamentals.score.toFixed(2)})` : "Unavailable / Not Loaded"
     }`
   );
   lines.push(
-    `- **Risk Analysis Agent:** ${
+    `- \`[AI-GENERATED INTERPRETATION]\` **Risk Analysis Agent:** ${
       risk
         ? `${risk.label}${risk.score != null ? ` (Score: ${risk.score >= 0 ? "+" : ""}${risk.score.toFixed(2)})` : ""}`
         : "Unavailable / Not Loaded"
     }`
   );
   lines.push(
-    `- **News & Sentiment Analysis Agent:** ${
+    `- \`[AI-GENERATED INTERPRETATION]\` **News & Sentiment Analysis Agent:** ${
       newsSentiment ? `${newsSentiment.label} (Score: ${newsSentiment.score >= 0 ? "+" : ""}${newsSentiment.score.toFixed(2)}, ${newsSentiment.counts.total} articles)` : "Unavailable / Not Loaded"
     }`
   );
@@ -325,6 +440,62 @@ export function buildDashboardReportMarkdown({
     lines.push("");
   }
 
+  lines.push("");
+  lines.push("## Conflicting Findings");
+  const conflictLines: string[] = [];
+  for (const c of risk?.cross_agent_conflicts || []) {
+    conflictLines.push(`- \`[AI-GENERATED INTERPRETATION]\` **[${c.agents.join(" vs ")}] ${c.title}:** ${c.detail}`);
+  }
+  for (const mc of newsSentiment?.conflicts_and_uncertainties || []) {
+    conflictLines.push(`- \`[AI-GENERATED INTERPRETATION]\` **[Sentiment] ${mc.title}:** ${mc.detail}`);
+  }
+  if (conflictLines.length > 0) {
+    lines.push(...conflictLines);
+  } else {
+    lines.push("- `[AI-GENERATED INTERPRETATION]` No major cross-agent or media contradictions detected.");
+  }
+  lines.push("");
+
+  lines.push("## Supporting Source Links & Timestamps");
+  if (pricesData) {
+    lines.push(
+      `- \`[FACTUAL DATA]\` **Price History (${pricesData.provenance.symbol || pricesData.ticker}):** ${pricesData.provenance.source} · retrieved \`${pricesData.provenance.retrieved_at || "offline"}\` · latest bar \`${pricesData.quality.last_date || "—"}\``
+    );
+  }
+  if (profile?.provenance) {
+    lines.push(
+      `- \`[FACTUAL DATA]\` **Company Profile:** ${profile.provenance.source} · retrieved \`${profile.provenance.retrieved_at || "N/A"}\``
+    );
+  }
+  if (fundamentals?.provenance) {
+    lines.push(
+      `- \`[FACTUAL DATA]\` **Fundamentals:** ${fundamentals.provenance.source} · as of \`${fundamentals.provenance.as_of || fundamentals.as_of || "N/A"}\``
+    );
+  }
+  if (newsSentiment?.articles?.length) {
+    const seenUrls = new Set<string>();
+    for (const art of newsSentiment.articles) {
+      if (art.url && !seenUrls.has(art.url)) {
+        seenUrls.add(art.url);
+        lines.push(`- \`[FACTUAL DATA]\` **${art.date} (${art.publisher}):** [${art.title}](${art.url})`);
+      }
+      if (seenUrls.size >= 8) break;
+    }
+  }
+  lines.push("");
+
+  lines.push("## Data Limitations & Uncertainty");
+  if (risk?.reliability) {
+    lines.push(
+      `- \`[AI-GENERATED INTERPRETATION]\` **Research Reliability (${risk.reliability.grade} · ${risk.reliability.score.toFixed(2)}):** ${risk.reliability.summary}`
+    );
+  }
+  for (const gap of risk?.data_gaps || []) {
+    lines.push(`- \`[FACTUAL DATA]\` **[${gap.area.toUpperCase()}] ${gap.title}:** ${gap.detail}`);
+  }
+  for (const lim of risk?.limitations || []) {
+    lines.push(`- ${lim}`);
+  }
   lines.push("---");
   lines.push(
     "Data & Research Disclaimer: External market prices, financial statements, and company profiles come from third-party feeds and may be delayed, incomplete, or contain discrepancies — data cannot be guaranteed 100% accurate. Technical indicators describe historical market conditions and are not guaranteed predictions. For education and research only, not financial advice."

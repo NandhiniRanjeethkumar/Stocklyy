@@ -94,7 +94,7 @@ export function StockSearch({ onSelectStock, selectedStock }: StockSearchProps) 
         <input
           type="text"
           className="search-input"
-          placeholder="Search stocks by ticker or company name (e.g. NVDA, RELIANCE, TCS, AAPL)..."
+          placeholder="Search ticker or company (NVDA, RELIANCE, TCS, AAPL)…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => {

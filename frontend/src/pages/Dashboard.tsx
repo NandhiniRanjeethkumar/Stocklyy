@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { marketApi, preferencesApi, researchApi, watchlistApi } from "../api";
 import { useAuth } from "../auth";
 import { AgentConsoleView } from "../components/AgentConsoleView";
@@ -6,6 +6,7 @@ import { FundamentalTrends } from "../components/FundamentalTrends";
 import {
   IconActivity,
   IconBarChart,
+  IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
   IconCpu,
@@ -20,6 +21,7 @@ import { InteractiveChart } from "../components/InteractiveChart";
 import { KeyRatiosGrid } from "../components/KeyRatiosGrid";
 import { MarketDataDetails } from "../components/MarketDataDetails";
 import { NewsSentimentPanel } from "../components/NewsSentimentPanel";
+import { ReportVisualCharts } from "../components/ReportVisualCharts";
 import { RiskAnalysisPanel } from "../components/RiskAnalysisPanel";
 import { Sidebar } from "../components/Sidebar";
 import { StockHeader } from "../components/StockHeader";
@@ -28,7 +30,12 @@ import { TechnicalAnalysisPanel } from "../components/TechnicalAnalysisPanel";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { UserSettingsView } from "../components/UserSettingsView";
 import { WatchlistSidebar } from "../components/WatchlistSidebar";
-import { buildDashboardReportMarkdown, safeFileStem, triggerBlobDownload } from "../utils/reportExport";
+import {
+  buildDashboardReportMarkdown,
+  safeFileStem,
+  triggerBinaryDownload,
+  triggerBlobDownload,
+} from "../utils/reportExport";
 import type {
   ActiveNavTab,
   AgentWorkspaceTab,
@@ -64,7 +71,29 @@ export default function Dashboard() {
   // Navigation & drawer state
   const [activeTab, setActiveTab] = useState<ActiveNavTab>("research");
   const [activeAgentView, setActiveAgentView] = useState<AgentWorkspaceTab>("overview");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [watchlistOpen, setWatchlistOpen] = useState<boolean>(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState<boolean>(false);
+  const [exportingPdf, setExportingPdf] = useState<boolean>(false);
+  const exportMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(event.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExportMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [exportMenuOpen]);
 
   // Selected stock starts empty until the user searches and selects a company
   const [selectedStock, setSelectedStock] = useState<StockSearchResult | null>(null);
@@ -366,6 +395,8 @@ export default function Dashboard() {
         onSelectAgent={handleSelectAgent}
         watchlistCount={watchlist.length}
         searchHistoryCount={searchHistory.length}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
 
       {/* 2. Main Middle Workspace */}
@@ -527,67 +558,168 @@ export default function Dashboard() {
                     Analyze OHLCV market data, fundamental ratios, technical indicators, and multi-agent research reports.
                   </p>
                 </div>
-                <div className="report-export-toolbar">
-                  <button
-                    type="button"
-                    className="btn-download-report"
-                    disabled={loadingStockData && loadingTechnical && loadingPrices && loadingRisk && loadingNews}
-                    onClick={() => {
-                      const md = buildDashboardReportMarkdown({
-                        stock: selectedStock,
-                        period,
-                        profile,
-                        pricesData,
-                        technical: technicalData?.analysis || null,
-                        fundamentals,
-                        risk: riskAnalysis,
-                        newsSentiment,
-                      });
-                      const dateTag = new Date().toISOString().slice(0, 10);
-                      triggerBlobDownload(
-                        `${safeFileStem(selectedStock.ticker)}_full_multi_agent_report_${dateTag}.md`,
-                        md,
-                        "text/markdown;charset=utf-8"
-                      );
-                    }}
-                  >
-                    <IconDownload size={15} />
-                    <span>Download Full Report (.MD)</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-download-report"
-                    disabled={loadingStockData && loadingTechnical && loadingPrices && loadingRisk && loadingNews}
-                    onClick={() => {
-                      const txt = buildDashboardReportMarkdown({
-                        stock: selectedStock,
-                        period,
-                        profile,
-                        pricesData,
-                        technical: technicalData?.analysis || null,
-                        fundamentals,
-                        risk: riskAnalysis,
-                        newsSentiment,
-                      });
-                      const dateTag = new Date().toISOString().slice(0, 10);
-                      triggerBlobDownload(
-                        `${safeFileStem(selectedStock.ticker)}_full_multi_agent_report_${dateTag}.txt`,
-                        txt,
-                        "text/plain;charset=utf-8"
-                      );
-                    }}
-                  >
-                    <IconDownload size={15} />
-                    <span>Download (.TXT)</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-download-report secondary"
-                    onClick={() => window.print()}
-                  >
-                    <IconPrinter size={15} />
-                    <span>Print Full PDF</span>
-                  </button>
+                <div className="report-export-toolbar" ref={exportMenuRef}>
+                  <div className="report-export-dropdown">
+                    <button
+                      type="button"
+                      className="btn-download-report"
+                      aria-haspopup="menu"
+                      aria-expanded={exportMenuOpen}
+                      disabled={
+                        exportingPdf ||
+                        (loadingStockData && loadingTechnical && loadingPrices && loadingRisk && loadingNews)
+                      }
+                      onClick={() => setExportMenuOpen((prev) => !prev)}
+                    >
+                      <IconDownload size={15} />
+                      <span>{exportingPdf ? "Generating PDF…" : "Export Report"}</span>
+                      <IconChevronDown size={14} className={`export-caret ${exportMenuOpen ? "open" : ""}`} />
+                    </button>
+
+                    {exportMenuOpen && (
+                      <div className="report-export-menu" role="menu" aria-label="Export multi-agent report">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="report-export-menu-item"
+                          onClick={async () => {
+                            setExportMenuOpen(false);
+                            setExportingPdf(true);
+                            const md = buildDashboardReportMarkdown({
+                              stock: selectedStock,
+                              period,
+                              profile,
+                              pricesData,
+                              technical: technicalData?.analysis || null,
+                              fundamentals,
+                              risk: riskAnalysis,
+                              newsSentiment,
+                            });
+                            const dateTag = new Date().toISOString().slice(0, 10);
+                            const filename = `${safeFileStem(selectedStock.ticker)}_full_multi_agent_report_${dateTag}.pdf`;
+                            const agentScores: Record<string, number> = {};
+                            if (technicalData?.analysis?.score != null) agentScores.Technical = technicalData.analysis.score;
+                            if (fundamentals?.score != null) agentScores.Fundamentals = fundamentals.score;
+                            if (newsSentiment?.score != null) agentScores.Sentiment = newsSentiment.score;
+                            if (riskAnalysis?.score != null) agentScores.Risk = riskAnalysis.score;
+
+                            const priceRows = pricesData?.rows || [];
+                            const step = Math.max(1, Math.floor(priceRows.length / 160));
+                            const priceSeries = priceRows
+                              .filter((_, idx) => idx % step === 0 || idx === priceRows.length - 1)
+                              .map((r) => ({ date: r.date, close: r.close }));
+
+                            try {
+                              const blob = await researchApi.exportPdfBlob({
+                                title: `${selectedStock.company_name} (${selectedStock.ticker}) - Multi-Agent Research Report`,
+                                markdown: md,
+                                filename,
+                                charts_data: {
+                                  agent_scores: Object.keys(agentScores).length > 0 ? agentScores : undefined,
+                                  sentiment_counts: newsSentiment?.counts || undefined,
+                                  ml_probabilities: technicalData?.analysis?.ml_probabilities || undefined,
+                                  price_series: priceSeries.length >= 2 ? priceSeries : undefined,
+                                  drawdown_series: riskAnalysis?.drawdown_series || undefined,
+                                  drawdown_episodes: riskAnalysis?.drawdown_episodes || undefined,
+                                },
+                              });
+                              triggerBinaryDownload(filename, blob);
+                            } catch (err: any) {
+                              alert(err?.message || "Failed to generate PDF report.");
+                            } finally {
+                              setExportingPdf(false);
+                            }
+                          }}
+                        >
+                          <IconDownload size={14} />
+                          <div>
+                            <strong>Download PDF (.PDF)</strong>
+                            <span>Tabular report with charts &amp; visuals</span>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="report-export-menu-item"
+                          onClick={() => {
+                            setExportMenuOpen(false);
+                            const md = buildDashboardReportMarkdown({
+                              stock: selectedStock,
+                              period,
+                              profile,
+                              pricesData,
+                              technical: technicalData?.analysis || null,
+                              fundamentals,
+                              risk: riskAnalysis,
+                              newsSentiment,
+                            });
+                            const dateTag = new Date().toISOString().slice(0, 10);
+                            triggerBlobDownload(
+                              `${safeFileStem(selectedStock.ticker)}_full_multi_agent_report_${dateTag}.md`,
+                              md,
+                              "text/markdown;charset=utf-8"
+                            );
+                          }}
+                        >
+                          <IconDownload size={14} />
+                          <div>
+                            <strong>Download Markdown (.MD)</strong>
+                            <span>Structured multi-agent document</span>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="report-export-menu-item"
+                          onClick={() => {
+                            setExportMenuOpen(false);
+                            const txt = buildDashboardReportMarkdown({
+                              stock: selectedStock,
+                              period,
+                              profile,
+                              pricesData,
+                              technical: technicalData?.analysis || null,
+                              fundamentals,
+                              risk: riskAnalysis,
+                              newsSentiment,
+                            });
+                            const dateTag = new Date().toISOString().slice(0, 10);
+                            triggerBlobDownload(
+                              `${safeFileStem(selectedStock.ticker)}_full_multi_agent_report_${dateTag}.txt`,
+                              txt,
+                              "text/plain;charset=utf-8"
+                            );
+                          }}
+                        >
+                          <IconDownload size={14} />
+                          <div>
+                            <strong>Download Plain Text (.TXT)</strong>
+                            <span>Universal text archive</span>
+                          </div>
+                        </button>
+
+                        <div className="report-export-divider" />
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="report-export-menu-item"
+                          onClick={() => {
+                            setExportMenuOpen(false);
+                            window.print();
+                          }}
+                        >
+                          <IconPrinter size={14} />
+                          <div>
+                            <strong>Print Full Report</strong>
+                            <span>Browser print / save as PDF</span>
+                          </div>
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -644,7 +776,7 @@ export default function Dashboard() {
               </div>
 
               {/* Screen-only Focused Agent Workspace */}
-              <div className="screen-only-workspace">
+              <div key={activeAgentView} className="screen-only-workspace workspace-panel-animate">
                 {activeAgentView === "overview" && (
                   <div className="agent-overview-stack">
                     <div className="agent-summary-hub">
@@ -870,8 +1002,25 @@ export default function Dashboard() {
                 )}
               </div>
 
-              {/* Print-only Full Multi-Agent Report (ensures Print / PDF always includes every agent) */}
+              {/* Print-only Full Multi-Agent Report (ensures Print / PDF always includes every agent & visual charts) */}
               <div className="print-only-full-report">
+                <ReportVisualCharts
+                  currencySymbol={
+                    selectedStock.market === "NSE" || selectedStock.market === "BSE" ? "₹" : "$"
+                  }
+                  data={{
+                    agent_scores: {
+                      ...(technicalData?.analysis?.score != null ? { Technical: technicalData.analysis.score } : {}),
+                      ...(fundamentals?.score != null ? { Fundamentals: fundamentals.score } : {}),
+                      ...(newsSentiment?.score != null ? { Sentiment: newsSentiment.score } : {}),
+                      ...(riskAnalysis?.score != null ? { Risk: riskAnalysis.score } : {}),
+                    },
+                    sentiment_counts: newsSentiment?.counts || null,
+                    ml_probabilities: technicalData?.analysis?.ml_probabilities || null,
+                    price_series: (pricesData?.rows || []).map((r) => ({ date: r.date, close: r.close })),
+                    drawdown_series: riskAnalysis?.drawdown_series || [],
+                  }}
+                />
                 <TechnicalAnalysisPanel
                   analysis={technicalData?.analysis || null}
                   market={selectedStock.market}

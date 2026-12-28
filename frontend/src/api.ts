@@ -80,7 +80,9 @@ export async function api<T = any>(path: string, { method = "GET", body }: Reque
         : typeof data?.message === "string"
         ? data.message
         : data === null && res.status >= 500
-        ? "Unable to reach the backend API on port 8000. Please verify the FastAPI server is running."
+        ? import.meta.env.DEV
+          ? "Unable to reach the backend API on port 8000. Please verify the FastAPI server is running."
+          : "Unable to reach the backend API. Please verify the backend service is running and CORS/VITE_API_URL are configured."
         : "An unexpected error occurred. Please try again.";
 
     if (res.status === 401 && !path.startsWith("/auth/") && onUnauthorized) {
@@ -199,8 +201,38 @@ export const researchApi = {
     return api<ResearchChartResponse>(`/research/${id}/chart`);
   },
 
-  downloadUrl: (id: number, format: "txt" | "md" = "txt"): string => {
-    return `${BASE}/api/research/${id}/download?format=${format}`;
+  metrics: (): Promise<import("./types").ResearchMetricsSummary> => {
+    return api<import("./types").ResearchMetricsSummary>("/research/metrics");
+  },
+
+  downloadUrl: (
+    id: number,
+    format: "txt" | "md" | "pdf" = "txt",
+    agent?: "Technical" | "Fundamentals" | "Sentiment" | "Risk"
+  ): string => {
+    const params = new URLSearchParams({ format });
+    if (agent) params.set("agent", agent);
+    return `${BASE}/api/research/${id}/download?${params.toString()}`;
+  },
+
+  exportPdfBlob: async (payload: {
+    title: string;
+    markdown: string;
+    filename?: string;
+    charts_data?: Record<string, any>;
+  }): Promise<Blob> => {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+    const res = await fetch(`${BASE}/api/research/export-pdf`, {
+      method: "POST",
+      headers,
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new ApiError("Failed to generate PDF report.", res.status);
+    }
+    return res.blob();
   },
 
   create: (payload: {

@@ -298,6 +298,34 @@ export interface SupervisorValidationReport {
   validated_at: string;
 }
 
+export interface SupervisorExecutionMetrics {
+  duration_ms: number;
+  llm_tokens_used: number;
+  estimated_cost_usd: number;
+  citation_check?: {
+    passed: boolean;
+    total_urls: number;
+    valid_urls: number;
+    invalid_urls: string[];
+    declared_sources: number;
+  } | null;
+}
+
+export interface ResearchMetricsSummary {
+  total_tasks: number;
+  completed_tasks: number;
+  failed_tasks: number;
+  active_tasks: number;
+  completion_rate_pct: number;
+  avg_response_time_ms: number | null;
+  min_response_time_ms: number | null;
+  max_response_time_ms: number | null;
+  p95_response_time_ms: number | null;
+  avg_cost_per_report_usd: number;
+  total_cost_usd: number;
+  citation_pass_rate_pct: number | null;
+}
+
 export interface SupervisorOrchestration {
   graph_engine: string;
   current_step: string;
@@ -311,6 +339,7 @@ export interface SupervisorOrchestration {
   incomplete_outputs?: SupervisorIncompleteOutput[];
   conflicts?: SupervisorConflictFinding[];
   validation?: SupervisorValidationReport | null;
+  metrics?: SupervisorExecutionMetrics | null;
   error?: string | null;
 }
 

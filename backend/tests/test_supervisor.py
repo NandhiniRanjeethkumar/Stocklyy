@@ -92,7 +92,10 @@ def test_langgraph_supervisor_plans_tracks_and_validates():
     assert validation["passed"] is True
     assert validation["final_report_triggered"] is True
     assert validation["overall_status"] == "valid"
-    assert len(validation["checks"]) == 5
+    assert len(validation["checks"]) == 6
+    assert any(c["id"] == "citation_verification" and c["passed"] for c in validation["checks"])
+    assert final_snap["metrics"]["duration_ms"] >= 0
+    assert final_snap["metrics"]["estimated_cost_usd"] == 0.0
     assert "SUPERVISOR ORCHESTRATION (LangGraph)" in report
 
 
