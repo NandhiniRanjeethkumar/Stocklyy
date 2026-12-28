@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import auth, research, stocks, watchlist, preferences, company, fundamental
+from app.routers import auth, research, stocks, watchlist, watchlists, preferences, company, fundamental, technical, news_sentiment, risk
 
 app = FastAPI(
     title="Multi-Agent Stock Research Analyst API",
@@ -41,11 +41,18 @@ app.include_router(
     stocks.router
 )
 
-# Watchlist routes
+# Watchlist routes (legacy single flat list preserved)
 app.include_router(
     watchlist.router,
     prefix="/watchlist",
     tags=["Watchlist"]
+)
+
+# Multi-watchlist routes (user-owned named watchlists & items)
+app.include_router(
+    watchlists.router,
+    prefix="/api/watchlists",
+    tags=["Watchlists"]
 )
 
 # User preferences routes
@@ -71,6 +78,27 @@ app.include_router(
     prefix="/fundamental",
     tags=["Fundamental Agent"],
     include_in_schema=False
+)
+
+# Technical Agent analytical routes
+app.include_router(
+    technical.router,
+    prefix="/api/technical",
+    tags=["Technical Agent"]
+)
+
+# News & Sentiment Agent routes
+app.include_router(
+    news_sentiment.router,
+    prefix="/api/news-sentiment",
+    tags=["News & Sentiment Agent"]
+)
+
+# Risk Analysis Agent & Devil's Advocate routes
+app.include_router(
+    risk.router,
+    prefix="/api/risk",
+    tags=["Risk Analysis Agent"]
 )
 
 

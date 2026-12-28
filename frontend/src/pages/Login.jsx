@@ -20,14 +20,19 @@ function Login() {
     setLoading(true);
 
     try {
-      const data = await loginUser({ email, password });
+      const data = await loginUser({ email: email.trim(), password });
 
       sessionStorage.setItem("access_token", data.access_token);
       sessionStorage.setItem("user", JSON.stringify(data.user));
 
       navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.detail || "Login failed.");
+      setError(
+        err.response?.data?.detail ||
+        (err.code === "ERR_NETWORK"
+          ? "Cannot reach the server. Please check that the backend is running."
+          : "Login failed.")
+      );
     } finally {
       setLoading(false);
     }

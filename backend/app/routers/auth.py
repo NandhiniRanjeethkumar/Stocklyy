@@ -24,6 +24,23 @@ from app.schemas.auth import GoogleLogin
 router = APIRouter()
 
 
+def verify_password(password: str, password_hash: str | None) -> bool:
+    if not password_hash:
+        return False
+
+    password_bytes = password.encode("utf-8")
+    if len(password_bytes) > 72:
+        return False
+
+    try:
+        return bcrypt.checkpw(
+            password_bytes,
+            password_hash.encode("utf-8")
+        )
+    except (ValueError, TypeError):
+        return False
+
+
 @router.post(
     "/signup",
     response_model=UserResponse,
@@ -92,9 +109,9 @@ def login_user(
     ).first()
 
     # Check user and password
-    if not user or not bcrypt.checkpw(
-        login_data.password.encode("utf-8"),
-        user.password_hash.encode("utf-8")
+    if not user or not verify_password(
+        login_data.password,
+        user.password_hash
     ):
         raise HTTPException(
             status_code=401,
