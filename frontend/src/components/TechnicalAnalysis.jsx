@@ -57,7 +57,7 @@ export default function TechnicalAnalysis({
       el('div', null,
         el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: colors.text } },
           el(Layers, { size: 17, color: colors.primary }),
-          'WATCHLIST MULTI-STOCK OVERLAY & ML TRAJECTORY (1W–1M)'
+          'WATCHLIST MULTI-STOCK OVERLAY & ML TRAJECTORY (1W-1M)'
         ),
         el('p', { style: { margin: '4px 0 0', fontSize: '12px', color: colors.muted } },
           'Select any watchlist below to overlay all its stocks on one normalized chart with ML-predicted 1-week to 1-month trajectories.'
@@ -100,7 +100,7 @@ export default function TechnicalAnalysis({
               const col = LINE_PALETTE[idx % LINE_PALETTE.length];
               return Array(
                 el(Line, { key: tk + '_hist', type: 'monotone', dataKey: tk, name: tk + ' (Indexed)', stroke: col, strokeWidth: 2.3, dot: false }),
-                el(Line, { key: tk + '_pred', type: 'monotone', dataKey: tk + '_pred', name: tk + ' (1W–1M ML Forecast)', stroke: col, strokeWidth: 2.3, strokeDasharray: '6 4', dot: false })
+                el(Line, { key: tk + '_pred', type: 'monotone', dataKey: tk + '_pred', name: tk + ' (1W-1M ML Forecast)', stroke: col, strokeWidth: 2.3, strokeDasharray: '6 4', dot: false })
               );
             })
           )
@@ -139,7 +139,7 @@ export default function TechnicalAnalysis({
       watchlistSelectorCard,
       el('div', { style: { ...cardStyle, textAlign: 'center', padding: '56px 24px' } },
         el('div', { style: { fontSize: '15px', fontWeight: 800, color: colors.text } }, 'Running Technical Analysis Agent...'),
-        el('p', { style: { color: colors.muted, fontSize: '13px', marginTop: '8px' } }, 'Computing SMA, EMA, RSI, MACD, Bollinger Bands, and ML 1W–1M trajectory.')
+        el('p', { style: { color: colors.muted, fontSize: '13px', marginTop: '8px' } }, 'Computing SMA, EMA, RSI, MACD, Bollinger Bands, and ML 1W-1M trajectory.')
       )
     );
   }
@@ -173,13 +173,13 @@ export default function TechnicalAnalysis({
 
   const headerSection = el('section', { style: { ...cardStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' } },
     el('div', null,
-      el('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '1.4px', color: colors.primary, textTransform: 'uppercase', marginBottom: '6px' } }, 'MODULE 4 • SINGLE-STOCK TECHNICAL & ML FORECAST'),
+      el('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '1.4px', color: colors.primary, textTransform: 'uppercase', marginBottom: '6px' } }, 'MODULE 4 * SINGLE-STOCK TECHNICAL & ML FORECAST'),
       el('h2', { style: { margin: 0, fontSize: '22px', fontWeight: 900, color: colors.text } },
         data.company_name || data.ticker, ' ',
         el('span', { style: { color: colors.primary, fontSize: '16px' } }, '(' + data.ticker + ')')
       ),
       el('p', { style: { margin: '6px 0 0', fontSize: '12px', color: colors.muted } },
-        data.market + ' · Latest Close: ' + cur + price.latest_close + ' (' + (price.daily_change_pct > 0 ? '+' : '') + price.daily_change_pct + '%) · 1M ML Target: ' + cur + (price.predicted_1m_price || '—')
+        data.market + ' | Latest Close: ' + cur + price.latest_close + ' (' + (price.daily_change_pct > 0 ? '+' : '') + price.daily_change_pct + '%) | 1M ML Target: ' + cur + (price.predicted_1m_price || '-')
       )
     ),
     onSearch ? el('button', { type: 'button', onClick: () => onSearch(), style: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', borderRadius: '10px', border: '1px solid #E3EAF3', background: colors.panel, color: colors.primary, fontSize: '12px', fontWeight: 700, cursor: 'pointer' } },
@@ -190,7 +190,7 @@ export default function TechnicalAnalysis({
   const highlightsStrip = el('section', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '12px' } },
     Array(
       { title: 'ML TREND REGIME', value: ml.trend_regime, sub: ml.confidence_pct + '% RF Confidence' },
-      { title: '1W / 1M ML TARGET', value: cur + (price.predicted_1w_price || '—') + ' → ' + cur + (price.predicted_1m_price || '—'), sub: 'Random Forest Trajectory', forceTone: String(ml.trend_regime || '').toLowerCase().includes('upward') ? 'bullish' : String(ml.trend_regime || '').toLowerCase().includes('downward') ? 'bearish' : 'neutral' },
+      { title: '1W / 1M ML TARGET', value: cur + (price.predicted_1w_price || '-') + ' -> ' + cur + (price.predicted_1m_price || '-'), sub: 'Random Forest Trajectory', forceTone: String(ml.trend_regime || '').toLowerCase().includes('upward') ? 'bullish' : String(ml.trend_regime || '').toLowerCase().includes('downward') ? 'bearish' : 'neutral' },
       { title: 'TECHNICAL STRENGTH', value: ml.technical_strength_score + ' / 100', sub: 'Composite Momentum Score', forceTone: ml.technical_strength_score >= 65 ? 'bullish' : ml.technical_strength_score >= 40 ? 'neutral' : 'bearish' },
       { title: 'MOMENTUM REGIME', value: ind.momentum_regime, sub: '14-Day RSI: ' + ind.rsi_14 },
       { title: 'VOLATILITY REGIME', value: ind.volatility_regime, sub: 'Annualized Vol: ' + ind.annualized_volatility_pct + '%' }
@@ -222,7 +222,7 @@ export default function TechnicalAnalysis({
 
           el(Line, { type: 'monotone', dataKey: 'bbUpper', name: 'BB Upper', stroke: '#94A3B8', strokeDasharray: '4 4', strokeWidth: 1.1, dot: false }),
           el(Line, { type: 'monotone', dataKey: 'bbLower', name: 'BB Lower', stroke: '#94A3B8', strokeDasharray: '4 4', strokeWidth: 1.1, dot: false }),
-          el(Line, { type: 'monotone', dataKey: 'predictedPrice', name: 'ML Predicted Trajectory (1W–1M)', stroke: '#DC2626', strokeWidth: 2.6, strokeDasharray: '6 4', dot: false }),
+          el(Line, { type: 'monotone', dataKey: 'predictedPrice', name: 'ML Predicted Trajectory (1W-1M)', stroke: '#DC2626', strokeWidth: 2.6, strokeDasharray: '6 4', dot: false }),
           el(Line, { type: 'monotone', dataKey: 'upperCone', name: 'Upper Cone (+1σ)', stroke: '#F59E0B', strokeWidth: 1.3, strokeDasharray: '3 3', dot: false }),
           el(Line, { type: 'monotone', dataKey: 'lowerCone', name: 'Lower Cone (-1σ)', stroke: '#F59E0B', strokeWidth: 1.3, strokeDasharray: '3 3', dot: false })
         )
@@ -231,7 +231,7 @@ export default function TechnicalAnalysis({
   );
   const oscillatorsRow = el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '18px' } },
     el('section', { style: cardStyle },
-      el('h3', { style: sectionTitleStyle }, el(Gauge, { size: 17, color: colors.primary }), ' RELATIVE STRENGTH INDEX — RSI (14)'),
+      el('h3', { style: sectionTitleStyle }, el(Gauge, { size: 17, color: colors.primary }), ' RELATIVE STRENGTH INDEX - RSI (14)'),
       el('div', { style: { width: '100%', height: 230 } },
         el(ResponsiveContainer, null,
           el(LineChart, { data: series },
@@ -300,7 +300,7 @@ export default function TechnicalAnalysis({
       el('h3', { style: sectionTitleStyle }, el(ShieldAlert, { size: 17, color: colors.primary }), ' KEY PRICE LEVELS, FORECAST & SIGNALS'),
       el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '9px', marginBottom: '14px' } },
         Array(
-          ['1W / 1M ML Forecast', cur + (price.predicted_1w_price || '—') + ' / ' + cur + (price.predicted_1m_price || '—')],
+          ['1W / 1M ML Forecast', cur + (price.predicted_1w_price || '-') + ' / ' + cur + (price.predicted_1m_price || '-')],
           ['MA Structure', maCrossover],
           ['20-Day Support / Res.', cur + price.support_20d + ' / ' + cur + price.resistance_20d],
           ['52-Week High / Low', cur + price.high_52w + ' / ' + cur + price.low_52w]

@@ -1,4 +1,4 @@
-
+﻿
 import React, { useEffect, useState } from 'react';
 import StockChart from './StockChart';
 import ComparisonChart from './ComparisonChart';
@@ -24,7 +24,7 @@ import SupervisorReport from './SupervisorReport';
 // CONFIGURATION
 // ======================================================
 
-const API_BASE = 'http://127.0.0.1:8000/api';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000') + '/api';
 
 const DEFAULT_PREFERENCES = {
   preferred_market: 'NSE',
@@ -75,7 +75,7 @@ async function apiRequest(path, options = {}, token = '') {
 function formatPrice(value) {
   const number = Number(value);
 
-  if (!Number.isFinite(number)) return '—';
+  if (!Number.isFinite(number)) return '-';
 
   return number.toLocaleString('en-IN', {
     minimumFractionDigits: 2,
@@ -84,7 +84,7 @@ function formatPrice(value) {
 }
 
 function formatDate(value) {
-  if (!value) return '—';
+  if (!value) return '-';
 
   const date = new Date(value);
 
@@ -242,7 +242,7 @@ export default function Workspace() {
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(
-          (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000') +
+          (import.meta.env.VITE_API_BASE_URL || (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000')) +
             '/api/market/suggest?q=' + encodeURIComponent(q)
         );
         if (res.ok) {
@@ -973,7 +973,7 @@ async function handleDirectHistoryDownload(task, format) {
     const repData = await apiRequest('/report/by-task/' + task.task_id, {}, token);
     const endpoint = format === 'md' ? '/api/report/markdown' : '/api/report/pdf';
     const ext = format === 'md' ? '.md' : '.pdf';
-    const resp = await fetch((import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000') + endpoint, {
+    const resp = await fetch((import.meta.env.VITE_API_BASE_URL || (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000')) + endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1206,13 +1206,13 @@ async function handleSupervisorReport() {
               </div>
 
               <p style={previewFootnote}>
-                Illustrative visual • Not live market data
+                Illustrative visual * Not live market data
               </p>
 
             </div>
 
             <p style={leftFooter}>
-              INTELLIGENT RESEARCH • INFORMED DECISIONS
+              INTELLIGENT RESEARCH * INFORMED DECISIONS
             </p>
 
           </div>
@@ -1436,7 +1436,7 @@ async function handleSupervisorReport() {
 
               <div style={authFooter}>
                 <Shield size={13} />
-                SECURE ACCESS • YOUR RESEARCH, YOUR WORKSPACE
+                SECURE ACCESS * YOUR RESEARCH, YOUR WORKSPACE
               </div>
 
             </div>
@@ -2100,8 +2100,8 @@ const currentRecords = sortedHistoricalData.slice(
       fontSize: '13px',
       marginBottom: '20px',
     }}>
-      {searchResult.company_profile.symbol} ·
-      {searchResult.company_profile.sector || 'Sector unavailable'} ·
+      {searchResult.company_profile.symbol} |
+      {searchResult.company_profile.sector || 'Sector unavailable'} |
       {searchResult.company_profile.industry || 'Industry unavailable'}
     </p>
 
@@ -2119,7 +2119,7 @@ const currentRecords = sortedHistoricalData.slice(
                 notation: 'compact',
                 maximumFractionDigits: 2,
               }).format(searchResult.company_profile.marketCap)}`
-            : '—',
+            : '-',
         ],
         [
           'ENTERPRISE VALUE',
@@ -2128,31 +2128,31 @@ const currentRecords = sortedHistoricalData.slice(
                 notation: 'compact',
                 maximumFractionDigits: 2,
               }).format(searchResult.company_profile.enterpriseValue)}`
-            : '—',
+            : '-',
         ],
         [
           'TRAILING P/E',
           searchResult.company_profile.trailingPE != null
             ? Number(searchResult.company_profile.trailingPE).toFixed(2)
-            : '—',
+            : '-',
         ],
         [
           'FORWARD P/E',
           searchResult.company_profile.forwardPE != null
             ? Number(searchResult.company_profile.forwardPE).toFixed(2)
-            : '—',
+            : '-',
         ],
         [
           'PRICE TO BOOK',
           searchResult.company_profile.priceToBook != null
             ? Number(searchResult.company_profile.priceToBook).toFixed(2)
-            : '—',
+            : '-',
         ],
         [
           'BETA',
           searchResult.company_profile.beta != null
             ? Number(searchResult.company_profile.beta).toFixed(2)
-            : '—',
+            : '-',
         ],
       ].map(([label, value]) => (
         <div key={label} style={{
@@ -2237,7 +2237,7 @@ const currentRecords = sortedHistoricalData.slice(
       </strong>
     </span>
 
-    <span>·</span>
+    <span>|</span>
 
     <span>
       Retrieved: <strong style={{ color: colors.text }}>
@@ -2371,7 +2371,7 @@ const currentRecords = sortedHistoricalData.slice(
                   return (
                     <td key={period.period_end} style={tableCellStyle}>
                       {value == null
-                        ? '—'
+                        ? '-'
                         : Number(value).toLocaleString('en-IN', {
                             maximumFractionDigits: 2,
                           })}
@@ -2702,7 +2702,7 @@ const currentRecords = sortedHistoricalData.slice(
                 )}
 
                 <p style={tableFootnote}>
-                  Showing {startIndex + 1}–{endIndex} of {historicalData.length} records
+                  Showing {startIndex + 1}-{endIndex} of {historicalData.length} records
                 </p>
 
                 <div style={{
@@ -2937,7 +2937,7 @@ const currentRecords = sortedHistoricalData.slice(
 <td style={tableCellStyle}>
   {task.completed_at
     ? formatDate(task.completed_at)
-    : '—'}
+    : '-'}
 </td>
 
 <td style={tableCellStyle}>
@@ -3057,8 +3057,8 @@ const currentRecords = sortedHistoricalData.slice(
             fontSize: '13px',
           }}
         >
-          <option value="NSE">NSE — India</option>
-          <option value="BSE">BSE — India</option>
+          <option value="NSE">NSE - India</option>
+          <option value="BSE">BSE - India</option>
           <option value="US">US Market</option>
         </select>
       </div>
@@ -3229,9 +3229,9 @@ const currentRecords = sortedHistoricalData.slice(
           fontSize: '12px',
         }}>
           {comparisonResult.stock_count} companies
-          {' · '}
+          {' | '}
           {comparisonResult.market}
-          {' · '}
+          {' | '}
           {comparisonResult.period}
         </p>
       </div>
@@ -3291,7 +3291,7 @@ const currentRecords = sortedHistoricalData.slice(
             {' '}
             {stock.price_summary?.latest_price != null
               ? stock.price_summary.latest_price.toLocaleString('en-IN')
-              : '—'}
+              : '-'}
           </div>
 
           <div style={{
@@ -3433,7 +3433,7 @@ const currentRecords = sortedHistoricalData.slice(
               {(comparisonResult.stocks || []).map(stock => {
                 const value = stock.company_profile?.[metric.key];
 
-                let displayValue = '—';
+                let displayValue = '-';
 
                 if (value !== null && value !== undefined) {
                   if (metric.money) {
@@ -3505,7 +3505,7 @@ const currentRecords = sortedHistoricalData.slice(
               color: '#61748F',
               fontSize: '12px',
             }}>
-              Sector: {stock.company_profile?.sector || '—'}
+              Sector: {stock.company_profile?.sector || '-'}
             </p>
 
             <p style={{
@@ -3513,7 +3513,7 @@ const currentRecords = sortedHistoricalData.slice(
               color: '#61748F',
               fontSize: '12px',
             }}>
-              Industry: {stock.company_profile?.industry || '—'}
+              Industry: {stock.company_profile?.industry || '-'}
             </p>
 
             <p style={{
@@ -3521,7 +3521,7 @@ const currentRecords = sortedHistoricalData.slice(
               color: '#61748F',
               fontSize: '12px',
             }}>
-              Country: {stock.company_profile?.country || '—'}
+              Country: {stock.company_profile?.country || '-'}
             </p>
 
             <p style={{
@@ -3529,7 +3529,7 @@ const currentRecords = sortedHistoricalData.slice(
               color: '#61748F',
               fontSize: '12px',
             }}>
-              Currency: {stock.company_profile?.currency || '—'}
+              Currency: {stock.company_profile?.currency || '-'}
             </p>
           </div>
         ))}
@@ -3614,9 +3614,9 @@ const currentRecords = sortedHistoricalData.slice(
                     preferred_market: e.target.value,
                   })}
                 >
-                  <option value="NSE">NSE — National Stock Exchange</option>
-                  <option value="BSE">BSE — Bombay Stock Exchange</option>
-                  <option value="US">US — United States Market</option>
+                  <option value="NSE">NSE - National Stock Exchange</option>
+                  <option value="BSE">BSE - Bombay Stock Exchange</option>
+                  <option value="US">US - United States Market</option>
                 </select>
               </div>
 
@@ -3664,7 +3664,7 @@ const currentRecords = sortedHistoricalData.slice(
 
         <footer style={dashboardFooter}>
           <span>
-            QUANT ANALYST HUB • MARKET RESEARCH PLATFORM
+            QUANT ANALYST HUB * MARKET RESEARCH PLATFORM
           </span>
 
           <span>

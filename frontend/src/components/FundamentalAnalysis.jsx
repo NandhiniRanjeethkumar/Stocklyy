@@ -97,13 +97,13 @@ export default function FundamentalAnalysis({ data, loading, error, onSearch }) 
 
   const headerSection = el('section', { style: { ...cardStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' } },
     el('div', null,
-      el('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '1.4px', color: colors.primary, textTransform: 'uppercase', marginBottom: '6px' } }, 'MODULE 3 • FUNDAMENTAL ANALYSIS AGENT'),
+      el('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '1.4px', color: colors.primary, textTransform: 'uppercase', marginBottom: '6px' } }, 'MODULE 3 * FUNDAMENTAL ANALYSIS AGENT'),
       el('h2', { style: { margin: 0, fontSize: '22px', fontWeight: 900, color: colors.text } },
         data.company_name || data.ticker, ' ',
         el('span', { style: { color: colors.primary, fontSize: '16px' } }, '(' + data.ticker + ')')
       ),
       el('p', { style: { margin: '6px 0 0', fontSize: '12px', color: colors.muted } },
-        data.market + ' · ' + data.sector + ' · ' + data.industry + (data.fiscal_period ? ' · Latest FY: ' + data.fiscal_period : '')
+        data.market + ' | ' + data.sector + ' | ' + data.industry + (data.fiscal_period ? ' | Latest FY: ' + data.fiscal_period : '')
       )
     ),
     el('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
@@ -130,7 +130,7 @@ export default function FundamentalAnalysis({ data, loading, error, onSearch }) 
     [
       { title: 'ML PROFITABILITY', value: ml.profitability_range, sub: ml.confidence_pct + '% RF Confidence' },
       { title: 'FINANCIAL STABILITY', value: debt.stability_status, sub: 'Score: ' + debt.stability_score + ' / 100' },
-      { title: 'VALUATION TIER', value: ratios.valuation_tier, sub: 'P/E: ' + (ratios.pe_ratio != null ? ratios.pe_ratio + 'x' : 'N/A') + ' · P/B: ' + (ratios.pb_ratio != null ? ratios.pb_ratio + 'x' : 'N/A') },
+      { title: 'VALUATION TIER', value: ratios.valuation_tier, sub: 'P/E: ' + (ratios.pe_ratio != null ? ratios.pe_ratio + 'x' : 'N/A') + ' | P/B: ' + (ratios.pb_ratio != null ? ratios.pb_ratio + 'x' : 'N/A') },
       { title: 'GROWTH PROFILE', value: rev.growth_badge, sub: 'Rev YoY: ' + (rev.annual_revenue_growth_pct > 0 ? '+' : '') + rev.annual_revenue_growth_pct + '%' },
       { title: 'OVERALL VERDICT', value: verdict.verdict_badge, sub: 'Module 3 Fundamental Stance' },
     ].map(item => {
@@ -283,9 +283,9 @@ export default function FundamentalAnalysis({ data, loading, error, onSearch }) 
             el('tr', { key: row.fiscal_date, style: { borderTop: '1px solid #E3EAF3' } },
               el('td', { style: { padding: '12px 14px', fontWeight: 700, color: colors.text } }, row.fiscal_date),
               el('td', { style: { padding: '12px 14px', fontWeight: 700, color: colors.text } }, row.revenue_formatted),
-              el('td', { style: { padding: '12px 14px', fontWeight: 700, color: row.rev_yoy_pct == null ? colors.muted : row.rev_yoy_pct >= 0 ? colors.green : colors.red } }, row.rev_yoy_pct == null ? '—' : (row.rev_yoy_pct > 0 ? '+' : '') + row.rev_yoy_pct + '%'),
+              el('td', { style: { padding: '12px 14px', fontWeight: 700, color: row.rev_yoy_pct == null ? colors.muted : row.rev_yoy_pct >= 0 ? colors.green : colors.red } }, row.rev_yoy_pct == null ? '-' : (row.rev_yoy_pct > 0 ? '+' : '') + row.rev_yoy_pct + '%'),
               el('td', { style: { padding: '12px 14px', color: colors.text } }, row.net_income_formatted),
-              el('td', { style: { padding: '12px 14px', fontWeight: 700, color: colors.text } }, row.net_margin_pct != null ? row.net_margin_pct + '%' : '—')
+              el('td', { style: { padding: '12px 14px', fontWeight: 700, color: colors.text } }, row.net_margin_pct != null ? row.net_margin_pct + '%' : '-')
             )
           )
         )
@@ -295,7 +295,7 @@ export default function FundamentalAnalysis({ data, loading, error, onSearch }) 
 
   const peerSection = (peer.peers_table || []).length > 0 ? el('section', { style: cardStyle },
     el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' } },
-      el('h3', { style: { ...sectionTitleStyle, margin: 0 } }, el(Users, { size: 17, color: colors.primary }), ' PEER COMPARISON (' + peer.market + ' • ' + peer.sector + ')'),
+      el('h3', { style: { ...sectionTitleStyle, margin: 0 } }, el(Users, { size: 17, color: colors.primary }), ' PEER COMPARISON (' + peer.market + ' * ' + peer.sector + ')'),
       el('span', { style: { fontSize: '12px', fontWeight: 700, color: peer.roe_difference_vs_peers_pct >= 0 ? colors.green : colors.red } }, 'ROE vs. Sector Peers: ' + (peer.roe_difference_vs_peers_pct > 0 ? '+' : '') + peer.roe_difference_vs_peers_pct + '%')
     ),
     el('div', { style: { overflowX: 'auto', border: '1px solid #E3EAF3', borderRadius: '10px' } },
@@ -309,18 +309,18 @@ export default function FundamentalAnalysis({ data, loading, error, onSearch }) 
           peer.peers_table.map(p =>
             el('tr', { key: p.ticker, style: { borderTop: '1px solid #E3EAF3' } },
               el('td', { style: { padding: '11px 14px', fontWeight: 800, color: colors.primary } }, p.ticker),
-              el('td', { style: { padding: '11px 14px', color: colors.text } }, p.pe_ratio != null ? p.pe_ratio : '—'),
-              el('td', { style: { padding: '11px 14px', color: colors.text } }, p.pb_ratio != null ? p.pb_ratio : '—'),
-              el('td', { style: { padding: '11px 14px', fontWeight: 700, color: colors.text } }, p.roe_pct != null ? p.roe_pct + '%' : '—'),
-              el('td', { style: { padding: '11px 14px', color: colors.text } }, p.net_margin_pct != null ? p.net_margin_pct + '%' : '—')
+              el('td', { style: { padding: '11px 14px', color: colors.text } }, p.pe_ratio != null ? p.pe_ratio : '-'),
+              el('td', { style: { padding: '11px 14px', color: colors.text } }, p.pb_ratio != null ? p.pb_ratio : '-'),
+              el('td', { style: { padding: '11px 14px', fontWeight: 700, color: colors.text } }, p.roe_pct != null ? p.roe_pct + '%' : '-'),
+              el('td', { style: { padding: '11px 14px', color: colors.text } }, p.net_margin_pct != null ? p.net_margin_pct + '%' : '-')
             )
           ),
           peer.peer_averages ? el('tr', { style: { borderTop: '2px solid #E3EAF3', background: colors.primarySoft, fontWeight: 800 } },
             el('td', { style: { padding: '11px 14px', color: colors.text } }, 'Sector Peer Average'),
-            el('td', { style: { padding: '11px 14px', color: colors.text } }, peer.peer_averages.avg_pe_ratio != null ? peer.peer_averages.avg_pe_ratio : '—'),
-            el('td', { style: { padding: '11px 14px', color: colors.text } }, peer.peer_averages.avg_pb_ratio != null ? peer.peer_averages.avg_pb_ratio : '—'),
+            el('td', { style: { padding: '11px 14px', color: colors.text } }, peer.peer_averages.avg_pe_ratio != null ? peer.peer_averages.avg_pe_ratio : '-'),
+            el('td', { style: { padding: '11px 14px', color: colors.text } }, peer.peer_averages.avg_pb_ratio != null ? peer.peer_averages.avg_pb_ratio : '-'),
             el('td', { style: { padding: '11px 14px', color: colors.primary } }, peer.peer_averages.avg_roe_pct + '%'),
-            el('td', { style: { padding: '11px 14px', color: colors.muted } }, '—')
+            el('td', { style: { padding: '11px 14px', color: colors.muted } }, '-')
           ) : null
         )
       )

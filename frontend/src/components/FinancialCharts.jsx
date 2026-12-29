@@ -104,7 +104,7 @@ function formatAxisValue(value) {
 
 function formatTooltipValue(value) {
   return value == null
-    ? '—'
+    ? '-'
     : Number(value).toLocaleString('en-IN', {
         maximumFractionDigits: 2,
       });

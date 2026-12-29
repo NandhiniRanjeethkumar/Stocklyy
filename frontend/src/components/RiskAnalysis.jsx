@@ -76,13 +76,13 @@ export default function RiskAnalysis({ data, loading, error, onSearch }) {
 
   const headerSection = el('section', { style: { ...cardStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' } },
     el('div', null,
-      el('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '1.4px', color: colors.primary, textTransform: 'uppercase', marginBottom: '6px' } }, 'MODULE 6 • RISK ANALYSIS & RELIABILITY AGENT'),
+      el('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '1.4px', color: colors.primary, textTransform: 'uppercase', marginBottom: '6px' } }, 'MODULE 6 * RISK ANALYSIS & RELIABILITY AGENT'),
       el('h2', { style: { margin: 0, fontSize: '22px', fontWeight: 900, color: colors.text } },
         data.company_name || data.ticker, ' ',
         el('span', { style: { color: colors.primary, fontSize: '16px' } }, '(' + data.ticker + ')')
       ),
       el('p', { style: { margin: '6px 0 0', fontSize: '12px', color: colors.muted } },
-        data.market + ' · ' + data.sector + ' · Benchmark: ' + data.benchmark
+        data.market + ' | ' + data.sector + ' | Benchmark: ' + data.benchmark
       )
     ),
     onSearch ? el('button', { type: 'button', onClick: () => onSearch(), style: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', borderRadius: '10px', border: '1px solid #E3EAF3', background: colors.panel, color: colors.primary, fontSize: '12px', fontWeight: 700, cursor: 'pointer' } },

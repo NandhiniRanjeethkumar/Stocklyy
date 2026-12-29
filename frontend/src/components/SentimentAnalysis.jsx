@@ -82,13 +82,13 @@ export default function SentimentAnalysis({ data, loading, error, onSearch }) {
 
   const headerSection = el('section', { style: { ...cardStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' } },
     el('div', null,
-      el('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '1.4px', color: colors.primary, textTransform: 'uppercase', marginBottom: '6px' } }, 'MODULE 5 • NEWS & SENTIMENT ANALYSIS AGENT'),
+      el('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '1.4px', color: colors.primary, textTransform: 'uppercase', marginBottom: '6px' } }, 'MODULE 5 * NEWS & SENTIMENT ANALYSIS AGENT'),
       el('h2', { style: { margin: 0, fontSize: '22px', fontWeight: 900, color: colors.text } },
         data.company_name || data.ticker, ' ',
         el('span', { style: { color: colors.primary, fontSize: '16px' } }, '(' + data.ticker + ')')
       ),
       el('p', { style: { margin: '6px 0 0', fontSize: '12px', color: colors.muted } },
-        data.market + ' · Analyzed ' + data.total_articles + ' Recent Financial News Articles'
+        data.market + ' | Analyzed ' + data.total_articles + ' Recent Financial News Articles'
       )
     ),
     onSearch ? el('button', { type: 'button', onClick: () => onSearch(), style: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', borderRadius: '10px', border: '1px solid #E3EAF3', background: colors.panel, color: colors.primary, fontSize: '12px', fontWeight: 700, cursor: 'pointer' } },
@@ -101,7 +101,7 @@ export default function SentimentAnalysis({ data, loading, error, onSearch }) {
     Array(
       { title: 'OVERALL SENTIMENT', value: ml.overall_sentiment, sub: 'NLP Classifier Verdict' },
       { title: 'NET SENTIMENT SCORE', value: scoreStr, sub: 'Polarity Index (-100 to +100)', forceTone: ml.net_sentiment_score >= 25 ? 'positive' : ml.net_sentiment_score <= -25 ? 'negative' : 'neutral' },
-      { title: 'HEADLINE BREAKDOWN', value: brk.positive_count + ' Pos · ' + brk.neutral_count + ' Neu · ' + brk.negative_count + ' Neg', sub: data.total_articles + ' Verified Articles', forceTone: brk.positive_count > brk.negative_count ? 'positive' : brk.negative_count > brk.positive_count ? 'negative' : 'neutral' },
+      { title: 'HEADLINE BREAKDOWN', value: brk.positive_count + ' Pos | ' + brk.neutral_count + ' Neu | ' + brk.negative_count + ' Neg', sub: data.total_articles + ' Verified Articles', forceTone: brk.positive_count > brk.negative_count ? 'positive' : brk.negative_count > brk.positive_count ? 'negative' : 'neutral' },
       { title: 'DOMINANT CATALYST', value: brk.dominant_catalyst, sub: 'Event Classifier Tag', forceTone: 'neutral' },
       { title: 'REPORT CONSENSUS', value: brk.consensus_status, sub: brk.uncertain_count + ' Speculative Flag(s)' }
     ).map(item => {
@@ -152,7 +152,7 @@ export default function SentimentAnalysis({ data, loading, error, onSearch }) {
   const modelCard = el('section', { style: cardStyle },
     el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' } },
       el('h3', { style: { ...sectionTitleStyle, margin: 0 } }, el(Sparkles, { size: 17, color: colors.primary }), ' DUAL NLP CLASSIFIER CONFIDENCE & EXECUTIVE SUMMARY'),
-      el('span', { style: { fontSize: '11px', color: colors.subtle, fontWeight: 700 } }, ml.sentiment_model_used + ' • ' + ml.event_model_used)
+      el('span', { style: { fontSize: '11px', color: colors.subtle, fontWeight: 700 } }, ml.sentiment_model_used + ' * ' + ml.event_model_used)
     ),
     el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '16px' } },
       classProbs.map(([clsName, prob]) =>
@@ -207,7 +207,7 @@ export default function SentimentAnalysis({ data, loading, error, onSearch }) {
               el('span', { style: { padding: '4px 10px', borderRadius: '6px', background: colors.primarySoft, color: colors.primary, fontSize: '11px', fontWeight: 700 } }, art.event_category),
               art.is_uncertain ? el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 9px', borderRadius: '6px', background: colors.amberSoft, color: colors.amber, fontSize: '11px', fontWeight: 700 } }, el(AlertTriangle, { size: 12 }), ' Speculative / Unconfirmed') : null
             ),
-            el('span', { style: { fontSize: '11.5px', color: colors.subtle, fontWeight: 600 } }, art.publisher + ' • ' + art.published_at)
+            el('span', { style: { fontSize: '11.5px', color: colors.subtle, fontWeight: 600 } }, art.publisher + ' * ' + art.published_at)
           ),
           el('h4', { style: { margin: '0 0 6px', fontSize: '15px', fontWeight: 800, color: colors.text, lineHeight: 1.4 } }, art.title),
           el('p', { style: { margin: '0 0 10px', fontSize: '13px', color: colors.muted, lineHeight: 1.55 } }, art.summary),

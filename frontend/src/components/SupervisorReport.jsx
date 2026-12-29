@@ -43,7 +43,7 @@ const sectionTitleStyle = {
 };
 
 function getBadgeTone(label) {
-  const s = String(label || '').toLowerCase();
+  const s = String(label || (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000')).toLowerCase();
   if (s.includes('bullish') || s.includes('upward') || s.includes('highly') || s.includes('positive') || s.includes('low risk')) {
     return { bg: colors.greenSoft, color: '#15803D', border: colors.greenBorder };
   }
@@ -79,7 +79,7 @@ export default function SupervisorReport({ data, loading, error, onRefresh, toke
     const endpoint = format === 'md' ? '/api/report/markdown' : '/api/report/pdf';
     const ext = format === 'md' ? '.md' : '.pdf';
     try {
-      const resp = await fetch((import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000') + endpoint, {
+      const resp = await fetch((import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000') + endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -114,7 +114,7 @@ export default function SupervisorReport({ data, loading, error, onRefresh, toke
     setQaLoading(true);
     setQuestion('');
     try {
-      const resp = await fetch('http://localhost:8000/api/report/ask', {
+      const resp = await fetch((import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000') + '/api/report/ask', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -265,7 +265,7 @@ export default function SupervisorReport({ data, loading, error, onRefresh, toke
     el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px', marginBottom: '14px' } },
       Array(
         ['Company', ov.company_name || data.company_name],
-        ['Ticker / Market', (data.ticker || '') + ' (' + (data.market || '') + ')'],
+        ['Ticker / Market', (data.ticker || (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000')) + ' (' + (data.market || (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000')) + ')'],
         ['Sector', ov.sector || data.sector || 'Equity'],
         ['Industry', ov.industry || 'Publicly Traded Equity']
       ).map(([lbl, val]) =>
@@ -298,7 +298,7 @@ export default function SupervisorReport({ data, loading, error, onRefresh, toke
         )
       ),
       el('div', { style: { padding: '10px 13px', borderRadius: '9px', background: '#EFF6FF', borderLeft: '4px solid #2167E8', fontSize: '12.5px', color: colors.text, fontWeight: 600, marginBottom: '14px' } },
-        'Agent Interpretation Summary: ' + (sec.interpretation_summary || '')
+        'Agent Interpretation Summary: ' + (sec.interpretation_summary || (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'))
       ),
       el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px', marginBottom: '14px' } },
         (sec.metrics || []).map((mt, mIdx) =>
