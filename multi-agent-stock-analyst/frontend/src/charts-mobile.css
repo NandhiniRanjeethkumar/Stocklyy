@@ -1,0 +1,58 @@
+/* =========================================================
+   Mobile fixes for every Recharts chart in the app.
+   Import once, after the other stylesheets:
+       import "../charts-mobile.css";
+   ========================================================= */
+
+@media (max-width: 640px) {
+    /* tall desktop charts get capped on phones */
+    .recharts-responsive-container {
+        max-height: 300px;
+    }
+
+    /* smaller axis, legend and reference-line text */
+    .recharts-cartesian-axis-tick-value {
+        font-size: 10px;
+    }
+
+    .recharts-reference-line text {
+        font-size: 10px;
+    }
+
+    .recharts-legend-wrapper {
+        font-size: 11px;
+    }
+
+    /* let legends wrap onto compact rows instead of growing tall */
+    .recharts-default-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2px 10px;
+    }
+
+    .recharts-default-legend .recharts-legend-item {
+        display: inline-flex !important;
+        align-items: center;
+        margin-right: 0 !important;
+    }
+
+    .recharts-legend-item-text {
+        font-size: 11px;
+    }
+
+    /* tooltips must never be wider than the screen */
+    .recharts-tooltip-wrapper {
+        max-width: calc(100vw - 24px);
+    }
+
+    .recharts-tooltip-wrapper > div {
+        max-width: 100%;
+        white-space: normal !important;
+    }
+
+    /* the Dashboard price chart sits in a fixed-height box */
+    .chart-container {
+        height: 260px !important;
+    }
+}

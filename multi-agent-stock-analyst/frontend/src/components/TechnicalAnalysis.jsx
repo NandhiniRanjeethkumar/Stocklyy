@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import useChartLayout from "../hooks/useChartLayout";
 import {
     LineChart,
     Line,
@@ -14,6 +15,7 @@ import {
     Bar
 } from "recharts";
 const TechnicalAnalysis = ({ token }) => {
+    const chart = useChartLayout();
     const [ticker, setTicker] = useState("RELIANCE");
     const [market, setMarket] = useState("NSE");
     const [period, setPeriod] = useState("1y");
@@ -382,28 +384,28 @@ const TechnicalAnalysis = ({ token }) => {
                     {/* ---------------------------------
                         HISTORICAL PRICE CHART
                     --------------------------------- */}
-                    <div style={styles.chartContainer}>
+                    <div style={{ ...styles.chartContainer, ...chart.containerStyle }}>
                         <h3 style={styles.chartTitle}>Historical Price & Moving Averages</h3>
 
-                        <ResponsiveContainer width="100%" height={420}>
+                        <ResponsiveContainer width="100%" height={chart.height(420)}>
                             <LineChart
                                 data={data.chart_data}
-                                margin={{ top: 20, right: 30, left: 10, bottom: 10 }}
+                                margin={chart.margin}
                             >
                                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                 <XAxis
                                     dataKey="date"
-                                    minTickGap={35}
+                                    minTickGap={chart.minTickGap} tickFormatter={chart.xTick}
                                     tick={{ fontSize: 11, fill: "#64748b" }}
                                 />
-                                <YAxis
+                                <YAxis width={chart.yAxisWidth}
                                     domain={["auto", "auto"]}
                                     tick={{ fontSize: 11, fill: "#64748b" }}
                                 />
                                 <Tooltip
                                     contentStyle={styles.tooltipStyle}
                                 />
-                                <Legend wrapperStyle={{ paddingTop: "10px" }} />
+                                <Legend wrapperStyle={chart.legendStyle} />
 
                                 <Line
                                     type="monotone"
@@ -453,14 +455,14 @@ const TechnicalAnalysis = ({ token }) => {
                     {/* ---------------------------------
                         RSI CHART
                     --------------------------------- */}
-                    <div style={styles.chartContainer}>
+                    <div style={{ ...styles.chartContainer, ...chart.containerStyle }}>
                         <h3 style={styles.chartTitle}>Relative Strength Index (RSI 14)</h3>
 
                         <p style={styles.chartDescription}>
                             RSI measures momentum. Values above 70 indicate potentially overbought conditions, while values below 30 indicate potentially oversold conditions.
                         </p>
 
-                        <ResponsiveContainer width="100%" height={320}>
+                        <ResponsiveContainer width="100%" height={chart.height(320)}>
                             <LineChart
                                 data={data.chart_data}
                                 margin={{ top: 20, right: 30, left: 10, bottom: 10 }}
@@ -468,16 +470,16 @@ const TechnicalAnalysis = ({ token }) => {
                                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                 <XAxis
                                     dataKey="date"
-                                    minTickGap={35}
+                                    minTickGap={chart.minTickGap} tickFormatter={chart.xTick}
                                     tick={{ fontSize: 11, fill: "#64748b" }}
                                 />
-                                <YAxis
+                                <YAxis width={chart.yAxisWidth} 
                                     domain={[0, 100]}
                                     ticks={[0, 30, 50, 70, 100]}
                                     tick={{ fontSize: 11, fill: "#64748b" }}
                                 />
                                 <Tooltip contentStyle={styles.tooltipStyle} />
-                                <Legend wrapperStyle={{ paddingTop: "10px" }} />
+                                <Legend wrapperStyle={chart.legendStyle} />
 
                                 <ReferenceLine
                                     y={70}
@@ -518,12 +520,12 @@ const TechnicalAnalysis = ({ token }) => {
                             </LineChart>
                         </ResponsiveContainer>
                     </div>
-                    <div style={styles.chartContainer}>
+                    <div style={{ ...styles.chartContainer, ...chart.containerStyle }}>
                         <h3 style={styles.chartTitle}>MACD Indicator (12, 26, 9)</h3>
                         <p style={styles.chartDescription}>
                             MACD compares short-term and long-term momentum. The histogram shows the difference between the MACD line and Signal line.
                         </p>
-                        <ResponsiveContainer width="100%" height={350}>
+                        <ResponsiveContainer width="100%" height={chart.height(350)}>
                             <ComposedChart
                                 data={data.chart_data}
                                 margin={{ top: 20, right: 30, left: 10, bottom: 10 }}
@@ -531,15 +533,15 @@ const TechnicalAnalysis = ({ token }) => {
                                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                 <XAxis
                                     dataKey="date"
-                                    minTickGap={35}
+                                    minTickGap={chart.minTickGap} tickFormatter={chart.xTick}
                                     tick={{ fontSize: 11, fill: "#64748b" }}
                                 />
-                                <YAxis
+                                <YAxis width={chart.yAxisWidth} 
                                     domain={["auto", "auto"]}
                                     tick={{ fontSize: 11, fill: "#64748b" }}
                                 />
                                 <Tooltip contentStyle={styles.tooltipStyle} />
-                                <Legend wrapperStyle={{ paddingTop: "10px" }} />
+                                <Legend wrapperStyle={chart.legendStyle} />
 
                                 <ReferenceLine
                                     y={0}

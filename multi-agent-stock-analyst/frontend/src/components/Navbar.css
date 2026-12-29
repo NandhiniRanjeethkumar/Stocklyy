@@ -257,3 +257,223 @@
         animation: none;
     }
 }
+/* =========================================
+   HAMBURGER NAVIGATION - MOBILE
+========================================= */
+
+/* Desktop panel */
+.nb-mobile-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Hidden on desktop */
+.nb-hamburger {
+    display: none;
+}
+
+@media (max-width: 760px) {
+
+    /* Main navbar */
+    .nb-dock {
+        top: 12px;
+        left: 50%;
+        width: calc(100% - 24px);
+        max-width: 420px;
+        box-sizing: border-box;
+        transform: translateX(-50%);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0;
+        padding: 10px 14px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.96);
+    }
+
+    .nb-dock.compact {
+        padding: 8px 14px;
+    }
+
+    /* Brand */
+    .nb-brand {
+        font-size: 0.95rem;
+        gap: 8px;
+    }
+
+    .nb-brand i {
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+    }
+
+    /* Hamburger button */
+    .nb-hamburger {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        width: 42px;
+        height: 42px;
+        padding: 9px;
+        border: 0;
+        border-radius: 12px;
+        background: #F1EBF8;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .nb-hamburger span {
+        display: block;
+        width: 21px;
+        height: 2px;
+        border-radius: 5px;
+        background: #4A1D6E;
+        transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+
+    /* Animate hamburger into X */
+    .nb-hamburger.active span:first-child {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .nb-hamburger.active span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .nb-hamburger.active span:last-child {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* Dropdown navigation panel */
+    .nb-mobile-panel {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding-top: 14px;
+    }
+
+    .nb-mobile-panel.open {
+        display: flex;
+        animation: nb-slide-down 0.25s ease;
+    }
+
+    @keyframes nb-slide-down {
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Navigation tabs */
+    .nb-tabs {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+        width: 100%;
+        padding: 0;
+        background: transparent;
+    }
+
+    /* No sliding glider in mobile */
+    .nb-glider {
+        display: none;
+    }
+
+    .nb-tab {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        color: #4A1D6E;
+        font-size: 0.88rem;
+        text-align: left;
+    }
+
+    .nb-tab span {
+        display: inline;
+    }
+
+    .nb-tab svg {
+        width: 19px;
+        height: 19px;
+        flex-shrink: 0;
+    }
+
+    .nb-tab.under {
+        color: #fff;
+        background: linear-gradient(135deg, #4A1D6E, #7B5EA7);
+        box-shadow: 0 5px 14px rgba(74, 29, 110, 0.2);
+    }
+
+    /* Market status */
+    .nb-status {
+        display: flex;
+        padding: 10px 14px;
+        border-top: 1px solid #E7DEF2;
+        font-size: 0.8rem;
+    }
+
+    /* Profile section */
+    .nb-me {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        padding: 8px 0 2px;
+        border-top: 1px solid #E7DEF2;
+    }
+
+    .nb-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .nb-menu {
+        position: absolute;
+        left: 0;
+        right: auto;
+        top: auto;
+        bottom: calc(100% + 8px);
+        width: 100%;
+        box-sizing: border-box;
+        z-index: 60;
+        transform: translateY(6px);
+        transform-origin: bottom left;
+    }
+
+    .nb-menu.open {
+        transform: none;
+    }
+}
+
+/* Very small screens */
+@media (max-width: 420px) {
+    .nb-brand {
+        font-size: 0.9rem;
+    }
+
+    .nb-dock {
+        max-width: none;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .nb-hamburger span,
+    .nb-mobile-panel {
+        transition: none;
+        animation: none;
+    }
+}

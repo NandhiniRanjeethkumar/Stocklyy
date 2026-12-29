@@ -1001,3 +1001,629 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================
+   COMPLETE MOBILE RESPONSIVENESS
+   ========================================= */
+
+/* Prevent horizontal overflow */
+.dashboard-page {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.dashboard-content,
+.stock-search-section,
+.company-research-section,
+.stock-result,
+.history-result,
+.company-profile-result,
+.financial-card {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+   ========================================= */
+
+@media screen and (max-width: 1024px) {
+
+    .dashboard-content {
+        width: 92%;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .company-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .valuation-ratios-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stock-search-section,
+    .company-research-section {
+        padding: 25px;
+    }
+
+    .chart-container {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+   ========================================= */
+
+@media screen and (max-width: 768px) {
+
+    /* Navbar */
+
+    .dashboard-navbar {
+        min-height: 65px;
+        padding: 12px 4%;
+        gap: 10px;
+    }
+
+    .dashboard-navbar h2 {
+        font-size: 19px;
+    }
+
+    .navbar-user {
+        gap: 10px;
+    }
+
+    .username {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .logout-button {
+        padding: 9px 13px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    /* Main content */
+
+    .dashboard-content {
+        width: 92%;
+        margin: 25px auto;
+    }
+
+    .dashboard-content h1 {
+        font-size: 25px;
+        line-height: 1.3;
+    }
+
+    .user-email {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Dashboard cards */
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin: 25px 0;
+    }
+
+    .dashboard-card {
+        padding: 20px;
+    }
+
+    .dashboard-card:hover {
+        transform: none;
+    }
+
+    /* Search sections */
+
+    .stock-search-section,
+    .company-research-section {
+        padding: 20px;
+        margin-top: 25px;
+    }
+
+    .stock-search-section h2,
+    .company-research-header h2 {
+        font-size: 21px;
+    }
+
+    .stock-search-section form,
+    .company-search-form {
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .stock-search-section input,
+    .stock-search-section select,
+    .stock-search-section .market-select,
+    .stock-search-section form button,
+    .company-search-form input,
+    .company-search-form button {
+        width: 100%;
+        min-width: 0;
+        flex: none;
+    }
+
+    /* Results */
+
+    .stock-result,
+    .history-result {
+        padding: 18px;
+        margin-top: 20px;
+    }
+
+    .stock-result pre,
+    .history-result pre {
+        font-size: 12px;
+        padding: 15px;
+        max-width: 100%;
+    }
+
+    /* Historical chart */
+
+    .chart-container {
+        width: 100%;
+        height: 300px;
+        overflow: hidden;
+    }
+
+    .chart-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .price-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .price-card {
+        padding: 15px;
+        min-width: 0;
+    }
+
+    .price-card h2 {
+        font-size: 21px;
+        overflow-wrap: anywhere;
+    }
+
+    /* OHLCV section */
+
+    .ohlcv-section {
+        margin-top: 25px;
+    }
+
+    .ohlcv-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ohlcv-header select {
+        width: 100%;
+    }
+
+    .ohlcv-table-wrapper,
+    .financial-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .ohlcv-table {
+        min-width: 750px;
+    }
+
+    .financial-table {
+        min-width: 650px;
+    }
+
+    /* Company profile */
+
+    .company-profile-result {
+        padding: 20px;
+    }
+
+    .company-profile-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .company-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .company-info-card {
+        padding: 14px;
+        min-width: 0;
+    }
+
+    .company-description {
+        padding: 16px;
+    }
+
+    /* Financial statements */
+
+    .financial-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .financial-header select {
+        width: 100%;
+    }
+
+    .financial-card {
+        padding: 18px;
+    }
+
+    /* Valuation ratios */
+
+    .valuation-ratios-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    /* Watchlist */
+
+    .watchlist-toggle-btn,
+    .add-watchlist-btn {
+        max-width: 100%;
+        font-size: 13px;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+   ========================================= */
+
+@media screen and (max-width: 480px) {
+
+    .dashboard-navbar {
+        padding: 12px 4%;
+    }
+
+    .dashboard-navbar h2 {
+        font-size: 16px;
+        letter-spacing: -0.4px;
+    }
+
+    .navbar-user {
+        gap: 7px;
+    }
+
+    .username {
+        display: none;
+    }
+
+    .logout-button {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .dashboard-content {
+        width: 92%;
+        margin: 20px auto;
+    }
+
+    .dashboard-content h1 {
+        font-size: 22px;
+    }
+
+    .dashboard-card {
+        padding: 17px;
+    }
+
+    .stock-search-section,
+    .company-research-section {
+        padding: 16px;
+        border-radius: 13px;
+    }
+
+    .stock-search-section h2,
+    .company-research-header h2 {
+        font-size: 19px;
+    }
+
+    .stock-search-section input,
+    .stock-search-section select {
+        font-size: 13px;
+        padding: 12px;
+    }
+
+    /* Stack price cards */
+
+    .price-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .price-card {
+        padding: 16px;
+    }
+
+    .price-card h2 {
+        font-size: 21px;
+    }
+
+    /* Chart */
+
+    .chart-container {
+        height: 260px;
+    }
+
+    .chart-header h3 {
+        font-size: 17px;
+    }
+
+    .period-label {
+        font-size: 11px;
+    }
+
+    /* Company information */
+
+    .company-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .company-profile-result {
+        padding: 15px;
+    }
+
+    .company-profile-header h2 {
+        font-size: 18px;
+    }
+
+    .company-info-card h3 {
+        font-size: 14px;
+    }
+
+    .company-description p {
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    /* Financial cards */
+
+    .financial-card {
+        padding: 14px;
+    }
+
+    .financial-header h2 {
+        font-size: 19px;
+    }
+
+    /* Valuation ratios */
+
+    .valuation-ratios-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Buttons */
+
+    .watchlist-toggle-btn,
+    .add-watchlist-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 12px;
+    }
+
+    /* Result sections */
+
+    .stock-result,
+    .history-result {
+        padding: 14px;
+    }
+
+    .stock-result pre,
+    .history-result pre {
+        font-size: 11px;
+        padding: 12px;
+    }
+}
+
+/* =========================================
+   EXTRA SMALL SCREENS
+   ========================================= */
+
+@media screen and (max-width: 360px) {
+
+    .dashboard-navbar h2 {
+        font-size: 14px;
+    }
+
+    .logout-button {
+        padding: 7px 8px;
+        font-size: 10px;
+    }
+
+    .dashboard-content h1 {
+        font-size: 20px;
+    }
+
+    .chart-container {
+        height: 230px;
+    }
+
+    .dashboard-card h3 {
+        font-size: 16px;
+    }
+
+    .dashboard-card p {
+        font-size: 13px;
+    }
+}
+
+/* Responsive table containers */
+
+.ohlcv-table-wrapper,
+.financial-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ohlcv-table,
+.financial-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+@media (max-width: 768px) {
+    .ohlcv-table,
+    .financial-table {
+        min-width: 650px;
+    }
+
+    .ohlcv-table th,
+    .ohlcv-table td,
+    .financial-table th,
+    .financial-table td {
+        padding: 10px;
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   RESPONSIVE TABLES - MOBILE CARD LAYOUT
+========================================= */
+
+/* Desktop and tablet: preserve normal tables */
+
+.ohlcv-table-wrapper,
+.financial-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media screen and (max-width: 600px) {
+
+    /* Table containers */
+
+    .ohlcv-table-wrapper,
+    .financial-table-wrapper {
+        overflow: visible;
+        border: none;
+        border-radius: 0;
+    }
+
+    /* Remove fixed table widths */
+
+    .ohlcv-table,
+    .financial-table {
+        width: 100%;
+        min-width: 0;
+        border: none;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: transparent;
+    }
+
+    /* Hide desktop table headings */
+
+    .ohlcv-table thead,
+    .financial-table thead {
+        display: none;
+    }
+
+    /* Each table row becomes a card */
+
+    .ohlcv-table tbody tr,
+    .financial-table tbody tr {
+        display: block;
+        width: 100%;
+        margin-bottom: 16px;
+        padding: 12px 15px;
+        background: #FFFFFF;
+        border: 1px solid #E9DDEC;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(76, 35, 101, 0.05);
+    }
+
+    /* Each cell becomes a label-value row */
+
+    .ohlcv-table tbody td,
+    .financial-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+
+        width: 100%;
+        padding: 11px 0;
+
+        border: none;
+        border-top: 1px solid #F0E7F5;
+
+        color: #51445B;
+        font-size: 13px;
+        line-height: 1.5;
+
+        white-space: normal;
+        text-align: right;
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    /* First cell in each card */
+
+    .ohlcv-table tbody td:first-child,
+    .financial-table tbody td:first-child {
+        border-top: none;
+        padding-left: 0;
+    }
+
+    /* Automatically display column labels */
+
+    .ohlcv-table tbody td::before,
+    .financial-table tbody td::before {
+        content: attr(data-label);
+
+        flex: 0 0 38%;
+        max-width: 38%;
+
+        color: #4C2365;
+        font-weight: 700;
+        font-size: 12px;
+
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    /* Financial metric names */
+
+    .financial-table tbody td:first-child {
+        color: #4C2365;
+        font-weight: 700;
+        background: #FAF7FC;
+        padding: 12px 8px;
+        border-radius: 6px;
+        margin-bottom: 5px;
+    }
+
+    /* OHLCV date emphasis */
+
+    .ohlcv-table tbody td:first-child {
+        color: #4C2365;
+        font-weight: 700;
+    }
+}

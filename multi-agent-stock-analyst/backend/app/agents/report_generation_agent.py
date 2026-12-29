@@ -17,6 +17,7 @@ from app.agents.supervisor_agent import (
     GRAPH_RECURSION_LIMIT,
     DEFAULT_MAX_ATTEMPTS,
 )
+from app.report_history import save_report
 
 router = APIRouter(
     prefix="/report",
@@ -1392,7 +1393,7 @@ def create_report(
     current_user=Depends(get_current_user)
 ):
     try:
-        return generate_report(
+        result = generate_report(
             request=body.request,
             ticker=body.ticker,
             market=body.market,
@@ -1410,6 +1411,20 @@ def create_report(
             status_code=500,
             detail="Unable to generate the research report."
         )
+
+    # Keep a copy in the user's report history. A problem with saving
+    # must never stop the user from seeing the report they just created.
+    result["saved_report_id"] = None
+
+    if result.get("report"):
+        try:
+            result["saved_report_id"] = save_report(
+                current_user, result["report"], body.request
+            )
+        except Exception as e:
+            print("Report history save error:", str(e))
+
+    return result
 
 
 @router.post("/export/{file_format}")

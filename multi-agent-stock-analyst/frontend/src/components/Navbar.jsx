@@ -92,7 +92,7 @@ function isNseOpen() {
 function Navbar({ user, activeView, onChange, onLogout }) {
     const tabRefs = useRef({});
     const menuRef = useRef(null);
-
+    const [mobileOpen, setMobileOpen] = useState(false);
     const [hovered, setHovered] = useState(null);
     const [glider, setGlider] = useState({ left: 0, width: 0 });
     const [compact, setCompact] = useState(false);
@@ -127,7 +127,12 @@ function Navbar({ user, activeView, onChange, onLogout }) {
         const onClick = (e) => {
             if (!menuRef.current?.contains(e.target)) setMenuOpen(false);
         };
-        const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
+        const onKey = (e) => {
+    if (e.key === "Escape") {
+        setMenuOpen(false);
+        setMobileOpen(false);
+    }
+};
 
         document.addEventListener("click", onClick);
         document.addEventListener("keydown", onKey);
@@ -141,21 +146,46 @@ function Navbar({ user, activeView, onChange, onLogout }) {
     const initial = user?.full_name?.trim()?.[0]?.toUpperCase() || "U";
 
     return (
-        <nav className={`nb-dock ${compact ? "compact" : ""}`} aria-label="Main">
-            <button
-                type="button"
-                className="nb-brand"
-                onClick={() => onChange("dashboard")}
-                aria-label="Market Research AI home"
-            >
-                <i>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" />
-                    </svg>
-                </i>
-                Market Research <b>AI</b>
-            </button>
+    <nav
+        className={`nb-dock ${compact ? "compact" : ""} ${mobileOpen ? "mobile-open" : ""}`}
+        aria-label="Main"
+    >
+        <button
+            type="button"
+            className="nb-brand"
+            onClick={() => {
+                onChange("dashboard");
+                setMobileOpen(false);
+            }}
+            aria-label="Market Research AI home"
+        >
+            <i>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" />
+                </svg>
+            </i>
+            Market Research <b>AI</b>
+        </button>
 
+        {/* Mobile hamburger button */}
+        <button
+            type="button"
+            className={`nb-hamburger ${mobileOpen ? "active" : ""}`}
+            onClick={() => setMobileOpen((open) => !open)}
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="nb-mobile-panel"
+        >
+            <span />
+            <span />
+            <span />
+        </button>
+
+        {/* Navigation panel */}
+        <div
+            className={`nb-mobile-panel ${mobileOpen ? "open" : ""}`}
+            id="nb-mobile-panel"
+        >
             <div className="nb-tabs" onMouseLeave={() => setHovered(null)}>
                 <span
                     className="nb-glider"
@@ -170,12 +200,16 @@ function Navbar({ user, activeView, onChange, onLogout }) {
                         key={tab.id}
                         type="button"
                         ref={(el) => (tabRefs.current[tab.id] = el)}
-                        className={`nb-tab ${target === tab.id ? "under" : ""}`}
+                        className={`nb-tab ${activeView === tab.id ? "under" : ""}`}
                         aria-current={activeView === tab.id ? "page" : undefined}
                         onMouseEnter={() => setHovered(tab.id)}
                         onFocus={() => setHovered(tab.id)}
                         onBlur={() => setHovered(null)}
-                        onClick={() => onChange(tab.id)}
+                        onClick={() => {
+                            onChange(tab.id);
+                            setMobileOpen(false);
+                            setHovered(null);
+                        }}
                     >
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             {tab.icon}
@@ -205,13 +239,22 @@ function Navbar({ user, activeView, onChange, onLogout }) {
                 <div className={`nb-menu ${menuOpen ? "open" : ""}`}>
                     <strong>{user?.full_name}</strong>
                     <p>{user?.email}</p>
-                    <button type="button" className="nb-logout" onClick={onLogout}>
+                    <button
+                        type="button"
+                        className="nb-logout"
+                        onClick={() => {
+                            setMenuOpen(false);
+                            setMobileOpen(false);
+                            onLogout();
+                        }}
+                    >
                         Logout
                     </button>
                 </div>
             </div>
-        </nav>
-    );
+        </div>
+    </nav>
+);
 }
 
 export default Navbar;

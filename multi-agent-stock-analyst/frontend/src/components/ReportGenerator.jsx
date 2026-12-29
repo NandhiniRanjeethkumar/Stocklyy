@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import ReportViewer from "./ReportViewer";
 
 const API = "http://127.0.0.1:8000";
 
@@ -8,12 +9,6 @@ const EXAMPLES = [
     "Give me a full research report on RELIANCE including risks.",
     "Analyze TCS stock with fundamental analysis and recent news."
 ];
-
-const KIND_LABELS = {
-    fact: "FACT",
-    calculated: "CALCULATED",
-    ai: "AI INTERPRETATION"
-};
 
 const ReportGenerator = ({ token }) => {
     const [request, setRequest] = useState(EXAMPLES[1]);
@@ -103,228 +98,12 @@ const ReportGenerator = ({ token }) => {
         }
     };
 
-    const kindStyle = (kind) => {
-        if (kind === "fact") return styles.kindFact;
-        if (kind === "calculated") return styles.kindCalc;
-        return styles.kindAi;
-    };
-
-    const KindBadge = ({ kind }) =>
-        kind ? (
-            <span style={{ ...styles.kindBadge, ...kindStyle(kind) }}>
-                {KIND_LABELS[kind]}
-            </span>
-        ) : null;
-
-    // Turns a plain "KIND LABEL" string from table cells back into a badge
-    const renderCell = (value) => {
-        const text = value == null ? "" : String(value);
-
-        if (text.startsWith("http")) {
-            return (
-                <a
-                    href={text}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={styles.link}
-                >
-                    {text.length > 45 ? `${text.slice(0, 42)}...` : text}
-                </a>
-            );
-        }
-
-        const kind = Object.keys(KIND_LABELS).find(
-            (key) => KIND_LABELS[key] === text
-        );
-
-        return kind ? <KindBadge kind={kind} /> : text;
-    };
-
-    const severityStyle = (severity) => {
-        if (severity === "High") return styles.sevHigh;
-        if (severity === "Medium") return styles.sevMedium;
-        return styles.sevLow;
-    };
-
-    const sentimentStyle = (sentiment) => {
-        if (sentiment === "Positive") return styles.sevLow;
-        if (sentiment === "Negative") return styles.sevHigh;
-        return styles.sevNeutral;
-    };
-
     const formatStatus = (status) =>
         status === "partial"
             ? { label: "Partial report", style: styles.sevMedium }
             : status === "complete"
                 ? { label: "Complete report", style: styles.sevLow }
                 : { label: status, style: styles.sevHigh };
-
-    const renderBlock = (block, index) => {
-        switch (block.type) {
-            case "metrics":
-                return (
-                    <div key={index} style={styles.tableWrap}>
-                        <table style={styles.table}>
-                            <thead>
-                                <tr>
-                                    {["Item", "Value", "Type", "Source / as of"].map((h) => (
-                                        <th key={h} style={styles.th}>{h}</th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {block.rows.map((row, i) => (
-                                    <tr key={i}>
-                                        <td style={styles.td}>{row.label}</td>
-                                        <td style={{ ...styles.td, fontWeight: 600 }}>{row.value}</td>
-                                        <td style={styles.td}><KindBadge kind={row.kind} /></td>
-                                        <td style={{ ...styles.td, color: "#64748b" }}>
-                                            {row.source}
-                                            {row.as_of && (
-                                                <div style={styles.asOf}>as of {row.as_of}</div>
-                                            )}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                );
-
-            case "text":
-                return (
-                    <p key={index} style={styles.paragraph}>
-                        <KindBadge kind={block.kind} /> {block.text}
-                    </p>
-                );
-
-            case "list":
-                return (
-                    <div key={index} style={styles.listBlock}>
-                        {block.title && (
-                            <div style={styles.listTitle}>
-                                <KindBadge kind={block.kind} /> {block.title}
-                            </div>
-                        )}
-                        <ul style={styles.list}>
-                            {block.items.map((item, i) => (
-                                <li key={i} style={{ marginBottom: "5px" }}>
-                                    {!block.title && <KindBadge kind={block.kind} />}{" "}
-                                    {item}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                );
-
-            case "notice":
-                return (
-                    <div
-                        key={index}
-                        style={{
-                            ...styles.notice,
-                            ...(block.level === "info" ? styles.noticeInfo : styles.noticeWarn)
-                        }}
-                    >
-                        {block.text}
-                    </div>
-                );
-
-            case "table":
-                return (
-                    <div key={index} style={styles.tableWrap}>
-                        {block.title && <div style={styles.listTitle}>{block.title}</div>}
-                        <table style={styles.table}>
-                            <thead>
-                                <tr>
-                                    {block.columns.map((c) => (
-                                        <th key={c} style={styles.th}>{c}</th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {block.rows.map((row, i) => (
-                                    <tr key={i}>
-                                        {row.map((cell, j) => (
-                                            <td key={j} style={styles.td}>
-                                                {renderCell(cell)}
-                                            </td>
-                                        ))}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                );
-
-            case "news":
-                return (
-                    <div key={index} style={styles.tableWrap}>
-                        {block.items.map((item, i) => (
-                            <div key={i} style={styles.newsRow}>
-                                <span style={{ ...styles.badge, ...sentimentStyle(item.sentiment) }}>
-                                    {item.sentiment}
-                                </span>
-                                <div style={{ flex: 1 }}>
-                                    <div style={styles.newsTitle}>
-                                        {item.url ? (
-                                            <a
-                                                href={item.url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                style={styles.link}
-                                            >
-                                                {item.title}
-                                            </a>
-                                        ) : (
-                                            item.title
-                                        )}
-                                    </div>
-                                    <div style={styles.asOf}>
-                                        {item.source} | {item.published_at || "Date unavailable"} |
-                                        Event: {item.event}
-                                        {item.official && " | Official announcement"}
-                                        {item.uncertain && " | Unconfirmed"}
-                                    </div>
-                                </div>
-                                <KindBadge kind="ai" />
-                            </div>
-                        ))}
-                    </div>
-                );
-
-            case "conflicts":
-                return (
-                    <div key={index} style={styles.conflictBox}>
-                        {block.items.map((c, i) => (
-                            <div key={i} style={styles.conflictItem}>
-                                <div style={styles.conflictHead}>
-                                    <strong>{c.agents.join(" vs ")}</strong>
-                                    <span style={{ ...styles.badge, ...severityStyle(c.severity) }}>
-                                        {c.severity}
-                                    </span>
-                                </div>
-                                <p style={styles.paragraph}>
-                                    <KindBadge kind="calculated" /> {c.message}
-                                </p>
-                                <ul style={styles.list}>
-                                    {c.details.map((d) => (
-                                        <li key={d}>{d}</li>
-                                    ))}
-                                </ul>
-                                <p style={styles.paragraph}>
-                                    <KindBadge kind="ai" /> Why both can be valid: {c.context}
-                                </p>
-                                <p style={styles.asOf}>{c.resolution}</p>
-                            </div>
-                        ))}
-                    </div>
-                );
-
-            default:
-                return null;
-        }
-    };
 
     const report = data?.report;
 
@@ -335,8 +114,8 @@ const ReportGenerator = ({ token }) => {
                 <p style={styles.subtitle}>
                     Runs all agents through the supervisor and combines their
                     findings into one report. Every item is tagged as fact,
-                    calculated metric or AI interpretation. Download it as PDF
-                    or Markdown.
+                    calculated metric or AI interpretation. Each report is
+                    saved to your report history on the Dashboard.
                 </p>
             </div>
 
@@ -421,7 +200,7 @@ const ReportGenerator = ({ token }) => {
                 <div style={styles.results}>
                     {/* TITLE BAR */}
                     <div style={styles.titleBar}>
-                        <div>
+                        <div style={{ minWidth: 0 }}>
                             <h2 style={styles.reportTitle}>{report.meta.title}</h2>
                             <div style={styles.asOf}>
                                 {report.meta.ticker} ({report.meta.market}) | Generated{" "}
@@ -450,124 +229,110 @@ const ReportGenerator = ({ token }) => {
                         </div>
                     </div>
 
-                    {/* LEGEND */}
-                    <div style={styles.legendBox}>
-                        {report.legend.map((item) => (
-                            <div key={item.kind} style={styles.legendItem}>
-                                <KindBadge kind={item.kind} />
-                                <span style={styles.legendText}>{item.meaning}</span>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* SECTIONS */}
-                    {report.sections.map((sec) => (
-                        <div key={sec.id} style={styles.card}>
-                            <div style={styles.sectionHead}>
-                                <h3 style={styles.sectionTitle}>{sec.title}</h3>
-                                {sec.status !== "completed" && (
-                                    <span style={{ ...styles.badge, ...styles.sevNeutral }}>
-                                        {sec.status.replace("_", " ")}
-                                    </span>
-                                )}
-                            </div>
-                            {sec.blocks.map(renderBlock)}
+                    {data.saved_report_id ? (
+                        <div style={styles.savedNote}>
+                            Saved to your report history. You can reopen it later
+                            from the Dashboard.
                         </div>
-                    ))}
+                    ) : (
+                        <div style={styles.unsavedNote}>
+                            This report could not be saved to your history, so
+                            download it now if you want to keep it.
+                        </div>
+                    )}
 
-                    <p style={styles.disclaimer}>{report.disclaimer}</p>
+                    <ReportViewer report={report} />
                 </div>
             )}
         </div>
     );
 };
 
-
 const styles = {
     container: {
         padding: "32px 24px",
         maxWidth: "1280px",
         margin: "0 auto",
-        color: "#30223A",
-        backgroundColor: "#FAF7FC",
+        color: "#0f172a",
+        backgroundColor: "#f8fafc",
         fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
         width: "100%",
         boxSizing: "border-box",
         minHeight: "100vh"
     },
     header: { marginBottom: "24px" },
-    heading: { fontSize: "26px", fontWeight: "700", margin: "0 0 6px 0", letterSpacing: "-0.02em", color: "#4C2365" },
-    subtitle: { color: "#786B82", fontSize: "15px", margin: 0, lineHeight: "1.5" },
+    heading: { fontSize: "26px", fontWeight: "700", margin: "0 0 6px 0", letterSpacing: "-0.02em" },
+    subtitle: { color: "#64748b", fontSize: "15px", margin: 0, lineHeight: "1.5" },
     card: {
         padding: "22px 24px",
         borderRadius: "14px",
-        backgroundColor: "#FFFFFF",
-        border: "1px solid #E9DDEC",
-        boxShadow: "0 2px 8px rgba(76, 35, 101, 0.05)",
+        backgroundColor: "#ffffff",
+        border: "1px solid #e2e8f0",
+        boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
         marginBottom: "14px"
     },
-    controlLabel: { display: "block", fontSize: "13px", fontWeight: "600", color: "#786B82", marginBottom: "6px" },
+    controlLabel: { display: "block", fontSize: "13px", fontWeight: "600", color: "#64748b", marginBottom: "6px" },
     textarea: {
         width: "100%",
         boxSizing: "border-box",
         padding: "12px 14px",
         borderRadius: "8px",
-        border: "1px solid #DFD2E8",
+        border: "1px solid #cbd5e1",
         fontSize: "14px",
         fontFamily: "inherit",
-        color: "#30223A",
-        backgroundColor: "#FAF7FC",
+        color: "#0f172a",
+        backgroundColor: "#f8fafc",
         resize: "vertical"
     },
     exampleRow: { display: "flex", flexWrap: "wrap", gap: "8px", margin: "10px 0 16px 0" },
     exampleButton: {
         padding: "6px 12px",
         borderRadius: "999px",
-        border: "1px solid #DCCBE7",
-        backgroundColor: "#F7F2FA",
-        color: "#5B3475",
+        border: "1px solid #cbd5e1",
+        backgroundColor: "#ffffff",
+        color: "#475569",
         fontSize: "12px",
-        cursor: "pointer"
+        cursor: "pointer",
+        textAlign: "left"
     },
     controlBar: { display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: "16px" },
     inputGroup: { display: "flex", flexDirection: "column" },
     input: {
         padding: "10px 14px",
         borderRadius: "8px",
-        border: "1px solid #DFD2E8",
+        border: "1px solid #cbd5e1",
         fontSize: "14px",
-        color: "#30223A",
-        backgroundColor: "#FAF7FC"
+        color: "#0f172a",
+        backgroundColor: "#f8fafc"
     },
     button: {
         padding: "11px 24px",
         borderRadius: "8px",
         border: "none",
-        background: "linear-gradient(135deg, #4C2365, #7F5D99)",
-        color: "#FFFFFF",
+        background: "#2563eb",
+        color: "#ffffff",
         fontSize: "14px",
         fontWeight: "600",
-        cursor: "pointer",
-        boxShadow: "0 4px 10px rgba(76, 35, 101, 0.18)"
+        cursor: "pointer"
     },
-    buttonHover: { background: "linear-gradient(135deg, #3D1955, #6B408B)" },
-    buttonDisabled: { background: "#C9BBD2", cursor: "not-allowed" },
+    buttonHover: { background: "#1d4ed8" },
+    buttonDisabled: { background: "#94a3b8", cursor: "not-allowed" },
     loadingBanner: {
         marginBottom: "14px",
         padding: "12px 16px",
         borderRadius: "10px",
-        backgroundColor: "#F3EBF8",
-        border: "1px solid #DCCBE7",
-        color: "#5B3475",
+        backgroundColor: "#eff6ff",
+        border: "1px solid #bfdbfe",
+        color: "#1d4ed8",
         fontSize: "14px"
     },
     errorBanner: {
         marginBottom: "14px",
         padding: "12px 16px",
         borderRadius: "10px",
-        backgroundColor: "#FFF1F2",
-        border: "1px solid #F5C8CF",
-        color: "#B4233A",
+        backgroundColor: "#fef2f2",
+        border: "1px solid #fecaca",
+        color: "#dc2626",
         fontSize: "14px"
     },
     results: { marginTop: "6px" },
@@ -579,66 +344,46 @@ const styles = {
         gap: "14px",
         padding: "20px 24px",
         borderRadius: "14px",
-        backgroundColor: "#FFFFFF",
-        border: "1px solid #E9DDEC",
-        marginBottom: "14px"
+        backgroundColor: "#ffffff",
+        border: "1px solid #e2e8f0",
+        marginBottom: "10px"
     },
-    reportTitle: { fontSize: "22px", fontWeight: "700", margin: "0 0 4px 0", color: "#4C2365" },
+    reportTitle: { fontSize: "22px", fontWeight: "700", margin: "0 0 4px 0", overflowWrap: "anywhere" },
+    asOf: { fontSize: "12px", color: "#64748b", lineHeight: "1.5" },
     titleActions: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px" },
     downloadButton: {
         padding: "9px 18px",
         borderRadius: "8px",
         border: "none",
-        background: "linear-gradient(135deg, #4C2365, #7F5D99)",
-        color: "#FFFFFF",
+        backgroundColor: "#2563eb",
+        color: "#ffffff",
         fontSize: "13px",
         fontWeight: "600",
-        cursor: "pointer",
-        boxShadow: "0 3px 8px rgba(76, 35, 101, 0.15)"
+        cursor: "pointer"
     },
-    downloadAlt: { backgroundColor: "#F7F2FA", color: "#ffffff", border: "1px solid #DCCBE7" },
-    legendBox: {
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-        gap: "12px",
-        padding: "16px 20px",
-        borderRadius: "14px",
-        backgroundColor: "#FFFFFF",
-        border: "1px solid #E9DDEC",
-        marginBottom: "14px"
+    downloadAlt: { backgroundColor: "#ffffff", color: "#2563eb", border: "1px solid #2563eb" },
+    savedNote: {
+        marginBottom: "14px",
+        padding: "10px 16px",
+        borderRadius: "10px",
+        backgroundColor: "#f0fdf4",
+        border: "1px solid #bbf7d0",
+        color: "#15803d",
+        fontSize: "13px"
     },
-    legendItem: { display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-start" },
-    legendText: { fontSize: "12px", color: "#786B82", lineHeight: "1.5" },
-    sectionHead: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", paddingBottom: "10px", borderBottom: "1px solid #F0E9F4" },
-    sectionTitle: { fontSize: "18px", fontWeight: "700", margin: 0, color: "#4C2365" },
-    tableWrap: { overflowX: "auto", marginBottom: "14px" },
-    table: { width: "100%", borderCollapse: "collapse", fontSize: "13px" },
-    th: { textAlign: "left", padding: "8px 10px", backgroundColor: "#4C2365", color: "#FFFFFF", fontSize: "12px", fontWeight: "600" },
-    td: { padding: "8px 10px", borderBottom: "1px solid #F0E9F4", verticalAlign: "top", color: "#5B3475", lineHeight: "1.45" },
-    asOf: { fontSize: "12px", color: "#93839D", marginTop: "2px", lineHeight: "1.5" },
-    paragraph: { fontSize: "14px", color: "#5B3475", lineHeight: "1.6", margin: "6px 0 12px 0" },
-    listBlock: { marginBottom: "14px" },
-    listTitle: { fontSize: "14px", fontWeight: "700", margin: "4px 0 8px 0", color: "#4C2365" },
-    list: { margin: "4px 0 0 0", paddingLeft: "20px", fontSize: "14px", lineHeight: "1.6", color: "#5B3475" },
-    notice: { padding: "10px 14px", borderRadius: "10px", fontSize: "13px", marginBottom: "12px", lineHeight: "1.5" },
-    noticeInfo: { backgroundColor: "#F3EBF8", border: "1px solid #DCCBE7", color: "#5B3475" },
-    noticeWarn: { backgroundColor: "#FFF9E9", border: "1px solid #FDE3A7", color: "#92400E" },
-    kindBadge: { display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "10px", fontWeight: "800", letterSpacing: "0.03em", whiteSpace: "nowrap" },
-    kindFact: { backgroundColor: "#DCFCE7", color: "#15803D" },
-    kindCalc: { backgroundColor: "#EDE2F4", color: "#4C2365" },
-    kindAi: { backgroundColor: "#FFEDD5", color: "#C2410C" },
+    unsavedNote: {
+        marginBottom: "14px",
+        padding: "10px 16px",
+        borderRadius: "10px",
+        backgroundColor: "#fffbeb",
+        border: "1px solid #fde68a",
+        color: "#92400e",
+        fontSize: "13px"
+    },
     badge: { padding: "3px 10px", borderRadius: "999px", fontSize: "12px", fontWeight: "700", whiteSpace: "nowrap" },
-    sevHigh: { backgroundColor: "#FEE2E2", color: "#DC2626" },
-    sevMedium: { backgroundColor: "#FEF3C7", color: "#B45309" },
-    sevLow: { backgroundColor: "#DCFCE7", color: "#15803D" },
-    sevNeutral: { backgroundColor: "#F3EBF8", color: "#5B3475" },
-    newsRow: { display: "flex", gap: "12px", alignItems: "flex-start", padding: "10px 0", borderBottom: "1px solid #F0E9F4" },
-    newsTitle: { fontSize: "14px", fontWeight: "600", color: "#4C2365" },
-    link: { color: "#6B3B88", textDecoration: "none", fontWeight: "600" },
-    conflictBox: { padding: "6px 0" },
-    conflictItem: { padding: "12px 16px", borderRadius: "10px", backgroundColor: "#FFF9E9", border: "1px solid #FDE3A7", marginBottom: "10px" },
-    conflictHead: { display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "14px", color: "#92400E" },
-    disclaimer: { marginTop: "16px", fontSize: "12px", color: "#A99AB2", lineHeight: "1.6" }
+    sevHigh: { backgroundColor: "#fee2e2", color: "#dc2626" },
+    sevMedium: { backgroundColor: "#fef3c7", color: "#b45309" },
+    sevLow: { backgroundColor: "#dcfce7", color: "#15803d" }
 };
 
 export default ReportGenerator;

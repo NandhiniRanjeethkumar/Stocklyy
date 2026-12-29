@@ -18,6 +18,8 @@ import NewsSentiment from "../components/NewsSentiment";
 import RiskAnalysis from "../components/RiskAnalysis";
 import SupervisorPanel from "../components/SupervisorPanel";
 import ReportGenerator from "../components/ReportGenerator";
+import ReportHistory from "../components/ReportHistory";
+import "../charts-mobile.css";
 const PERIOD_OPTIONS = [
     ["1mo", "1 Month"],
     ["3mo", "3 Months"],
@@ -439,21 +441,23 @@ function Dashboard({ token, onLogout, onCompanySelected }) {
                             </tr>
                         </thead>
 
-                        <tbody>
-                            {metrics.map(metric => (
-                                <tr key={metric}>
-                                    <td>{metric}</td>
+                        
+<tbody>
+    {metrics.map(metric => (
+        <tr key={metric}>
+            <td data-label="Metric">{metric}</td>
 
-                                    {periods.map(date => (
-                                        <td key={date}>
-                                            {formatFinancialValue(
-                                                statement[date]?.[metric]
-                                            )}
-                                        </td>
-                                    ))}
-                                </tr>
-                            ))}
-                        </tbody>
+            {periods.map(date => (
+                <td key={date} data-label={date}>
+                    {formatFinancialValue(
+                        statement[date]?.[metric]
+                    )}
+                </td>
+            ))}
+        </tr>
+    ))}
+</tbody>
+
 
                     </table>
                 </div>
@@ -741,20 +745,22 @@ function Dashboard({ token, onLogout, onCompanySelected }) {
                                                     </tr>
                                                 </thead>
 
-                                                <tbody>
-                                                    {(ohlcvData?.history || []).map((item, index) => (
-                                                        <tr key={index}>
-                                                            <td>{item.date}</td>
-                                                            <td>{formatPrice(item.open)}</td>
-                                                            <td>{formatPrice(item.high)}</td>
-                                                            <td>{formatPrice(item.low)}</td>
-                                                            <td>{formatPrice(item.close)}</td>
-                                                            <td>
-                                                                {item.volume.toLocaleString("en-IN")}
-                                                            </td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
+                                                
+<tbody>
+    {(ohlcvData?.history || []).map((item, index) => (
+        <tr key={index}>
+            <td data-label="Date">{item.date}</td>
+            <td data-label="Open (₹)">{formatPrice(item.open)}</td>
+            <td data-label="High (₹)">{formatPrice(item.high)}</td>
+            <td data-label="Low (₹)">{formatPrice(item.low)}</td>
+            <td data-label="Close (₹)">{formatPrice(item.close)}</td>
+            <td data-label="Volume">
+                {item.volume.toLocaleString("en-IN")}
+            </td>
+        </tr>
+    ))}
+</tbody>
+
 
                                             </table>
                                         </div>
@@ -979,6 +985,8 @@ function Dashboard({ token, onLogout, onCompanySelected }) {
                         </section>
                     </div>
                 )}
+                {/* Previous research reports */}
+
                 {/* ================= WATCHLIST VIEW ================= */}
                 {activeView === "watchlist" && (
                     <div className="view-pane" key="watchlist">
@@ -1018,8 +1026,16 @@ function Dashboard({ token, onLogout, onCompanySelected }) {
 {/* ================= REPORT VIEW ================= */}
  {activeView === "report" && (
     <div className="view-pane" key="report">
+         <section className="panel-card">
+    <ReportHistory
+        token={token}
+        onGenerate={() => setActiveView("report")}
+    />
+</section>
         <ReportGenerator token={token} />
+       
     </div>
+    
 )}
 
             </main>
