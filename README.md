@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="Multi-Agent Stock Research Analyst" width="100%">
+<img src="assets/hero.svg" alt="Stock Analyst: multi-agent research platform" width="100%">
 
 <p>
 <img alt="Python" src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white">

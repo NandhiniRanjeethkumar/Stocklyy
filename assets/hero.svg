@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="410" viewBox="0 0 1200 410" role="img" aria-labelledby="t d">
+  <title id="t">Stock Analyst: multi-agent research platform</title>
+  <desc id="d">Hero banner with project title, stats, a terminal command and a supervisor connected to four agents</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080d1a"/><stop offset="1" stop-color="#12203d"/></linearGradient>
+    <linearGradient id="tg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".55" stop-color="#34d399"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#38bdf8" stop-opacity=".45"/><stop offset=".6" stop-color="#34d399" stop-opacity=".12"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+    <radialGradient id="core" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#1d4ed8"/></radialGradient>
+    <clipPath id="type"><rect class="typeclip" x="56" y="352" width="0" height="30"/></clipPath>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+  </defs>
+  <style>
+    .title{font:800 62px 'Segoe UI',Helvetica,Arial,sans-serif;letter-spacing:5px;fill:url(#tg)}
+    .kick{font:600 13px ui-monospace,'Cascadia Mono',Consolas,monospace;fill:#818cf8;letter-spacing:2px}
+    .pill{font:700 12.5px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#fcd34d;letter-spacing:1.2px}
+    .desc{font:500 19px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#e2e8f0}
+    .desc2{font:600 15.5px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#94a3b8}
+    .ct{font:700 13px ui-monospace,'Cascadia Mono',Consolas,monospace;fill:#f1f5f9}
+    .cs{font:400 11px ui-monospace,'Cascadia Mono',Consolas,monospace;fill:#94a3b8}
+    .term{font:500 15px ui-monospace,'Cascadia Mono',Consolas,monospace;fill:#7dd3fc}
+    .prompt{fill:#34d399}
+    .lab{font:600 12px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#94a3b8}
+    .nl{font:800 17px 'Segoe UI',Helvetica,Arial,sans-serif}
+    .sup{font:800 13px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#fff;letter-spacing:1px}
+    .on{font:700 11.5px ui-monospace,'Cascadia Mono',Consolas,monospace;fill:#34d399;letter-spacing:1.4px}
+    .grid{stroke:#16233f;stroke-width:1}
+    .ring{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .halo{transform-box:fill-box;transform-origin:center;animation:halo 4s ease-in-out infinite}
+    @keyframes halo{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+    .link{stroke:#475569;stroke-width:2;fill:none;stroke-dasharray:6 6;animation:dash 1.2s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-12}}
+    .nd{animation:pulse 4s ease-in-out infinite}
+    .n2{animation-delay:1s}.n3{animation-delay:2s}.n4{animation-delay:3s}
+    @keyframes pulse{0%,100%{opacity:.8}50%{opacity:1}}
+    .blink{animation:blink 1.4s ease-in-out infinite}
+    @keyframes blink{50%{opacity:.2}}
+    .st{animation:blink 3s ease-in-out infinite}
+    .typeclip{animation:typing 9s steps(67) infinite}
+    @keyframes typing{0%{width:0}55%,100%{width:623px}}
+    .cursor{animation:curs 9s steps(67) infinite}
+    @keyframes curs{0%{transform:translateX(0)}55%,100%{transform:translateX(603px)}}
+    .spark{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 3.5s ease-out forwards}
+    @keyframes draw{to{stroke-dashoffset:0}}
+    @media (prefers-reduced-motion:reduce){.ring,.halo,.link,.nd,.blink,.st,.typeclip,.cursor,.spark{animation:none;stroke-dashoffset:0}.typeclip{width:603px}}
+  </style>
+  <rect width="1200" height="410" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="410" rx="18" fill="none" stroke="#243456" stroke-width="1.5"/>
+  <g class="grid"><path d="M0 82H1200M0 164H1200M0 246H1200M0 328H1200M150 0V410M300 0V410M450 0V410M600 0V410M750 0V410M900 0V410M1050 0V410"/></g>
+  <rect x="0" y="26" width="6" height="358" rx="3" fill="url(#bar)"/>
+  <circle class="st" style="animation-delay:0s" cx="60" cy="40" r="1.6" fill="#cbd5e1"/><circle class="st" style="animation-delay:1.2s" cx="420" cy="30" r="1.6" fill="#cbd5e1"/><circle class="st" style="animation-delay:0.6s" cx="700" cy="55" r="1.6" fill="#cbd5e1"/><circle class="st" style="animation-delay:1.8s" cx="760" cy="380" r="1.6" fill="#cbd5e1"/><circle class="st" style="animation-delay:2.4s" cx="860" cy="40" r="1.6" fill="#cbd5e1"/><circle class="st" style="animation-delay:0.9s" cx="1170" cy="150" r="1.6" fill="#cbd5e1"/><circle class="st" style="animation-delay:1.5s" cx="1150" cy="380" r="1.6" fill="#cbd5e1"/><circle class="st" style="animation-delay:0.3s" cx="330" cy="385" r="1.6" fill="#cbd5e1"/>
+
+  <!-- left: text -->
+  <rect x="56" y="30" width="252" height="30" rx="15" fill="#2a2310" stroke="#d6a419" stroke-width="1.4"/>
+  <circle class="blink" cx="75" cy="45" r="4.5" fill="#fbbf24"/>
+  <text class="pill" x="89" y="49.5">MULTI-AGENT · LANGGRAPH</text>
+  <text class="title" x="54" y="120">STOCK ANALYST</text>
+  <text class="kick" x="58" y="148">// SUPERVISED MARKET RESEARCH PLATFORM</text>
+  <text class="desc" x="56" y="187">Ask in plain English. Get one cited, validated report.</text>
+  <text class="desc2" x="56" y="216"><tspan fill="#7dd3fc">Technical</tspan> · <tspan fill="#6ee7b7">Sentiment</tspan> · <tspan fill="#fcd34d">Fundamentals</tspan> · <tspan fill="#fca5a5">Risk</tspan>  ·  PDF export  ·  live market data</text>
+  <g>
+    <rect x="56" y="262" width="176" height="64" rx="12" fill="#0e1730" stroke="#34d399" stroke-opacity=".55" stroke-width="1.4"/>
+    <circle cx="72" cy="281" r="4.5" fill="#34d399"/>
+    <text class="ct" x="84" y="285">172 / 172 PASSED</text>
+    <text class="cs" x="72" y="308">pytest, no internet</text>
+  </g>
+  <g>
+    <rect x="245" y="262" width="176" height="64" rx="12" fill="#0e1730" stroke="#38bdf8" stroke-opacity=".55" stroke-width="1.4"/>
+    <circle cx="261" cy="281" r="4.5" fill="#38bdf8"/>
+    <text class="ct" x="273" y="285">4 AGENTS</text>
+    <text class="cs" x="261" y="308">retries + validation</text>
+  </g>
+  <g>
+    <rect x="434" y="262" width="176" height="64" rx="12" fill="#0e1730" stroke="#a78bfa" stroke-opacity=".55" stroke-width="1.4"/>
+    <circle cx="450" cy="281" r="4.5" fill="#a78bfa"/>
+    <text class="ct" x="462" y="285">4 MARKETS</text>
+    <text class="cs" x="450" y="308">NSE BSE NASDAQ NYSE</text>
+  </g>
+  <g>
+    <rect x="623" y="262" width="176" height="64" rx="12" fill="#0e1730" stroke="#fbbf24" stroke-opacity=".55" stroke-width="1.4"/>
+    <circle cx="639" cy="281" r="4.5" fill="#fbbf24"/>
+    <text class="ct" x="651" y="285">NO LLM KEY</text>
+    <text class="cs" x="639" y="308">rules + one ML model</text>
+  </g>
+  <rect x="56" y="346" width="631" height="38" rx="9" fill="#070b16" stroke="#1d2a47"/>
+  <g clip-path="url(#type)"><text class="term" x="70" y="370" textLength="603" lengthAdjust="spacingAndGlyphs"><tspan class="prompt">$</tspan> curl -X POST /api/research/orchestrate -d "analyse TCS, 6 months"</text></g>
+  <rect class="cursor" x="68" y="358" width="8" height="18" fill="#7dd3fc" opacity=".85"/>
+
+  <!-- right: supervisor and agents -->
+  <text class="on" x="1168" y="40" text-anchor="end"><tspan class="blink">●</tspan> AGENTS: ONLINE</text>
+  <circle class="halo" cx="1000" cy="215" r="150" fill="url(#glow)"/>
+  <circle class="ring" cx="1000" cy="215" r="152" fill="none" stroke="#6366f1" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="3 9"/>
+  <circle cx="1000" cy="215" r="110" fill="none" stroke="#2c4068" stroke-width="1.5"/>
+  <path class="link" d="M1000 177V130" marker-end="url(#ar)"/>
+  <path class="link" d="M1038 215H1084" marker-end="url(#ar)"/>
+  <path class="link" d="M1000 253V298" marker-end="url(#ar)"/>
+  <path class="link" d="M962 215H916" marker-end="url(#ar)"/>
+  <circle cx="1000" cy="215" r="38" fill="url(#core)" stroke="#bae6fd" stroke-opacity=".6" stroke-width="2"/>
+  <text class="sup" x="1000" y="212" text-anchor="middle">SUPER</text>
+  <text class="sup" x="1000" y="227" text-anchor="middle">VISOR</text>
+  <g class="nd ">
+    <circle cx="1000" cy="105" r="24" fill="#0e1730" stroke="#38bdf8" stroke-width="2"/>
+    <text class="nl" x="1000" y="112" text-anchor="middle" fill="#38bdf8">T</text>
+  </g>
+  <text class="lab" x="1000" y="70" text-anchor="middle">Technical</text>
+  <g class="nd n2">
+    <circle cx="1110" cy="215" r="24" fill="#0e1730" stroke="#34d399" stroke-width="2"/>
+    <text class="nl" x="1110" y="222" text-anchor="middle" fill="#34d399">S</text>
+  </g>
+  <text class="lab" x="1110" y="254" text-anchor="middle">Sentiment</text>
+  <g class="nd n3">
+    <circle cx="1000" cy="325" r="24" fill="#0e1730" stroke="#fbbf24" stroke-width="2"/>
+    <text class="nl" x="1000" y="332" text-anchor="middle" fill="#fbbf24">F</text>
+  </g>
+  <text class="lab" x="1000" y="368" text-anchor="middle">Fundamentals</text>
+  <g class="nd n4">
+    <circle cx="890" cy="215" r="24" fill="#0e1730" stroke="#f87171" stroke-width="2"/>
+    <text class="nl" x="890" y="222" text-anchor="middle" fill="#f87171">R</text>
+  </g>
+  <text class="lab" x="890" y="254" text-anchor="middle">Risk</text>
+  <polyline class="spark" points="940,200 960,190 975,196 995,178 1015,184 1035,168 1060,172" fill="none" stroke="#34d399" stroke-width="0" />
+</svg>
