@@ -1,192 +1,203 @@
-# Multi-Agent Stock Research Analyst: Module 1 (Authentication)
+<div align="center">
 
-React (Vite) frontend + FastAPI backend + PostgreSQL.
-Landing page → Sign up → Sign in → protected Dashboard.
+<img src="assets/banner.svg" alt="Multi-Agent Stock Research Analyst" width="100%">
 
-## Run it
+<p>
+<img alt="Python" src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white">
+<img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white">
+<img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-supervisor-6366F1">
+<img alt="React" src="https://img.shields.io/badge/React-18%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black">
+<img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white">
+<img alt="Vercel" src="https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white">
+<img alt="Tests" src="https://img.shields.io/badge/tests-172%20passing-34d399">
+<img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
+</p>
 
-**1. PostgreSQL** (Docker, or any local Postgres with a `stock_analyst` database)
+**Ask about a stock in plain English. A supervisor plans the work, four agents analyse real market data, and you get one cited, validated report with charts and a PDF.**
+
+[Features](#-features) ·
+[How it works](#-how-it-works) ·
+[Agents](#-the-four-agents) ·
+[Quick start](#-quick-start) ·
+[Deploy](#-deploy-on-vercel) ·
+[API](#-api) ·
+[Limits](#-limits-and-honesty)
+
+</div>
+
+> **Education only.** This is a student project. Reports are not financial advice, and scores come
+> from fixed rules plus one small sentiment model, not from predictions.
+
+---
+
+## ✨ Features
+
+**Research**
+- 🧭 **Supervisor agent (LangGraph).** Understands a plain-English request, plans the steps, sends work to the agents, retries failed steps, spots conflicting findings and validates the result before writing the report.
+- 📈 **Four analysis agents:** Technical, Sentiment, Fundamentals and Risk, each scoring from -1 (bearish) to +1 (bullish).
+- 🧾 **Cited reports.** Source links, timestamps and the split between facts and analysis are checked automatically.
+- 📄 **PDF export** and interactive charts (price with moving averages, RSI, MACD, risk and fundamentals panels).
+- 🧪 **Demo modes** (`recoverable_price_glitch`, `missing_news_feed`) that show how the supervisor recovers from bad data.
+- 📊 **Metrics:** completion rate, response time and estimated cost per report.
+
+**Market data**
+- 🔎 Search by company name or ticker on **NSE, BSE, NASDAQ and NYSE**.
+- 🗂️ OHLCV prices, company profiles, financial statements, news and volatility indexes.
+- 🕒 Every dataset records its **source and retrieval time**, and passes data-quality checks (missing values, duplicate dates, inconsistent prices, gaps, extreme moves, stale data).
+
+**Accounts and workspace**
+- 🔐 Email and password, plus **Google, Microsoft and X** sign-in.
+- 🔁 Forgot-password and reset flow (email by SMTP, or a dev link when SMTP is not set).
+- ⭐ Watchlist, search history, saved preferences and a light/dark theme.
+- 🛡️ HTTP-only JWT cookie with CSRF protection, security headers, per-user data isolation.
+
+## 🔄 How it works
+
+<img src="assets/pipeline.svg" alt="Pipeline: supervisor understands, plans and routes; four agents run with retries; conflicts are found; the result is validated into a cited report" width="100%">
+
+1. **Understand** - the supervisor turns the request into a company, market, period and intent (comprehensive, technical, fundamental, risk or news focus).
+2. **Plan** - it lists the steps, which agents are required or optional, and the retry limit.
+3. **Fetch** - prices are collected once and shared with the agents.
+4. **Route and retry** - agents run one by one under the supervisor. A failed step is retried up to the limit, then marked unavailable. The other agents still finish.
+5. **Find conflicts** - flags cross-agent disagreement, such as one agent strongly bullish while another is bearish.
+6. **Validate and synthesize** - scores are combined by weight, with a confidence level and verdict, and the output is checked.
+7. **Report** - the text report, charts and PDF are produced, and citations are verified.
+
+## 🤖 The four agents
+
+| Agent | Weight | Looks at | Data |
+|---|---:|---|---|
+| 📈 **Technical** | 30% | trend (50/200-day averages), MACD, RSI, momentum, 52-week position | Yahoo Finance prices |
+| 📰 **Sentiment** | 25% | headline tone over the analysis window | FNSPID, Indian_Financial_News, live Yahoo headlines |
+| 🏢 **Fundamentals** | 30% | growth, margins, ROE, debt, cash flow, P/E, P/B, peers, data quality | Yahoo Finance, SEC EDGAR (US) |
+| 🛡️ **Risk** | 15% | volatility, drawdown, 1-day VaR, beta, market fear gauge | prices, index, FRED VIX, India VIX |
+
+Rule-based agents add or subtract fixed amounts, so every number in a report traces to a sentence in it.
+Sentiment uses a small TF-IDF + logistic-regression model that you train yourself; until then it uses a keyword fallback and says so.
+**No LLM provider or API key is needed.**
+
+## 🚀 Quick start
+
 ```bash
-docker compose up -d
+git clone https://github.com/Aklesh1206/Stock-Analyst.git
+cd Stock-Analyst
+```
+
+**1. Database** (Docker, or any local PostgreSQL with a `stock_analyst` database)
+```bash
+docker compose up -d db
 ```
 
 **2. Backend**
 ```bash
 cd backend
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env        # then set JWT_SECRET (command is inside the file)
-uvicorn app.main:app --reload --port 8000
+cp .env.example .env          # then set JWT_SECRET (see below)
+python -m uvicorn app.main:app --reload --port 8000
 ```
-The `users` table is created automatically on startup. API docs: http://localhost:8000/docs
+Tables are created automatically. API docs: http://localhost:8000/docs
 
 **3. Frontend**
 ```bash
 cd frontend
 npm install
-npm run dev                 # http://localhost:5173
+npm run dev                   # http://localhost:5173
 ```
-Vite proxies `/api` to port 8000, so the browser sees one origin (cookies work, no CORS fuss).
+Vite proxies `/api` to port 8000, so the browser sees one origin and cookies work.
 
-**Tests:** `cd backend && python -m pytest` (87 tests; they use an in-memory SQLite DB and synthetic market data, so no internet is needed)
+**Everything in Docker:** `docker compose up --build` starts PostgreSQL, the backend and the Nginx-served frontend.
 
-## Datasets and the analysis agents
+**Tests:** `cd backend && python -m pytest` - 172 tests using an in-memory database and synthetic market data, so no internet is needed.
+**Frontend checks:** `npm run typecheck` and `npm run build`.
 
-"Run analysis" now runs four rule-based agents on real data and writes a combined report (no API key or paid service needed).
+### Environment variables
 
-| Agent | Looks at | Data it uses |
+Copy `backend/.env.example` to `backend/.env`. Never commit it.
+
+| Variable | Required | Purpose |
 |---|---|---|
-| Technical | trend (50/200-day averages), MACD, RSI, momentum, 52-week position | **Yahoo Finance** prices via `yfinance` (live); **Kaggle NIFTY-50** CSVs as an offline NSE fallback |
-| Sentiment | headline sentiment over the analysis window | **FNSPID** (US news), **Indian_Financial_News** (NSE/BSE), live Yahoo headlines; scored by a model trained on **Financial PhraseBank + FiQA + Twitter financial news** |
-| Fundamentals | revenue growth, margins, ROE, leverage, P/E | **SEC EDGAR** company facts (US, official filings), **Yahoo Finance** fundamentals (all markets) |
-| Risk | volatility, drawdown, 1-day VaR, beta, market fear gauge | prices + market index (`^GSPC` / `^NSEI` / `^BSESN`), **FRED VIX** (US), **India VIX** |
+| `JWT_SECRET` | yes | 32+ characters. Generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `DATABASE_URL` | yes | PostgreSQL connection string (`POSTGRES_URL` is also read) |
+| `COOKIE_SECURE`, `COOKIE_SAMESITE` | production | `true` and `lax` behind HTTPS; `false` for local http |
+| `ENVIRONMENT`, `FORCE_HTTPS` | production | `production` and `true` behind TLS |
+| `PUBLIC_URL`, `CORS_ORIGINS` | production | your site address (auto-detected on Vercel) |
+| `SEC_USER_AGENT` | optional | `Your Name your@email.com` to use official SEC filings |
+| `GOOGLE_*`, `MICROSOFT_*`, `X_*` | optional | `..._CLIENT_ID` and `..._CLIENT_SECRET` to enable that sign-in button |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | optional | send real password-reset emails |
 
-Each rule adds or subtracts a fixed amount, so every number in the report can be traced to a sentence in it. Scores combine with weights Technical 30%, Fundamentals 30%, Sentiment 25%, Risk 15%.
-
-**What works with no downloads at all** (just an internet connection): live prices, fundamentals, market index, VIX and the latest Yahoo headlines. The downloads below add history for sentiment, an offline NSE fallback, and the trained sentiment model.
+### Optional datasets and the sentiment model
 
 ```bash
 cd backend
-pip install -r requirements-data.txt          # download helpers (Hugging Face, Kaggle)
-python -m scripts.download_data check         # what you have so far
-python -m scripts.download_data sentiment     # PhraseBank + FiQA + Twitter news  (small)
-python -m scripts.download_data prices        # Kaggle NIFTY-50                   (small; may ask for a free Kaggle login)
-python -m scripts.download_data news          # Indian_Financial_News + FNSPID    (FNSPID is streamed: slow, but nothing big is saved)
-python -m scripts.train_sentiment             # trains in seconds, saves data/models/sentiment.joblib
+pip install -r requirements-data.txt
+python -m scripts.download_data check        # what you have so far
+python -m scripts.download_data sentiment    # PhraseBank + FiQA + Twitter financial news
+python -m scripts.download_data prices       # Kaggle NIFTY-50 (offline NSE fallback)
+python -m scripts.download_data news         # Indian_Financial_News + FNSPID
+python -m scripts.train_sentiment            # prints held-out accuracy, saves the model
 ```
-Restart the backend after training. Everything lands in `backend/data/` (ignored by git). If an automatic download fails, the script prints the dataset page and the folder to put the file in; any CSV placed there is picked up. Until you train the model, the Sentiment agent uses a small keyword list and says so in the report.
+Live prices, fundamentals, VIX and Yahoo headlines need no downloads.
 
-**Optional:** to use official SEC filings for US fundamentals, set `SEC_USER_AGENT=Your Name your@email.com` in `backend/.env` (the SEC requires clients to identify themselves). Without it the app uses Yahoo Finance fundamentals.
+## ☁️ Deploy on Vercel
 
-**Behaviour to know about**
-- If one agent can't get its data, the report marks it "Unavailable" with the reason and still completes. If no price data can be found at all, the task fails with a clear message.
-- Old prices (e.g. the 2021 Kaggle fallback) get a *STALE DATA* banner and confidence is forced to Low.
-- The offline datasets are historical, so the Sentiment agent states the date range of the headlines it used.
-- Licences differ: Financial PhraseBank is non-commercial (fine for coursework), FNSPID is CC BY 4.0, Kaggle datasets vary by page, and Yahoo Finance data is for personal use. Check before any commercial use.
-- Not used (too large or not an open API): EDGAR-CORPUS 10-K text, FinQA / FinanceBench (these are for evaluating LLM answers), and Screener.in (no public API).
+The React frontend and the FastAPI backend (`api/index.py`) deploy together as one Vercel project, with a hosted PostgreSQL such as Neon.
+Step-by-step instructions are in [`DEPLOYMENT.md`](DEPLOYMENT.md). In short:
 
-## Social sign-in (Google, Microsoft, X)
+1. Attach a Neon Postgres database (Vercel **Storage** tab) or paste its connection string into `DATABASE_URL`.
+2. Import the repo with Root Directory `.`
+3. Add `JWT_SECRET`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax` and `ENVIRONMENT=production`.
+4. Deploy, then open `/api/health`.
 
-The three buttons on the Login/Register pages work through OAuth 2.0 / OpenID Connect. A button is **active only when its keys are in `backend/.env`**; otherwise clicking it explains that the provider isn't set up. Password sign-in keeps working either way. Restart the backend after editing `.env`.
+On Vercel the analysis runs inside the request (functions are limited to 60 seconds), and the data cache lives in temporary storage.
 
-For each provider, register this **redirect URI** (replace the host when you deploy; `PUBLIC_URL` in `.env` must match it):
+## 📡 API
 
-`http://localhost:5173/api/auth/oauth/<provider>/callback`  with `<provider>` = `google`, `microsoft`, or `x`.
+Interactive documentation is at `/docs` when the backend runs.
 
-| Provider | Where to get keys | `.env` values |
-|---|---|---|
-| Google | Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID (Web application) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
-| Microsoft | Azure / Entra admin centre → App registrations → New (accounts in any org + personal) → Certificates & secrets → New client secret | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (use the secret *Value*) |
-| X | developer.x.com → your app → User authentication settings → OAuth 2.0, type "Web App" | `X_CLIENT_ID`, `X_CLIENT_SECRET` |
-
-How accounts behave:
-- First social sign-in creates a user (no password, `users.password_hash` is NULL) and a row in `oauth_accounts`. Next time the same provider identity signs in to the same user.
-- An identity is **never auto-linked to an existing account by email**. If the email is already registered you get "sign in with your email and password instead". (Linking after login would be the safe next feature.)
-- Google emails are used only when the provider marks them verified. Microsoft and X don't supply a trusted email, so those users get a placeholder address (`...@users.invalid`).
-- Existing local databases: on start-up the app creates `oauth_accounts` and relaxes `password_hash` to allow NULL automatically.
-
-## Stock search and market data (Module 2, section 2)
-
-Open **Market data** in the dashboard header (`/market`).
-
-| Requirement | Where it lives |
+| Area | Endpoints |
 |---|---|
-| Search by company name or ticker | `GET /api/market/search?q=&market=`: the built-in list first, then a live Yahoo Finance search (skipped silently if offline) |
-| Historical prices, OHLCV | `GET /api/market/{market}/{ticker}/prices?period=1 year` (Open, High, Low, Close, Volume per day) |
-| Company profile | `GET /api/market/{market}/{ticker}/profile`: sector, industry, country, employees, market cap, summary |
-| Financial statements | `GET /api/market/{market}/{ticker}/financials`: annual income statement, balance sheet, cash flow (Yahoo Finance; US stocks fall back to SEC EDGAR when `SEC_USER_AGENT` is set) |
-| Sources and retrieval timestamps | Every response has `provenance` (source, UTC `retrieved_at`, `from_cache`). The time is when the provider was actually asked, and it is kept alongside cached files. Each dataset served is also logged per user in the `data_retrievals` table (`GET /api/market/retrievals`, "Data log" tab) |
-| Validate missing values, duplicate dates, inconsistent data | `app/data/validation.py`: duplicate dates, missing cells and rows with no close, high below low, open/close outside the high-low range, zero/negative prices, negative volume, zero-volume days, gaps over 7 days, one-day moves over 30%, future dates, stale data. The page lists each check, and bad rows are highlighted in the table and chart. Checks only report; they never change numbers (duplicates are removed on load and counted) |
-| NSE/BSE, NYSE/Nasdaq | `market` is one of `NSE`, `BSE`, `NASDAQ`, `NYSE`; tickers are checked per market (BSE uses 6-digit scrip codes) |
+| **Auth** | `POST /api/auth/register` · `login` · `logout` · `forgot-password` · `reset-password` · `GET /api/auth/me` · `GET /api/auth/providers` · `GET /api/auth/oauth/{provider}/login` |
+| **Research** | `POST /api/research` · `POST /api/research/orchestrate` (plain-English prompt) · `GET /api/research` · `GET /api/research/{id}` · `GET /api/research/metrics` · `GET /api/research/{id}/chart` · `GET /api/research/{id}/download` · `POST /api/research/export-pdf` |
+| **Market data** | `GET /api/market/search` · `/{market}/{ticker}/prices` · `technical` · `profile` · `financials` · `fundamentals` · `news` · `risk` · `GET /api/market/retrievals` |
+| **Workspace** | `GET /api/stocks/search` · `GET/POST/DELETE /api/watchlist` · `GET/PUT /api/preferences` |
+| **Health** | `GET /api/health` |
 
-If a provider can't be reached you get a clear 503 message instead of made-up data. Profile falls back to the built-in list (name and exchange only), and a note says what is missing.
+## 🗂️ Project layout
 
-## Report charts
+```text
+.
+├── api/index.py             Vercel entry point for the backend
+├── backend/
+│   ├── app/
+│   │   ├── agents/          supervisor (LangGraph), technical, sentiment, fundamentals, risk, report
+│   │   ├── analysis/        indicators, fundamentals, risk, news sentiment, PDF report
+│   │   ├── data/            prices, company, news, macro, validation, sentiment model
+│   │   └── routers/         auth, oauth, research, market_data, stocks, preferences
+│   ├── scripts/             download_data, train_sentiment
+│   └── tests/               172 tests
+├── frontend/src/            React + TypeScript: pages, views, components, hooks
+├── docker-compose.yml       PostgreSQL + backend + Nginx frontend
+├── vercel.json              build, rewrites and security headers
+└── DEPLOYMENT.md
+```
 
-A completed research report now shows charts above the text: closing price with 20/50/200-day moving averages (toggle them), volume, RSI (14) with the 30/70 lines, and MACD. Hover any chart for that day's open/high/low/close/volume. The data comes from `GET /api/research/{id}/chart` (owner-only), which uses the same indicator formulas as the Technical agent.
+## ⚖️ Limits and honesty
 
-## Endpoints
+- Scores are fixed rules with the same thresholds for every sector. They are not predictions.
+- Sentiment accuracy is only known after you train the model and read the held-out score.
+- Free sources (Yahoo Finance, public archives) can be delayed, incomplete or change without notice. When a source fails, that agent reports **Unavailable** with the reason and the report still completes. If no prices can be found, the task fails clearly.
+- Old prices get a **STALE DATA** banner and confidence is forced to Low.
+- Dataset licences differ (Financial PhraseBank is non-commercial; FNSPID is CC BY 4.0; Kaggle varies). Check them before any commercial use.
 
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/api/auth/register` | Validate, reject duplicate email, bcrypt-hash, insert user |
-| POST | `/api/auth/login` | Verify password, set JWT cookie + CSRF cookie |
-| GET  | `/api/auth/me` | Restore session after a page reload |
-| POST | `/api/auth/logout` | Clear cookies |
-| GET  | `/api/dashboard` | Example protected route |
-| POST | `/api/research` | Create a research task for the logged-in user and start the workflow |
-| GET  | `/api/research` | List **only the logged-in user's** tasks (newest first) |
-| GET  | `/api/research/{id}` | One task with its report (404 if it isn't yours) |
-| GET  | `/api/stocks/search?q=&market=` | Search the validated ticker list by company name or ticker |
-| GET  | `/api/watchlist` | The logged-in user's saved stocks |
-| POST | `/api/watchlist` | Save a stock (`{ticker, market}`); 409 if already saved, 404 if unsupported |
-| DELETE | `/api/watchlist/{id}` | Remove a saved stock (404 if it isn't yours) |
-| GET / PUT | `/api/preferences` | Read / save preferred market and default analysis period |
+## 📄 License
 
-## `users` table
+[MIT](LICENSE)
 
-| Column | Type | Notes |
-|---|---|---|
-| id | serial PK | |
-| full_name | varchar(100) | |
-| email | varchar(254) | **UNIQUE**, stored lowercase |
-| password_hash | varchar(128) | bcrypt hash only, never the password |
-| created_at | timestamptz | default `now()` |
+---
 
-## `research_tasks` table
+<div align="center">
 
-| Column | Type | Notes |
-|---|---|---|
-| id | serial PK | |
-| user_id | int FK → users.id | indexed, `ON DELETE CASCADE`; set from the JWT, never from the request |
-| company_name, ticker, market, analysis_period | varchar | ticker stored uppercase |
-| status | varchar | `pending` → `processing` → `completed` or `failed` |
-| report | text | filled when completed |
-| error | text | clear failure message when failed |
-| created_at, completed_at | timestamptz | |
+Built by **Aklesh** · VIT Bhopal
 
-## Research history (guide section 4)
-
-- Starting research creates a task tied to the authenticated user, then `workflow.py` runs in a background task and updates the status.
-- **The agents are placeholders.** `generate_report()` in `backend/app/workflow.py` returns a stub report so the full pipeline works now. Replace that one function with the real multi-agent workflow later.
-- Failures are caught, logged on the server, and saved as `failed` with a safe user-facing message. Tasks left `pending`/`processing` by a server restart are marked `failed` on the next startup.
-- The dashboard shows company, ticker, market, period, date and status, refreshes automatically while tasks run, and lets you open completed reports at `/research/:id`.
-- **Security:** the request model has no `user_id` field; every query filters on the user from the verified JWT. Another user's task returns 404, as if it didn't exist.
-
-## Watchlist and preferences (guide sections 5 and 6)
-
-Tables (primary keys are named as in the guide: `user_id`, `task_id`, `saved_stock_id`):
-
-| Table | Key columns |
-|---|---|
-| `saved_stocks` | `saved_stock_id` PK, `user_id` FK, `ticker`, `company_name`, `market`, `created_at`; **UNIQUE (user_id, market, ticker)** |
-| `user_preferences` | `user_id` PK/FK (one row per user), `preferred_market`, `default_analysis_period`, `updated_at` |
-
-- **Markets:** NSE, BSE, NASDAQ, NYSE. Ticker format is validated per market: NSE `RELIANCE`, BSE 6-digit scrip code `500325`, US `AAPL`. A pasted `.NS` / `.BO` suffix is accepted and removed. `provider_symbol()` in `app/stocks.py` converts to `RELIANCE.NS` / `500325.BO` for data providers.
-- **Stock search** uses a curated list of about 70 well-known listings in `backend/app/stocks.py` (not the full exchanges). To use a live provider, replace `search_stocks()` and `find_stock()` there.
-- **Watchlist:** the server looks the company name up itself (it never trusts one from the browser), blocks duplicates with the database constraint, and only ever touches the logged-in user's rows. "Research" on a saved stock starts a task using the user's default period.
-- **Preferences** load when the dashboard opens and pre-fill the search market and the new-research form. The chosen market and period are stored on the task and used by the workflow (the placeholder report shows e.g. `~365 days of daily prices for RELIANCE.NS`).
-
-## Upgrading an existing local database
-
-The primary-key columns were renamed to match the guide, and `create_all` does not alter existing tables. With no data you need to keep, reset the tables once: in psql, connect to `stock_analyst` and run
-`DROP TABLE IF EXISTS user_preferences, saved_stocks, research_tasks, users CASCADE;`
-then restart the backend and it recreates them.
-
-## How the requirements map to the code
-
-- **Validation:** `backend/app/schemas.py` (email format, password rules, confirm match); the same rules run client-side in `Register.jsx` for instant feedback.
-- **Duplicate email:** checked in `routers/auth.py`, backed by the UNIQUE index so concurrent sign-ups can't slip through.
-- **Hashing:** bcrypt in `security.py`. Cost factor 12.
-- **Login errors:** one generic "Incorrect email or password." for both unknown email and wrong password, plus a dummy hash check so timing doesn't reveal which emails exist.
-- **JWT:** payload is only `sub` (user id), `iat`, `exp`; signed HS256; 60-minute expiry (`security.py`).
-- **Token storage:** HTTP-only, `Secure`, `SameSite=Lax` cookie, so JavaScript can't read the token.
-- **CSRF:** double-submit token. Login also sets a readable `csrf_token` cookie; state-changing cookie-authenticated requests must echo it in `X-CSRF-Token` (`deps.py`, `frontend/src/api.js`).
-- **Bearer support:** `Authorization: Bearer <jwt>` is also accepted (no CSRF needed, since browsers don't attach it automatically).
-- **Missing/invalid/expired token:** 401 → the frontend clears state and redirects to `/login` with "session expired".
-
-## Before deploying
-- Serve over **HTTPS** and keep `COOKIE_SECURE=true` (`false` is for local http only).
-- Set a long random `JWT_SECRET` and keep it out of git.
-- Add login rate-limiting (e.g. `slowapi`) and Alembic migrations.
-- If the frontend and API are on different domains, set `CORS_ORIGINS` and use `COOKIE_SAMESITE=none` (requires HTTPS).
+</div>

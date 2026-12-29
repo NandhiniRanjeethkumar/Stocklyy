@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="t d">
+  <title id="t">Research pipeline</title>
+  <desc id="d">A supervisor understands the request, plans steps, runs four agents with retries, checks conflicts, validates and writes a cited report</desc>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+    <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker>
+  </defs>
+  <style>
+    .bg{fill:#0b1220}
+    .box{fill:#14203a;stroke:#2c4068;stroke-width:1.5}
+    .sup{fill:#1a1f45;stroke:#818cf8;stroke-width:1.5}
+    .agent{fill:#10283a;stroke:#38bdf8;stroke-width:1.5}
+    .out{fill:#10302a;stroke:#34d399;stroke-width:1.5}
+    .h{font:700 16px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#f1f5f9}
+    .s{font:400 12.5px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#94a3b8}
+    .lane{font:700 11px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#64748b;letter-spacing:1.5px}
+    .retry{font:600 11px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#fbbf24}
+    .retryline{stroke:#fbbf24;stroke-width:1.6;fill:none;stroke-dasharray:4 4;animation:dash 1.2s linear infinite reverse}
+    .flow{stroke:#64748b;stroke-width:2;fill:none;stroke-dasharray:6 6;animation:dash 1.2s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-12}}
+    .glow{animation:glow 4s ease-in-out infinite}
+    .g2{animation-delay:.6s}.g3{animation-delay:1.2s}.g4{animation-delay:1.8s}
+    @keyframes glow{0%,100%{opacity:.75}50%{opacity:1}}
+    @media (prefers-reduced-motion:reduce){.flow,.retryline,.glow{animation:none}}
+  </style>
+  <rect class="bg" width="1200" height="470" rx="18"/>
+  <text class="lane" x="30" y="30">SUPERVISOR (LangGraph StateGraph)</text>
+<rect class="box" x="30" y="44" width="170" height="72" rx="12"/><text class="h" x="115.0" y="77.0" text-anchor="middle">Research request</text><text class="s" x="115.0" y="96.0" text-anchor="middle">prompt or form</text>
+<rect class="box" x="240" y="44" width="170" height="72" rx="12"/><text class="h" x="325.0" y="77.0" text-anchor="middle">Understand</text><text class="s" x="325.0" y="96.0" text-anchor="middle">company, market, intent</text>
+<rect class="box" x="450" y="44" width="170" height="72" rx="12"/><text class="h" x="535.0" y="77.0" text-anchor="middle">Plan steps</text><text class="s" x="535.0" y="96.0" text-anchor="middle">order agents, max retries</text>
+<rect class="box" x="660" y="44" width="170" height="72" rx="12"/><text class="h" x="745.0" y="77.0" text-anchor="middle">Fetch prices</text><text class="s" x="745.0" y="96.0" text-anchor="middle">shared by all agents</text>
+<rect class="sup" x="870" y="44" width="300" height="72" rx="12"/><text class="h" x="1020.0" y="77.0" text-anchor="middle">Supervisor router</text><text class="s" x="1020.0" y="96.0" text-anchor="middle">track progress, retry failed steps</text>
+<path class="flow" d="M200 80H238" marker-end="url(#ar)"/>
+<path class="flow" d="M410 80H448" marker-end="url(#ar)"/>
+<path class="flow" d="M620 80H658" marker-end="url(#ar)"/>
+<path class="flow" d="M830 80H868" marker-end="url(#ar)"/>
+<text class="lane" x="30" y="172">SPECIALISED AGENTS</text>
+<g class="glow "><rect class="agent" x="240" y="186" width="170" height="72" rx="12"/><text class="h" x="325.0" y="219.0" text-anchor="middle">Technical</text><text class="s" x="325.0" y="238.0" text-anchor="middle">weight 30%</text></g>
+<g class="glow g2"><rect class="agent" x="450" y="186" width="170" height="72" rx="12"/><text class="h" x="535.0" y="219.0" text-anchor="middle">Sentiment</text><text class="s" x="535.0" y="238.0" text-anchor="middle">weight 25%</text></g>
+<g class="glow g3"><rect class="agent" x="660" y="186" width="170" height="72" rx="12"/><text class="h" x="745.0" y="219.0" text-anchor="middle">Fundamentals</text><text class="s" x="745.0" y="238.0" text-anchor="middle">weight 30%</text></g>
+<g class="glow g4"><rect class="agent" x="870" y="186" width="170" height="72" rx="12"/><text class="h" x="955.0" y="219.0" text-anchor="middle">Risk</text><text class="s" x="955.0" y="238.0" text-anchor="middle">weight 15%</text></g>
+<path class="flow" d="M1020 116V146H325V184" marker-end="url(#ar)"/>
+<path class="flow" d="M1020 116V146H535V184" marker-end="url(#ar)"/>
+<path class="flow" d="M1020 116V146H745V184" marker-end="url(#ar)"/>
+<path class="flow" d="M1020 116V184" marker-end="url(#ar)"/>
+<text class="retry" x="1062" y="232">retry on failure</text>
+<path class="retryline" d="M1105 186C1150 186 1150 150 1105 118" marker-end="url(#ar2)"/>
+<text class="lane" x="30" y="318">CHECK AND REPORT</text>
+<rect class="box" x="240" y="332" width="190" height="72" rx="12"/><text class="h" x="335.0" y="365.0" text-anchor="middle">Find conflicts</text><text class="s" x="335.0" y="384.0" text-anchor="middle">agents that disagree</text>
+<rect class="box" x="480" y="332" width="210" height="72" rx="12"/><text class="h" x="585.0" y="365.0" text-anchor="middle">Validate + synthesize</text><text class="s" x="585.0" y="384.0" text-anchor="middle">weighted score, confidence</text>
+<rect class="out" x="740" y="332" width="210" height="72" rx="12"/><text class="h" x="845.0" y="365.0" text-anchor="middle">Cited report</text><text class="s" x="845.0" y="384.0" text-anchor="middle">source + citation check</text>
+<rect class="out" x="1000" y="332" width="170" height="72" rx="12"/><text class="h" x="1085.0" y="365.0" text-anchor="middle">Charts + PDF</text><text class="s" x="1085.0" y="384.0" text-anchor="middle">view or download</text>
+<path class="flow" d="M325 258V330" marker-end="url(#ar)"/>
+<path class="flow" d="M535 258V292H335V330" marker-end="url(#ar)"/>
+<path class="flow" d="M745 258V292H335V330" marker-end="url(#ar)"/>
+<path class="flow" d="M955 258V292H335V330" marker-end="url(#ar)"/>
+<path class="flow" d="M430 368H478" marker-end="url(#ar)"/>
+<path class="flow" d="M690 368H738" marker-end="url(#ar)"/>
+<path class="flow" d="M950 368H998" marker-end="url(#ar)"/>
+<text class="s" x="600" y="448" text-anchor="middle">Each agent scores -1 (bearish) to +1 (bullish). A failing agent is retried, then marked unavailable; the rest still finish.</text>
+</svg>
