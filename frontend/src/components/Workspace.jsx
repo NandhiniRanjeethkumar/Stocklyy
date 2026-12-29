@@ -230,6 +230,32 @@ export default function Workspace() {
   // MARKET DATA
 
   const [tickerInput, setTickerInput] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  useEffect(() => {
+    const q = (tickerInput || '').trim();
+    if (q.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000') +
+            '/api/market/suggest?q=' + encodeURIComponent(q)
+        );
+        if (res.ok) {
+          const data = await res.json();
+          setSuggestions(data.suggestions || []);
+        }
+      } catch (e) {
+        setSuggestions([]);
+      }
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [tickerInput]);
+
   const [searchResult, setSearchResult] = useState(null);
   const [fundamentalResult, setFundamentalResult] = useState(null);
   const [fundamentalLoading, setFundamentalLoading] = useState(false);
@@ -947,7 +973,7 @@ async function handleDirectHistoryDownload(task, format) {
     const repData = await apiRequest('/report/by-task/' + task.task_id, {}, token);
     const endpoint = format === 'md' ? '/api/report/markdown' : '/api/report/pdf';
     const ext = format === 'md' ? '.md' : '.pdf';
-    const resp = await fetch('http://localhost:8000' + endpoint, {
+    const resp = await fetch((import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000') + endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -979,7 +1005,7 @@ async function handleSupervisorReport() {
   setReportError('');
   setReportResult(null);
   try {
-    const data = await apiRequest(`/report/${encodeURIComponent(searchResult.ticker)}?period=${encodeURIComponent(period || '1y')}`, {}, token);
+    const data = await apiRequest(`/report/${encodeURIComponent(searchResult.ticker)}?period=${encodeURIComponent(searchResult?.period || searchResult?.requested_period || '1y')}`, {}, token);
     setReportResult(data);
     await fetchHistory();
   } catch (err) {
@@ -1425,40 +1451,17 @@ async function handleSupervisorReport() {
   // DASHBOARD
   // ====================================================
 
-  const tabs = [
-    {
-      id: 'search',
-      label: 'Market Search',
-      icon: Search,
-    },
-    {
-  id: 'fundamental',
-  label: 'Fundamental Analysis',
-  icon: Activity,
-},
-{ id: 'technical', label: 'Technical Analysis', icon: TrendingUp },
 
-        {
-      id: 'compare',
-      label: 'Compare',
-      icon: BarChart3,
-    },
+  const tabs = [
+    { id: 'search', label: 'Market Search', icon: Search },
+    { id: 'fundamental', label: 'Fundamental Analysis', icon: Activity },
+    { id: 'technical', label: 'Technical Analysis', icon: TrendingUp },
     { id: 'sentiment', label: 'News & Sentiment', icon: Sparkles },
     { id: 'risk', label: 'Risk Analysis', icon: ShieldAlert },
-
-
-    {
-      id: 'history',
-      label: 'Research History',
-      icon: History,
-    },
-    {
-      id: 'preferences',
-      label: 'Preferences',
-      icon: Settings,
-    },
     { id: 'report', label: 'AI Research Report', icon: FileText },
-
+    { id: 'compare', label: 'Compare', icon: BarChart3 },
+    { id: 'history', label: 'Research History', icon: History },
+    { id: 'preferences', label: 'Preferences', icon: Settings },
   ];
   const historicalData = searchResult?.chart_data || searchResult?.historical_data || [];
   const financialStatements = searchResult?.financial_statements || {};
@@ -1743,22 +1746,90 @@ const currentRecords = sortedHistoricalData.slice(
                 flexWrap: 'wrap',
               }}>
 
-                <input
-                  style={{
-                    ...styles.input,
-                    flex: '1 1 220px',
-                    fontFamily: 'monospace',
-                    textTransform: 'uppercase',
-                  }}
-                  placeholder="Example: INFY, RELIANCE, AAPL"
-                  value={tickerInput}
-                  onChange={e => setTickerInput(e.target.value)}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter') {
-                      handleStockSearch(tickerInput);
-                    }
-                  }}
-                />
+                <div style={{ position: 'relative', flex: '1 1 260px' }}>
+                  <input
+                    style={{
+                      ...styles.input,
+                      width: '100%',
+                    }}
+                    placeholder="Search by company name or ticker (e.g., Nvidia, Infosys, Apple, TCS.NS)"
+                    value={tickerInput}
+                    onFocus={() => setShowSuggestions(true)}
+                    onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
+                    onChange={e => {
+                      setTickerInput(e.target.value);
+                      setShowSuggestions(true);
+                    }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        setShowSuggestions(false);
+                        const chosen = suggestions.length > 0 ? suggestions[0].ticker : tickerInput;
+                        setTickerInput(chosen);
+                        handleStockSearch(chosen);
+                      }
+                    }}
+                  />
+                  {showSuggestions && suggestions.length > 0 && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '100%',
+                        left: 0,
+                        right: 0,
+                        marginTop: '6px',
+                        background: '#FFFFFF',
+                        border: '1px solid #CFE0FA',
+                        borderRadius: '12px',
+                        boxShadow: '0 12px 28px rgba(23, 52, 93, 0.14)',
+                        zIndex: 50,
+                        maxHeight: '280px',
+                        overflowY: 'auto',
+                      }}
+                    >
+                      {suggestions.map(item => (
+                        <div
+                          key={item.ticker}
+                          onMouseDown={() => {
+                            setTickerInput(item.ticker);
+                            setShowSuggestions(false);
+                            handleStockSearch(item.ticker);
+                          }}
+                          style={{
+                            padding: '10px 14px',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '10px',
+                            cursor: 'pointer',
+                            borderBottom: '1px solid #F1F5F9',
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#17345D' }}>
+                              {item.name}
+                            </div>
+                            <div style={{ fontSize: '11px', color: '#61748F' }}>
+                              {item.exchange}
+                            </div>
+                          </div>
+                          <span
+                            style={{
+                              padding: '3px 8px',
+                              borderRadius: '6px',
+                              background: '#EAF2FF',
+                              color: '#2167E8',
+                              fontSize: '11.5px',
+                              fontWeight: 800,
+                              fontFamily: 'monospace',
+                            }}
+                          >
+                            {item.ticker}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 <button
                   onClick={() => handleStockSearch(tickerInput)}

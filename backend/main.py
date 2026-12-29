@@ -130,7 +130,7 @@ def normalize_ticker(ticker: str, market: str) -> str:
     US:  AAPL -> AAPL
     """
 
-    ticker = ticker.strip().upper()
+    ticker = _resolve_company_to_ticker(ticker, market)
     market = market.strip().upper()
 
     if not ticker or not TICKER_PATTERN.fullmatch(ticker):
@@ -773,7 +773,7 @@ def remove_stock_from_named_watchlist(
             detail="Watchlist not found."
         )
 
-    ticker = ticker.strip().upper()
+    ticker = _resolve_company_to_ticker(ticker, market)
 
     stock_item = (
         db.query(models.SavedStock)
@@ -1030,7 +1030,7 @@ def remove_from_watchlist(
     current_user: models.User = Depends(auth.get_current_user),
     db: Session = Depends(database.get_db)
 ):
-    ticker = ticker.strip().upper()
+    ticker = _resolve_company_to_ticker(ticker, market)
 
     default_watchlist = (
         db.query(models.Watchlist)
@@ -2206,3 +2206,108 @@ def post_supervisor_markdown(payload: ReportExportRequest):
         media_type="text/markdown; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{tk}_Research_Report.md"'},
     )
+
+COMPANY_NAME_MAP = {
+    "NVIDIA": "NVDA", "NVIDIA CORPORATION": "NVDA",
+    "APPLE": "AAPL", "APPLE INC": "AAPL",
+    "MICROSOFT": "MSFT", "MICROSOFT CORPORATION": "MSFT",
+    "GOOGLE": "GOOGL", "ALPHABET": "GOOGL", "ALPHABET INC": "GOOGL",
+    "AMAZON": "AMZN", "AMAZON.COM": "AMZN",
+    "META": "META", "META PLATFORMS": "META", "FACEBOOK": "META",
+    "TESLA": "TSLA", "TESLA INC": "TSLA",
+    "NETFLIX": "NFLX", "AMD": "AMD", "INTEL": "INTC", "ORACLE": "ORCL", "ADOBE": "ADBE",
+    "INFOSYS": "INFY.NS", "INFOSYS LIMITED": "INFY.NS",
+    "TATA CONSULTANCY": "TCS.NS", "TATA CONSULTANCY SERVICES": "TCS.NS",
+    "RELIANCE": "RELIANCE.NS", "RELIANCE INDUSTRIES": "RELIANCE.NS",
+    "HDFC": "HDFCBANK.NS", "HDFC BANK": "HDFCBANK.NS",
+    "ICICI": "ICICIBANK.NS", "ICICI BANK": "ICICIBANK.NS",
+    "STATE BANK": "SBIN.NS", "STATE BANK OF INDIA": "SBIN.NS", "SBI": "SBIN.NS",
+    "BAJAJ FINANCE": "BAJFINANCE.NS",
+    "LARSEN": "LT.NS", "LARSEN & TOUBRO": "LT.NS",
+    "WIPRO": "WIPRO.NS", "TECH MAHINDRA": "TECHM.NS", "HCL": "HCLTECH.NS", "HCL TECHNOLOGIES": "HCLTECH.NS",
+    "BHARTI AIRTEL": "BHARTIARTL.NS", "AIRTEL": "BHARTIARTL.NS",
+    "ITC": "ITC.NS", "TATA MOTORS": "TATAMOTORS.NS", "TATA STEEL": "TATASTEEL.NS",
+}
+
+def _resolve_company_to_ticker(query: str, market: str = "ALL") -> str:
+    q = query.strip()
+    if not q:
+        return q
+    up = q.upper().rstrip(".")
+    if up in COMPANY_NAME_MAP:
+        return COMPANY_NAME_MAP[up]
+    try:
+        s_obj = yf.Search(q, max_results=6)
+        quotes = getattr(s_obj, "quotes", None) or []
+        for item in quotes:
+            sym = str(item.get("symbol", "")).upper()
+            if not sym:
+                continue
+            if market == "NSE" and sym.endswith((".NS", ".BO")):
+                return sym
+            if market == "US" and not sym.endswith((".NS", ".BO")):
+                return sym
+        if quotes and quotes[0].get("symbol"):
+            return str(quotes[0]["symbol"]).upper()
+    except Exception:
+        pass
+    return up
+@app.get("/api/market/suggest")
+def suggest_stocks(q: str = "", market: str = "ALL"):
+    query = q.strip()
+    if len(query) < 2:
+        return {"suggestions": []}
+    results = []
+    seen = set()
+    try:
+        search_obj = yf.Search(query, max_results=10)
+        for item in (getattr(search_obj, "quotes", None) or []):
+            sym = str(item.get("symbol", "")).upper()
+            qtype = str(item.get("quoteType", "")).upper()
+            if not sym or qtype not in ("EQUITY", "ETF", "INDEX", ""):
+                continue
+            if market == "NSE" and not sym.endswith((".NS", ".BO")):
+                continue
+            if market == "US" and sym.endswith((".NS", ".BO")):
+                continue
+            if sym not in seen:
+                seen.add(sym)
+                results.append({
+                    "ticker": sym,
+                    "name": item.get("shortname") or item.get("longname") or sym,
+                    "exchange": item.get("exchDisp") or item.get("exchange") or ("NSE" if sym.endswith(".NS") else "US"),
+                })
+    except Exception:
+        pass
+
+    fallback = [
+        {"ticker": "TCS.NS", "name": "Tata Consultancy Services Limited", "exchange": "NSE"},
+        {"ticker": "INFY.NS", "name": "Infosys Limited", "exchange": "NSE"},
+        {"ticker": "RELIANCE.NS", "name": "Reliance Industries Limited", "exchange": "NSE"},
+        {"ticker": "HDFCBANK.NS", "name": "HDFC Bank Limited", "exchange": "NSE"},
+        {"ticker": "ICICIBANK.NS", "name": "ICICI Bank Limited", "exchange": "NSE"},
+        {"ticker": "SBIN.NS", "name": "State Bank of India", "exchange": "NSE"},
+        {"ticker": "BAJFINANCE.NS", "name": "Bajaj Finance Limited", "exchange": "NSE"},
+        {"ticker": "LT.NS", "name": "Larsen & Toubro Limited", "exchange": "NSE"},
+        {"ticker": "WIPRO.NS", "name": "Wipro Limited", "exchange": "NSE"},
+        {"ticker": "AAPL", "name": "Apple Inc.", "exchange": "NASDAQ"},
+        {"ticker": "MSFT", "name": "Microsoft Corporation", "exchange": "NASDAQ"},
+        {"ticker": "NVDA", "name": "NVIDIA Corporation", "exchange": "NASDAQ"},
+        {"ticker": "GOOGL", "name": "Alphabet Inc.", "exchange": "NASDAQ"},
+        {"ticker": "AMZN", "name": "Amazon.com, Inc.", "exchange": "NASDAQ"},
+        {"ticker": "META", "name": "Meta Platforms, Inc.", "exchange": "NASDAQ"},
+        {"ticker": "TSLA", "name": "Tesla, Inc.", "exchange": "NASDAQ"},
+    ]
+    ql = query.lower()
+    for fb in fallback:
+        if fb["ticker"] in seen:
+            continue
+        if market == "NSE" and not fb["ticker"].endswith(".NS"):
+            continue
+        if market == "US" and fb["ticker"].endswith(".NS"):
+            continue
+        if ql in fb["ticker"].lower() or ql in fb["name"].lower():
+            seen.add(fb["ticker"])
+            results.append(fb)
+
+    return {"suggestions": results[:8]}

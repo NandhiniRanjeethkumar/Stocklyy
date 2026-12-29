@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   ResponsiveContainer, ComposedChart, LineChart, BarChart,
   Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Cell,
@@ -79,7 +79,7 @@ export default function SupervisorReport({ data, loading, error, onRefresh, toke
     const endpoint = format === 'md' ? '/api/report/markdown' : '/api/report/pdf';
     const ext = format === 'md' ? '.md' : '.pdf';
     try {
-      const resp = await fetch('http://localhost:8000' + endpoint, {
+      const resp = await fetch((import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000') + endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
