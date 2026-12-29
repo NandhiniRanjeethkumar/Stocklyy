@@ -1,7 +1,7 @@
-*.joblib 
+*.joblib
 .env
-.env
-
 __pycache__/
 *.py[cod]
-
+node_modules/
+frontend/node_modules/
+venv/

@@ -21,12 +21,16 @@ from sqlalchemy.orm import Session
 from starlette.config import Config
 from starlette.middleware.sessions import SessionMiddleware
 import yfinance as yf
+import json
 
 from agents import FundamentalAnalysisAgent
 from agents.technical_agent import TechnicalAnalysisAgent
 from agents.news_sentiment_agent import NewsSentimentAgent
 from agents.risk_analysis_agent import RiskAnalysisAgent
 from agents.supervisor_agent import SupervisorAgent
+
+from fastapi import Body, HTTPException, Response
+from agents.report_generator import build_report_payload, render_report_pdf
 
 from database import engine, get_db
 import models
@@ -70,12 +74,15 @@ gb_clf_model = _safe_joblib_load(CLF_ARTIFACT_DIR / "nse_gb_clf_model.joblib")
 clf_scaler = _safe_joblib_load(CLF_ARTIFACT_DIR / "nse_clf_scaler.joblib")
 clf_features = _safe_joblib_load(CLF_ARTIFACT_DIR / "nse_clf_features.joblib", [])
 
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8001").rstrip("/")
+
 app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY", "your_super_secret_key"))
 
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[FRONTEND_URL, "http://localhost:5173", "http://127.0.0.1:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -190,7 +197,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 
 @app.get("/auth/google/login")
 async def google_login(request: Request):
-    redirect_uri = "http://localhost:8001/auth/google/callback"
+    redirect_uri = f"{BACKEND_URL}/auth/google/callback"
     return await oauth.google.authorize_redirect(request, redirect_uri)
 
 
@@ -214,8 +221,7 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
         db.refresh(user)
 
     access_token = create_access_token(data={"sub": email})
-    return RedirectResponse(url=f"http://localhost:5173/research?token={access_token}")
-
+    return RedirectResponse(url=f"{FRONTEND_URL}/research?token={access_token}")
 
 def process_research_task(task_id: int, db: Session):
     task = db.query(models.ResearchTask).filter(models.ResearchTask.id == task_id).first()
@@ -876,10 +882,47 @@ supervisor_agent = SupervisorAgent(
 )
 
 
+from fastapi import Body, Depends, HTTPException, Response
+from pydantic import BaseModel
+from agents.report_generator import build_report_payload, render_report_pdf
+
+
 class OrchestrateRequest(BaseModel):
     ticker: str
     market: str | None = "NSE"
     requested_agents: list[str] | None = None
+
+
+class OrchestrateReportRequest(BaseModel):
+    ticker: str
+    market: str | None = "NSE"
+    supervisor_result: dict
+    selected_sections: list[str] | None = None
+    prior_reports: list[dict] | None = None
+
+
+from agents.report_generator import (
+    build_report_payload,
+    render_report_markdown,
+    render_report_pdf,
+)
+
+def _save_report_to_db(db: Session, user_id: int, report_data: dict) -> models.SavedReport:
+    safe_data = sanitize_for_json(report_data)
+    narrative = safe_data.get("narrative") or {}
+    saved_report = models.SavedReport(
+        user_id=user_id,
+        ticker=safe_data["ticker"],
+        market=safe_data["market"],
+        stance=narrative.get("label"),
+        confidence=narrative.get("confidence"),
+        report_ready=bool(safe_data.get("report_ready")),
+        report_json=json.dumps(safe_data),
+    )
+    db.add(saved_report)
+    db.commit()
+    db.refresh(saved_report)
+    return saved_report
 
 
 @app.post("/orchestrate/run")
@@ -896,8 +939,142 @@ def run_supervisor(payload: OrchestrateRequest, current_user=Depends(get_current
             "progress": state.get("task_progress"),
             "validation": state.get("validation_report"),
             "errors": state.get("errors"),
+            "retry_counts": state.get("retry_counts") or {},
+            "conflicts": state.get("conflicts") or [],
+            "report_ready": bool(state.get("report_ready")),
+            "supervisor_prediction": state.get("supervisor_prediction"),
             "outputs": state.get("agent_outputs"),
-            "output_table": state.get("output_table")
+            "output_table": state.get("output_table"),
         })
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Failed supervisor orchestration: {str(e)}")
+
+
+@app.post("/orchestrate/report")
+def orchestrate_report(
+    payload: OrchestrateReportRequest = Body(...),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    supervisor_result = payload.supervisor_result or {}
+    if not supervisor_result.get("report_ready"):
+        raise HTTPException(
+            status_code=400,
+            detail="Report is not ready; complete requested agents first.",
+        )
+
+    market = (payload.market or "NSE").upper()
+    ticker = payload.ticker.upper()
+    report_data = build_report_payload(
+        ticker=ticker,
+        market=market,
+        supervisor_result=supervisor_result,
+        selected_sections=payload.selected_sections,
+        prior_reports=payload.prior_reports,
+    )
+    _save_report_to_db(db, current_user.id, report_data)
+
+    try:
+        pdf_bytes = render_report_pdf(report_data)
+    except ImportError:
+        raise HTTPException(
+            status_code=500,
+            detail="Install reportlab (`pip install reportlab`) for PDF export.",
+        )
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="report_{ticker}_{market}.pdf"'
+        },
+    )
+
+
+@app.post("/orchestrate/report/preview")
+def orchestrate_report_preview(
+    payload: OrchestrateReportRequest = Body(...),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    supervisor_result = payload.supervisor_result or {}
+    if not supervisor_result.get("report_ready"):
+        raise HTTPException(
+            status_code=400,
+            detail="Report is not ready; complete requested agents first.",
+        )
+
+    market = (payload.market or "NSE").upper()
+    ticker = payload.ticker.upper()
+    report_data = sanitize_for_json(
+        build_report_payload(
+            ticker=ticker,
+            market=market,
+            supervisor_result=supervisor_result,
+            selected_sections=payload.selected_sections,
+            prior_reports=payload.prior_reports,
+        )
+    )
+    _save_report_to_db(db, current_user.id, report_data)
+    return report_data
+
+
+@app.post("/orchestrate/report/markdown")
+def orchestrate_report_markdown(
+    payload: OrchestrateReportRequest = Body(...),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    supervisor_result = payload.supervisor_result or {}
+    if not supervisor_result.get("report_ready"):
+        raise HTTPException(
+            status_code=400,
+            detail="Report is not ready; complete requested agents first.",
+        )
+
+    market = (payload.market or "NSE").upper()
+    ticker = payload.ticker.upper()
+    report_data = build_report_payload(
+        ticker=ticker,
+        market=market,
+        supervisor_result=supervisor_result,
+        selected_sections=payload.selected_sections,
+        prior_reports=payload.prior_reports,
+    )
+    _save_report_to_db(db, current_user.id, report_data)
+
+    md_text = render_report_markdown(report_data)
+
+    return Response(
+        content=md_text,
+        media_type="text/markdown; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="report_{ticker}_{market}.md"'
+        },
+    )
+
+
+@app.get("/reports/history")
+def get_report_history(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    rows = (
+        db.query(models.SavedReport)
+        .filter(models.SavedReport.user_id == current_user.id)
+        .order_by(models.SavedReport.created_at.desc())
+        .limit(30)
+        .all()
+    )
+    return [
+        {
+            "id": r.id,
+            "ticker": r.ticker,
+            "market": r.market,
+            "stance": r.stance,
+            "confidence": r.confidence,
+            "report_ready": r.report_ready,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in rows
+    ]

@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "main.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{frontend/**,notebooks/*.ipynb,test_module/**}"
+    }
+  }
+}

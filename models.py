@@ -1,8 +1,9 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey, Text
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from database import Base
+
 
 class User(Base):
     __tablename__ = "users"
@@ -65,3 +66,17 @@ class UserPreferences(Base):
 
     user = relationship("User", backref="preferences")
 
+class SavedReport(Base):
+    __tablename__ = "saved_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    ticker = Column(String, index=True, nullable=False)
+    market = Column(String, nullable=False)
+    stance = Column(String, nullable=True)          # e.g., "Bullish / Upward"
+    confidence = Column(String, nullable=True)      # e.g., "76.1%"
+    report_ready = Column(Boolean, default=True)
+    report_json = Column(Text, nullable=False)      # Full JSON payload from build_report_payload()
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", backref="saved_reports")

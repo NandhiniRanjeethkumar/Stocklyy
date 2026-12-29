@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8001';
+
 export default function Preferences() {
   const [market, setMarket] = useState('NASDAQ');
   const [period, setPeriod] = useState('1y');
@@ -8,7 +10,7 @@ export default function Preferences() {
   const token = localStorage.getItem('token');
 
   useEffect(() => {
-    fetch('http://localhost:8001/preferences', {
+    fetch(`${API_BASE}/preferences`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then(res => res.json())
@@ -24,7 +26,7 @@ export default function Preferences() {
     setMessage('');
 
     try {
-      const response = await fetch('http://localhost:8001/preferences', {
+      const response = await fetch(`${API_BASE}/preferences`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

@@ -1,20 +1,16 @@
 from datetime import datetime, timezone
-import os
 import numpy as np
 import pandas as pd
 import yfinance as yf
 
 
-DEFAULT_DATA_DIR = r"C:\Users\sanst_5a1e4f1\Downloads\archive (2)"
-
-
 class TechnicalAnalysisAgent:
-    """Technical Analysis Agent covering all Section 4 features."""
+    """Technical Analysis Agent covering all Section 4 features (yfinance-primary)."""
 
     def __init__(
         self,
         name: str = "TechnicalAnalysisAgent",
-        data_dir: str = DEFAULT_DATA_DIR,
+        data_dir: str | None = None,
     ):
         self.name = name
         self.data_dir = data_dir
@@ -48,42 +44,12 @@ class TechnicalAnalysisAgent:
         return round(f, digits)
 
     def _load_price_df(self, symbol: str, market: str | None) -> tuple[pd.DataFrame, str]:
-        if os.path.isdir(self.data_dir):
-            direct_file = os.path.join(self.data_dir, f"Stock_{symbol}.xlsx")
-            if os.path.isfile(direct_file):
-                df = pd.read_excel(direct_file)
-                source_ref = f"Static Dataset ({os.path.basename(direct_file)})"
-            else:
-                frames = []
-                for fname in sorted(os.listdir(self.data_dir)):
-                    if fname.endswith(".xlsx") and not fname.startswith("Index_"):
-                        fpath = os.path.join(self.data_dir, fname)
-                        try:
-                            temp = pd.read_excel(fpath)
-                            sym_col = "Symbol" if "Symbol" in temp.columns else ("Ticker" if "Ticker" in temp.columns else None)
-                            if sym_col:
-                                matched = temp[temp[sym_col].astype(str).str.strip().str.upper() == symbol]
-                                if not matched.empty:
-                                    frames.append(matched)
-                        except Exception:
-                            continue
-                if frames:
-                    df = pd.concat(frames, ignore_index=True)
-                    source_ref = f"Static Dataset ({symbol})"
-                else:
-                    df = pd.DataFrame()
-                    source_ref = ""
-        else:
-            df = pd.DataFrame()
-            source_ref = ""
-
-        if df.empty:
-            yf_sym = self.format_yf_symbol(symbol, market)
-            hist = yf.Ticker(yf_sym).history(period="1y", interval="1d")
-            if hist is None or hist.empty:
-                raise ValueError(f"No historical price data available for '{symbol}'.")
-            df = hist.reset_index()
-            source_ref = f"Yahoo Finance ({yf_sym})"
+        yf_sym = self.format_yf_symbol(symbol, market)
+        hist = yf.Ticker(yf_sym).history(period="1y", interval="1d")
+        if hist is None or hist.empty:
+            raise ValueError(f"No historical price data available on Yahoo Finance for '{yf_sym}'.")
+        df = hist.reset_index()
+        source_ref = f"Yahoo Finance ({yf_sym})"
 
         df.columns = [str(c).strip() for c in df.columns]
         if "Date" in df.columns:

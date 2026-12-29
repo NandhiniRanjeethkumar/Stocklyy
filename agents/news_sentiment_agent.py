@@ -1,6 +1,5 @@
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-import os
 from pathlib import Path
 import re
 from urllib.parse import quote_plus
@@ -12,12 +11,11 @@ import pandas as pd
 import yfinance as yf
 
 
-DEFAULT_DATA_DIR = r"C:\Users\sanst_5a1e4f1\Downloads\archive (2)"
 DEFAULT_ARTIFACT_DIR = Path(__file__).resolve().parent.parent / "notebooks" / "artifacts"
 
 
 class NewsSentimentAgent:
-    """Module 5: News and Sentiment Analysis Agent (no LLM; static dataset + Gradient Boosting model)."""
+    """Module 5: News and Sentiment Analysis Agent (yfinance + Google News RSS + Gradient Boosting model)."""
 
     POSITIVE_KEYWORDS = {
         "beat", "beats", "surge", "surges", "growth", "profit", "profits", "gain", "gains",
@@ -71,7 +69,7 @@ class NewsSentimentAgent:
     def __init__(
         self,
         name: str = "NewsSentimentAgent",
-        data_dir: str = DEFAULT_DATA_DIR,
+        data_dir: str | None = None,
         artifact_dir: Path = DEFAULT_ARTIFACT_DIR,
         gb_model=None,
         gb_scaler=None,
@@ -114,71 +112,47 @@ class NewsSentimentAgent:
             return f"{symbol}.BO"
         return symbol
 
-    def _get_static_market_context(self, symbol: str) -> dict:
-        """Reads static Excel context using the same convention as Technical/Fundamental agents."""
+    def _get_yf_market_context(self, yf_sym: str) -> dict:
+        """Reads 3-month market context directly from yfinance."""
         ctx = {
             "has_static_data": False,
             "static_rows": 0,
             "ret_20d_pct": 0.0,
             "vol_20d_pct": 0.0,
             "latest_row": None,
+            "hist_df": pd.DataFrame(),
         }
-        if not os.path.isdir(self.data_dir):
+        try:
+            hist = yf.Ticker(yf_sym).history(period="3mo", interval="1d")
+            if hist is None or hist.empty:
+                return ctx
+            df = hist.copy().reset_index()
+            df.columns = [str(c).strip() for c in df.columns]
+            if "Date" in df.columns:
+                df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
+                df = df.dropna(subset=["Date"]).sort_values("Date").reset_index(drop=True)
+
+            closes = pd.to_numeric(df.get("Close"), errors="coerce").dropna() if "Close" in df.columns else pd.Series(dtype=float)
+            ret_20d = 0.0
+            vol_20d = 0.0
+            if len(closes) >= 20 and float(closes.iloc[-20]) != 0:
+                ret_20d = round(((float(closes.iloc[-1]) / float(closes.iloc[-20])) - 1.0) * 100.0, 2)
+            if len(closes) >= 2:
+                rets = closes.pct_change().dropna().tail(20)
+                if not rets.empty:
+                    vol_20d = round(float(rets.std() * np.sqrt(252) * 100.0), 2)
+
+            return {
+                "has_static_data": False,
+                "static_rows": int(len(df)),
+                "ret_20d_pct": ret_20d,
+                "vol_20d_pct": vol_20d,
+                "latest_row": df.iloc[-1].to_dict() if not df.empty else None,
+                "hist_df": df,
+            }
+        except Exception as exc:
+            print(f"yfinance market context warning for {yf_sym}: {exc}")
             return ctx
-
-        df = pd.DataFrame()
-        direct_file = os.path.join(self.data_dir, f"Stock_{symbol}.xlsx")
-        if os.path.isfile(direct_file):
-            try:
-                df = pd.read_excel(direct_file)
-            except Exception:
-                df = pd.DataFrame()
-        else:
-            frames = []
-            for fname in sorted(os.listdir(self.data_dir)):
-                if fname.endswith(".xlsx") and not fname.startswith("Index_"):
-                    fpath = os.path.join(self.data_dir, fname)
-                    try:
-                        temp = pd.read_excel(fpath)
-                        sym_col = "Symbol" if "Symbol" in temp.columns else ("Ticker" if "Ticker" in temp.columns else None)
-                        if sym_col:
-                            matched = temp[temp[sym_col].astype(str).str.strip().str.upper() == symbol]
-                            if not matched.empty:
-                                frames.append(matched)
-                    except Exception:
-                        continue
-            if frames:
-                df = pd.concat(frames, ignore_index=True)
-
-        if df.empty:
-            return ctx
-
-        df.columns = [str(c).strip() for c in df.columns]
-        if "Date" in df.columns:
-            df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
-            df = df.dropna(subset=["Date"]).sort_values("Date").reset_index(drop=True)
-
-        close_col = "Close" if "Close" in df.columns else next((c for c in df.columns if c.lower() == "close"), None)
-        closes = pd.to_numeric(df[close_col], errors="coerce").dropna() if close_col else pd.Series(dtype=float)
-
-        ret_20d = 0.0
-        vol_20d = 0.0
-        if len(closes) >= 20 and float(closes.iloc[-20]) != 0:
-            ret_20d = round(((float(closes.iloc[-1]) / float(closes.iloc[-20])) - 1.0) * 100.0, 2)
-        if len(closes) >= 2:
-            rets = closes.pct_change().dropna().tail(20)
-            if not rets.empty:
-                vol_20d = round(float(rets.std() * np.sqrt(252) * 100.0), 2)
-
-        latest_dict = df.iloc[-1].to_dict() if not df.empty else None
-
-        return {
-            "has_static_data": True,
-            "static_rows": int(len(df)),
-            "ret_20d_pct": ret_20d,
-            "vol_20d_pct": vol_20d,
-            "latest_row": latest_dict,
-        }
 
     @classmethod
     def _classify_sentiment(cls, text: str) -> tuple[str, float, list[str]]:
@@ -209,7 +183,6 @@ class NewsSentimentAgent:
 
     @classmethod
     def _identify_key_categories(cls, articles: list[dict]) -> dict:
-        """Explicitly identifies earnings announcements, acquisitions, and regulatory developments."""
         earnings_kw = (
             "earnings", "quarter", "q1", "q2", "q3", "q4", "fy", "revenue",
             "net income", "profit", "eps", "guidance", "results", "dividend", "margin",
@@ -299,13 +272,11 @@ class NewsSentimentAgent:
 
     def _score_with_gb_model_or_rules(
         self,
-        yf_sym: str,
         total: int,
         pos_count: int,
         neg_count: int,
-        static_ctx: dict,
+        market_ctx: dict,
     ) -> tuple[str, float, str, float | None]:
-        """Uses nse_gb_clf_model.joblib + nse_clf_features.joblib when available; falls back to rule scoring."""
         rule_net = round((pos_count - neg_count) / total, 2) if total > 0 else 0.0
         if pos_count > neg_count and rule_net >= 0.15:
             rule_sentiment = "Positive"
@@ -316,13 +287,9 @@ class NewsSentimentAgent:
 
         if self.gb_model is not None and self.gb_scaler is not None and self.gb_features:
             try:
-                df_feat = pd.DataFrame()
-                hist = yf.Ticker(yf_sym).history(period="3mo", interval="1d")
-                if hist is not None and not hist.empty:
-                    df_feat = hist.copy().reset_index()
-                    df_feat.columns = [str(c).strip() for c in df_feat.columns]
+                df_feat = market_ctx.get("hist_df", pd.DataFrame())
+                latest_row = market_ctx.get("latest_row") or {}
 
-                latest_row = static_ctx.get("latest_row") or {}
                 open_s = pd.to_numeric(df_feat.get("Open"), errors="coerce") if not df_feat.empty else pd.Series(dtype=float)
                 high_s = pd.to_numeric(df_feat.get("High"), errors="coerce") if not df_feat.empty else pd.Series(dtype=float)
                 low_s = pd.to_numeric(df_feat.get("Low"), errors="coerce") if not df_feat.empty else pd.Series(dtype=float)
@@ -375,11 +342,11 @@ class NewsSentimentAgent:
                 else:
                     sentiment = "Neutral"
 
-                return sentiment, blended_score, "Gradient Boosting + News Rules", round(prob_up * 100.0, 2)
+                return sentiment, blended_score, "Gradient Boosting + News Rules (yfinance)", round(prob_up * 100.0, 2)
             except Exception as exc:
                 print(f"Gradient Boosting scoring fallback warning: {exc}")
 
-        return rule_sentiment, rule_net, "Rule-Based + Static Dataset Context", None
+        return rule_sentiment, rule_net, "Rule-Based + Yahoo Finance Context", None
 
     @staticmethod
     def _build_deterministic_summaries(
@@ -393,14 +360,13 @@ class NewsSentimentAgent:
         announcements_count: int,
         corporate_events: list[dict],
         event_breakdown: dict,
-        static_ctx: dict,
+        market_ctx: dict,
         gb_prob_up_pct: float | None,
     ) -> tuple[str, str]:
-        """Extractive/structured summary without LLMs (synthesizes event categories & key takeaways)."""
-        static_note = (
-            f" Static dataset has {static_ctx['static_rows']} records (20D return: {static_ctx['ret_20d_pct']:+.2f}%, "
-            f"annualized vol: {static_ctx['vol_20d_pct']:.2f}%)."
-            if static_ctx.get("has_static_data")
+        mkt_note = (
+            f" Yahoo Finance 3M context: {market_ctx['static_rows']} sessions (20D return: {market_ctx['ret_20d_pct']:+.2f}%, "
+            f"annualized vol: {market_ctx['vol_20d_pct']:.2f}%)."
+            if market_ctx.get("static_rows", 0) > 0
             else ""
         )
         gb_note = f" Gradient Boosting upward probability: {gb_prob_up_pct:.2f}%." if gb_prob_up_pct is not None else ""
@@ -409,10 +375,10 @@ class NewsSentimentAgent:
             exec_sum = (
                 f"Across {total} retrieved news items for {company_name} ({symbol}), overall sentiment is {overall_sentiment} "
                 f"({pos_count} Positive, {neu_count} Neutral, {neg_count} Negative) with {announcements_count} formal announcement(s) "
-                f"and {len(corporate_events)} corporate event(s).{gb_note}{static_note}"
+                f"and {len(corporate_events)} corporate event(s).{gb_note}{mkt_note}"
             )
         else:
-            exec_sum = f"No recent financial news items were retrieved for {company_name} ({symbol}).{gb_note}{static_note}"
+            exec_sum = f"No recent financial news items were retrieved for {company_name} ({symbol}).{gb_note}{mkt_note}"
 
         if corporate_events:
             cat_parts = [f"{cat} ({cnt})" for cat, cnt in event_breakdown.items()]
@@ -536,7 +502,7 @@ class NewsSentimentAgent:
         symbol = self.normalize_symbol(raw_ticker)
         mkt = (market or "NSE").strip().upper()
         yf_sym = self.format_yf_symbol(symbol, mkt)
-        static_ctx = self._get_static_market_context(symbol)
+        market_ctx = self._get_yf_market_context(yf_sym)
 
         yf_items, company_name = self._fetch_yf_news(yf_sym)
         search_term = f"{company_name} {symbol} stock news" if company_name != yf_sym else f"{symbol} {mkt} stock news"
@@ -630,11 +596,10 @@ class NewsSentimentAgent:
 
         total = len(enriched_articles)
         overall_sentiment, net_score, scoring_engine, gb_prob_up_pct = self._score_with_gb_model_or_rules(
-            yf_sym=yf_sym,
             total=total,
             pos_count=pos_count,
             neg_count=neg_count,
-            static_ctx=static_ctx,
+            market_ctx=market_ctx,
         )
 
         if pos_count > 0 and neg_count > 0:
@@ -656,7 +621,7 @@ class NewsSentimentAgent:
             cat = ev["category"]
             event_breakdown[cat] = event_breakdown.get(cat, 0) + 1
 
-        clean_static_ctx = {k: v for k, v in static_ctx.items() if k != "latest_row"}
+        clean_ctx = {k: v for k, v in market_ctx.items() if k not in ("latest_row", "hist_df")}
 
         executive_summary, corporate_events_summary = self._build_deterministic_summaries(
             symbol=symbol,
@@ -669,13 +634,11 @@ class NewsSentimentAgent:
             announcements_count=len(announcements),
             corporate_events=corporate_events,
             event_breakdown=event_breakdown,
-            static_ctx=clean_static_ctx,
+            market_ctx=clean_ctx,
             gb_prob_up_pct=gb_prob_up_pct,
         )
 
         sources_used = sorted({a["feed_source"] for a in enriched_articles}) or ["Yahoo Finance", "Google News RSS"]
-        if clean_static_ctx.get("has_static_data"):
-            sources_used.append(f"Static Dataset ({os.path.basename(self.data_dir)})")
 
         return {
             "agent": self.name,
@@ -695,7 +658,7 @@ class NewsSentimentAgent:
                 "neutral_pct": round((neu_count / total) * 100, 1) if total else 0.0,
                 "negative_pct": round((neg_count / total) * 100, 1) if total else 0.0,
             },
-            "static_dataset_context": clean_static_ctx,
+            "static_dataset_context": clean_ctx,
             "executive_summary": executive_summary,
             "corporate_events_summary": corporate_events_summary,
             "event_breakdown": event_breakdown,

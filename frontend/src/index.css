@@ -10,6 +10,8 @@
   --text-faint: #64748b;
   --brand-primary: #4f46e5;
   --brand-primary-hover: #4338ca;
+  --sidebar-top: #4f46e5;
+  --sidebar-bottom: #4338ca;
   --brand-soft: #eef2ff;
   --accent-mint: #059669;
   --accent-mint-soft: #ecfdf5;
@@ -23,12 +25,14 @@
   --bg-surface: #111827;
   --bg-subtle: #182234;
   --border-soft: #263248;
-  --text-main: #f1f5f9;
+  --text-main: #f8fafc;
   --text-muted: #cbd5e1;
   --text-faint: #94a3b8;
   --brand-primary: #818cf8;
   --brand-primary-hover: #6366f1;
-  --brand-soft: rgba(99, 102, 241, 0.16);
+  --sidebar-top: #1e1b4b;
+  --sidebar-bottom: #0f172a;
+  --brand-soft: rgba(99, 102, 241, 0.18);
   --accent-mint: #34d399;
   --accent-mint-soft: rgba(16, 185, 129, 0.15);
   --accent-amber: #fbbf24;
@@ -59,9 +63,77 @@ body {
 [data-theme="dark"] body {
   background-image:
     radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.08), transparent 36%),
-    radial-gradient(circle at 12% 85%, rgba(99, 102, 241, 0.14), transparent 42%),
+    radial-gradient(circle at 12% 85%, rgba(99, 102, 241, 0.16), transparent 42%),
     linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+}
+
+/* Auth Screen Gradient Background with Grid on Top */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background-color: #312e81;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    radial-gradient(circle at 20% 20%, rgba(129, 140, 248, 0.45), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.2), transparent 45%),
+    linear-gradient(135deg, #312e81 0%, #4338ca 50%, #3730a3 100%);
+  background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%, 100% 100%;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 2rem;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.4);
+  color: var(--text-main);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  background: var(--bg-subtle);
+  padding: 0.3rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  margin-bottom: 1.5rem;
+}
+
+.auth-tab-btn {
+  padding: 0.6rem;
+  border: none;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+}
+
+.auth-tab-btn.active {
+  background: var(--brand-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.auth-input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-size: 0.92rem;
 }
 
 input:focus,

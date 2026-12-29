@@ -1,16 +1,11 @@
 from datetime import datetime, timezone
-import os
-import re
 import numpy as np
 import pandas as pd
 import yfinance as yf
 
 
-DEFAULT_DATA_DIR = r"C:\Users\sanst_5a1e4f1\Downloads\archive (2)"
-
-
 class RiskAnalysisAgent:
-    """Module 6: Risk Analysis Agent covering all 7 specification features (no LLM)."""
+    """Module 6: Risk Analysis Agent covering all 7 specification features (yfinance-primary)."""
 
     SECTOR_RISK_MAP = {
         "IT": "Exposed to global enterprise tech spending cycles, currency (USD/INR) fluctuations, and client visa/outsourcing policy shifts.",
@@ -29,7 +24,7 @@ class RiskAnalysisAgent:
     def __init__(
         self,
         name: str = "RiskAnalysisAgent",
-        data_dir: str = DEFAULT_DATA_DIR,
+        data_dir: str | None = None,
         gb_model=None,
         gb_scaler=None,
         gb_features=None,
@@ -60,48 +55,15 @@ class RiskAnalysisAgent:
         return symbol
 
     def _load_price_history(self, symbol: str, yf_sym: str) -> tuple[pd.DataFrame, str, dict]:
-        """Loads static dataset first, supplementing/falling back to live yfinance OHLCV."""
+        """Loads 1-year OHLCV and metadata directly from Yahoo Finance."""
         meta = {
             "source": "None",
-            "static_rows": 0,
             "live_rows": 0,
             "sector": "Unknown",
             "industry": "Unknown",
             "company_name": symbol,
             "info": {},
         }
-
-        df_static = pd.DataFrame()
-        if os.path.isdir(self.data_dir):
-            direct_file = os.path.join(self.data_dir, f"Stock_{symbol}.xlsx")
-            if os.path.isfile(direct_file):
-                try:
-                    df_static = pd.read_excel(direct_file)
-                except Exception:
-                    df_static = pd.DataFrame()
-            else:
-                frames = []
-                for fname in sorted(os.listdir(self.data_dir)):
-                    if fname.endswith(".xlsx") and not fname.startswith("Index_"):
-                        fpath = os.path.join(self.data_dir, fname)
-                        try:
-                            temp = pd.read_excel(fpath)
-                            sym_col = "Symbol" if "Symbol" in temp.columns else ("Ticker" if "Ticker" in temp.columns else None)
-                            if sym_col:
-                                matched = temp[temp[sym_col].astype(str).str.strip().str.upper() == symbol]
-                                if not matched.empty:
-                                    frames.append(matched)
-                        except Exception:
-                            continue
-                if frames:
-                    df_static = pd.concat(frames, ignore_index=True)
-
-        if not df_static.empty:
-            df_static.columns = [str(c).strip() for c in df_static.columns]
-            if "Date" in df_static.columns:
-                df_static["Date"] = pd.to_datetime(df_static["Date"], errors="coerce")
-                df_static = df_static.dropna(subset=["Date"]).sort_values("Date").reset_index(drop=True)
-            meta["static_rows"] = int(len(df_static))
 
         df_live = pd.DataFrame()
         try:
@@ -126,15 +88,9 @@ class RiskAnalysisAgent:
         except Exception as exc:
             print(f"RiskAnalysisAgent yfinance warning for {yf_sym}: {exc}")
 
-        if not df_static.empty and len(df_static) >= 30:
-            meta["source"] = f"Static Dataset ({os.path.basename(self.data_dir)})" + (" + Live Metadata" if meta["live_rows"] > 0 else "")
-            return df_static, meta["source"], meta
         if not df_live.empty:
-            meta["source"] = "Live Market Feed (Yahoo Finance)"
+            meta["source"] = f"Yahoo Finance ({yf_sym})"
             return df_live, meta["source"], meta
-        if not df_static.empty:
-            meta["source"] = f"Static Dataset ({os.path.basename(self.data_dir)})"
-            return df_static, meta["source"], meta
 
         return pd.DataFrame(), "Unavailable", meta
 
@@ -290,7 +246,6 @@ class RiskAnalysisAgent:
         risks = []
         info = meta.get("info") or {}
 
-        # 1. Financial / balance-sheet / profitability checks (from Fundamental agent or yfinance info)
         debt_to_eq = info.get("debtToEquity")
         profit_margin = info.get("profitMargins")
         roe = info.get("returnOnEquity")
@@ -324,7 +279,6 @@ class RiskAnalysisAgent:
                 "detail": f"Rich trailing P/E multiple ({pe_ratio:.1f}x) creates downside sensitivity if earnings growth slows.",
             })
 
-        # Also inspect Fundamental Agent payload if supplied
         if isinstance(fundamental_data, dict):
             fund_text = str(fundamental_data).lower()
             if any(k in fund_text for k in ("weak", "declining", "loss", "high debt", "negative cash")):
@@ -334,7 +288,6 @@ class RiskAnalysisAgent:
                     "detail": "Fundamental analysis flagged weak profitability, cash-flow, or leverage indicators in company financials.",
                 })
 
-        # 2. Volatility & Drawdown risk triggers
         if vol_info.get("available") and (vol_info.get("annualized_volatility_pct") or 0) >= 35.0:
             risks.append({
                 "type": "Price Volatility Risk",
@@ -349,7 +302,6 @@ class RiskAnalysisAgent:
                 "detail": f"Historical max drawdown reached {dd_info['max_drawdown_pct']:.2f}%, indicating vulnerability to deep corrections.",
             })
 
-        # 3. Sector-related risk
         sector = str(meta.get("sector") or "Unknown")
         industry = str(meta.get("industry") or "Unknown")
         matched_sector_note = None
@@ -371,7 +323,6 @@ class RiskAnalysisAgent:
                 "detail": f"Subject to broader index liquidity, interest-rate shifts, and sector rotation for {symbol}.",
             })
 
-        # 4. News-driven regulatory / legal / earnings risks
         if isinstance(news_data, dict):
             reg_items = (news_data.get("identified_events") or {}).get("regulatory") or []
             neg_count = (news_data.get("sentiment_breakdown") or {}).get("negative", 0)
@@ -403,7 +354,6 @@ class RiskAnalysisAgent:
         """Subtask 4: Detection of conflicting findings across agents & ML model."""
         conflicts = []
 
-        # Extract directional stance from Technical/ML agent
         tech_stance = "Unknown"
         if isinstance(technical_data, dict):
             pred = str(
@@ -420,7 +370,6 @@ class RiskAnalysisAgent:
             else:
                 tech_stance = "Neutral"
 
-        # Extract stance from Fundamental agent
         fund_stance = "Unknown"
         if isinstance(fundamental_data, dict):
             f_str = str(
@@ -436,14 +385,12 @@ class RiskAnalysisAgent:
             else:
                 fund_stance = "Mixed"
 
-        # Extract stance from News & Sentiment agent
         news_stance = "Unknown"
         if isinstance(news_data, dict):
             ns = str(news_data.get("overall_sentiment") or "").capitalize()
             if ns in ("Positive", "Negative", "Neutral"):
                 news_stance = ns
 
-        # Cross-agent contradiction checks
         if tech_stance == "Bullish" and fund_stance == "Weak":
             conflicts.append({
                 "pair": "Technical Analysis vs. Fundamental Analysis",
@@ -511,7 +458,6 @@ class RiskAnalysisAgent:
                 ),
             })
 
-        # Gradient Boosting Model vs. Fundamentals / News conflict check
         gb_prob_up = gb_info.get("prob_up") if isinstance(gb_info, dict) else None
         if isinstance(gb_prob_up, (int, float)):
             if gb_prob_up >= 0.62 and (fund_stance == "Weak" or news_stance == "Negative"):
@@ -534,7 +480,7 @@ class RiskAnalysisAgent:
                 })
 
         return conflicts
-    
+
     @staticmethod
     def _identify_missing_or_outdated_info(
         symbol: str,
@@ -548,7 +494,7 @@ class RiskAnalysisAgent:
         gaps = []
 
         if df.empty:
-            gaps.append(f"No historical OHLCV price dataset found for {symbol} in static or live feeds.")
+            gaps.append(f"No historical OHLCV price dataset found for {symbol} on Yahoo Finance.")
         else:
             if len(df) < 60:
                 gaps.append(f"Limited historical window ({len(df)} trading days); long-cycle drawdown and volatility estimates may be understated.")
@@ -603,7 +549,6 @@ class RiskAnalysisAgent:
                 last_price = round(float(s.iloc[-1]), 2)
 
         ann_vol = float(vol_info.get("annualized_volatility_pct") or 25.0)
-        # 30-calendar-day (~21 trading days) 1-sigma move
         sigma_30d_pct = round(ann_vol * np.sqrt(21 / 252), 2)
         max_dd_abs = abs(float(dd_info.get("max_drawdown_pct") or sigma_30d_pct * 1.5))
         bear_drop_pct = round(min(max(sigma_30d_pct * 1.35, 6.0), max(max_dd_abs, 12.0)), 2)
@@ -702,7 +647,7 @@ class RiskAnalysisAgent:
             }
         except Exception as exc:
             return {"available": False, "prob_up": None, "regime": f"GB Error: {exc}"}
-        
+
     def run(
         self,
         raw_ticker: str,
@@ -747,7 +692,6 @@ class RiskAnalysisAgent:
         )
         scenarios = self._build_alternative_scenarios(df, vol_info, dd_info)
 
-        # Subtly tilt Bull/Base/Bear probabilities around 25% / 50% / 25% (+/- 10%) using GB prob_up
         gb_prob_up = gb_info.get("prob_up") if isinstance(gb_info, dict) else None
         if isinstance(gb_prob_up, (int, float)) and scenarios:
             tilt = max(-10.0, min(10.0, (float(gb_prob_up) - 0.5) * 20.0))
@@ -771,7 +715,6 @@ class RiskAnalysisAgent:
 
         limitations = self._build_uncertainty_and_limitations(data_source, data_gaps, conflicts)
 
-        # Compute composite Risk Score (0 = Very Low Risk, 100 = Very High Risk)
         score = 25.0
         ann_vol = vol_info.get("annualized_volatility_pct")
         if isinstance(ann_vol, (int, float)):
@@ -790,7 +733,6 @@ class RiskAnalysisAgent:
         else:
             overall_risk = "Low Risk"
 
-        # Reliability rating based on conflicts + data completeness
         if len(conflicts) >= 2 or len(data_gaps) >= 3:
             reliability = "Low Reliability (Conflicting / Incomplete Signals)"
         elif len(conflicts) == 1 or len(data_gaps) >= 1:

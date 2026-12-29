@@ -1,19 +1,19 @@
 from datetime import datetime, timezone
-import os
 import pandas as pd
 import yfinance as yf
 
 
-DEFAULT_DATA_DIR = r"C:\Users\sanst_5a1e4f1\Downloads\archive (2)"
+DEFAULT_NSE_PEERS = ("TCS", "INFY", "RELIANCE", "HDFCBANK", "ICICIBANK", "WIPRO", "ITC", "SBIN")
+DEFAULT_US_PEERS = ("AAPL", "MSFT", "GOOGL", "AMZN", "NVDA", "META", "TSLA", "JPM")
 
 
 class FundamentalAnalysisAgent:
-    """Fundamental analysis agent covering all 7 capabilities + synthesized takeaway."""
+    """Fundamental analysis agent covering all 7 capabilities + synthesized takeaway (yfinance-primary)."""
 
     def __init__(
         self,
         name: str = "FundamentalAnalysisAgent",
-        data_dir: str = DEFAULT_DATA_DIR,
+        data_dir: str | None = None,
         max_peers: int = 8,
     ):
         self.name = name
@@ -68,42 +68,11 @@ class FundamentalAnalysisAgent:
         return round(val * 100, 2) if abs(val) <= 2.0 else round(val, 2)
 
     def _load_symbol_df(self, symbol: str, market: str | None = None) -> tuple[pd.DataFrame, str, bool]:
-        """Returns (df, source_ref, is_static)."""
-        if os.path.isdir(self.data_dir):
-            direct_file = os.path.join(self.data_dir, f"Stock_{symbol}.xlsx")
-            if os.path.isfile(direct_file):
-                df = pd.read_excel(direct_file)
-                source_ref = os.path.basename(direct_file)
-                if "Date" in df.columns:
-                    df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
-                    df = df.dropna(subset=["Date"]).sort_values("Date").reset_index(drop=True)
-                return df, source_ref, True
-
-            frames = []
-            for fname in sorted(os.listdir(self.data_dir)):
-                if fname.endswith(".xlsx") and not fname.startswith("Index_"):
-                    fpath = os.path.join(self.data_dir, fname)
-                    try:
-                        temp = pd.read_excel(fpath)
-                        sym_col = "Symbol" if "Symbol" in temp.columns else ("Ticker" if "Ticker" in temp.columns else None)
-                        if sym_col:
-                            matched = temp[temp[sym_col].astype(str).str.strip().str.upper() == symbol]
-                            if not matched.empty:
-                                frames.append(matched)
-                    except Exception:
-                        continue
-            if frames:
-                df = pd.concat(frames, ignore_index=True)
-                if "Date" in df.columns:
-                    df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
-                    df = df.dropna(subset=["Date"]).sort_values("Date").reset_index(drop=True)
-                return df, f"{os.path.basename(self.data_dir)} ({symbol})", True
-
-        # Fallback to live yfinance history if symbol is not in static folder (e.g., AAPL)
+        """Returns (df, source_ref, is_static) using yfinance as the primary data source."""
         yf_sym = self.format_yf_symbol(symbol, market)
         hist = yf.Ticker(yf_sym).history(period="1y")
         if hist is None or hist.empty:
-            raise ValueError(f"No static or live market records found for symbol '{symbol}'.")
+            raise ValueError(f"No live market records found on Yahoo Finance for symbol '{yf_sym}'.")
         df = hist.reset_index()
         if "Date" in df.columns:
             df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
@@ -111,7 +80,7 @@ class FundamentalAnalysisAgent:
         return df, f"Yahoo Finance ({yf_sym})", False
 
     def _fetch_live_fundamentals(self, symbol: str, market: str | None) -> dict:
-        """Pulls statement & valuation metrics from yfinance to backfill missing static columns."""
+        """Pulls statement & valuation metrics directly from yfinance."""
         yf_sym = self.format_yf_symbol(symbol, market)
         data = {
             "company_name": symbol,
@@ -149,10 +118,8 @@ class FundamentalAnalysisAgent:
 
             raw_dte = self._safe_float(info.get("debtToEquity"))
             if raw_dte is not None:
-                # yfinance debtToEquity is typically expressed as a percentage (e.g. 24.5 -> 0.25x)
                 data["debt_to_equity"] = round(raw_dte / 100.0, 2) if raw_dte > 5 else round(raw_dte, 2)
 
-            # Pull multi-period income statement for YoY revenue & net income comparison
             fin_df = stock.income_stmt
             if fin_df is None or fin_df.empty:
                 fin_df = stock.financials
@@ -170,7 +137,6 @@ class FundamentalAnalysisAgent:
                     if len(ni_vals) >= 2:
                         data["previous_net_income"] = ni_vals[1]
 
-            # Pull balance sheet for Stockholders Equity if available
             bs_df = stock.balance_sheet
             if bs_df is not None and not bs_df.empty:
                 for eq_label in ("Stockholders Equity", "Total Stockholder Equity", "Common Stock Equity"):
@@ -188,7 +154,7 @@ class FundamentalAnalysisAgent:
             ):
                 data["has_live_statements"] = True
         except Exception as exc:
-            print(f"Live fundamental backfill warning for {yf_sym}: {exc}")
+            print(f"Live fundamental fetch warning for {yf_sym}: {exc}")
 
         return data
 
@@ -218,12 +184,6 @@ class FundamentalAnalysisAgent:
                     + (f" ({ni_growth:+.2f}% YoY)" if ni_growth is not None else "")
                 )
             summary = "; ".join(parts) + "."
-        elif latest_turnover is not None:
-            summary = (
-                f"Static dataset has no income statement revenue/net income; "
-                f"latest Turnover is {latest_turnover:,.2f}"
-                + (f" ({turnover_growth_pct:+.2f}% vs prior row)." if turnover_growth_pct is not None else ".")
-            )
         else:
             summary = "Income statement revenue and earnings are unavailable for this symbol."
 
@@ -259,7 +219,7 @@ class FundamentalAnalysisAgent:
                 parts.append(f"Operating Margin {om:.2f}%")
             if nm is not None:
                 parts.append(f"Net Profit Margin {nm:.2f}%")
-            summary = "Profitability margins (backfilled from financial statements): " + ", ".join(parts) + "."
+            summary = "Profitability margins (Yahoo Finance statements): " + ", ".join(parts) + "."
         else:
             summary = (
                 "Profitability margins (gross/operating/net) unavailable"
@@ -301,14 +261,11 @@ class FundamentalAnalysisAgent:
             summary = (
                 f"Total Debt: {total_debt:,.0f}, Cash & Equivalents: {cash:,.0f}."
                 if (total_debt is not None and cash is not None)
-                else "Partial balance sheet figures retrieved from live statements."
+                else "Partial balance sheet figures retrieved from Yahoo Finance."
             )
         else:
             stability = "Balance sheet debt/equity unavailable"
-            summary = (
-                "Balance sheet debt/equity metrics are unavailable"
-                + (f"; latest %Deliverble is {deliverable_pct:.2f}%." if deliverable_pct is not None else ".")
-            )
+            summary = "Balance sheet debt/equity metrics are unavailable."
 
         return {
             "total_debt": total_debt,
@@ -400,41 +357,33 @@ class FundamentalAnalysisAgent:
             ),
         }
 
-    def analyze_peer_comparison(self, symbol: str) -> dict:
-        if not os.path.isdir(self.data_dir):
-            return {
-                "available": False,
-                "peers": [],
-                "summary": "Peer comparison unavailable because static dataset directory was not found.",
-            }
-
-        peer_files = [
-            f for f in sorted(os.listdir(self.data_dir))
-            if f.startswith("Stock_") and f.endswith(".xlsx")
-        ]
+    def analyze_peer_comparison(self, symbol: str, market: str | None = None) -> dict:
+        mkt = (market or "NSE").strip().upper()
+        candidates = DEFAULT_NSE_PEERS if ("NSE" in mkt or "BSE" in mkt) else DEFAULT_US_PEERS
 
         peers = []
-        for fname in peer_files:
-            peer_sym = self.normalize_symbol(fname[len("Stock_"):-len(".xlsx")])
+        for peer_sym in candidates:
             if peer_sym == symbol:
                 continue
             try:
-                pdf = pd.read_excel(os.path.join(self.data_dir, fname))
-                if pdf.empty:
+                yf_peer = self.format_yf_symbol(peer_sym, mkt)
+                hist = yf.Ticker(yf_peer).history(period="5d")
+                if hist is None or hist.empty:
                     continue
-                if "Date" in pdf.columns:
-                    pdf["Date"] = pd.to_datetime(pdf["Date"], errors="coerce")
-                    pdf = pdf.dropna(subset=["Date"]).sort_values("Date")
-                row = pdf.iloc[-1]
+                hist = hist.reset_index()
+                if "Date" in hist.columns:
+                    hist["Date"] = pd.to_datetime(hist["Date"], errors="coerce")
+                    hist = hist.dropna(subset=["Date"]).sort_values("Date")
+                row = hist.iloc[-1]
+                prev_close = self._safe_float(hist.iloc[-2].get("Close")) if len(hist) > 1 else None
                 close_val = self._safe_float(row.get("Close"))
-                prev_close_val = self._safe_float(row.get("Prev Close"))
                 peers.append({
                     "peer_symbol": peer_sym,
-                    "as_of_date": row["Date"].strftime("%Y-%m-%d") if "Date" in pdf.columns and pd.notna(row.get("Date")) else None,
-                    "latest_close": close_val,
-                    "change_vs_prev_close_pct": self._pct_change(close_val, prev_close_val),
-                    "latest_turnover": self._safe_float(row.get("Turnover")),
-                    "deliverable_pct": self._normalize_deliverable(self._safe_float(row.get("%Deliverble"))),
+                    "as_of_date": row["Date"].strftime("%Y-%m-%d") if "Date" in hist.columns and pd.notna(row.get("Date")) else None,
+                    "latest_close": round(close_val, 2) if close_val is not None else None,
+                    "change_vs_prev_close_pct": self._pct_change(close_val, prev_close),
+                    "latest_turnover": None,
+                    "deliverable_pct": None,
                 })
                 if len(peers) >= self.max_peers:
                     break
@@ -450,13 +399,13 @@ class FundamentalAnalysisAgent:
             "peer_avg_latest_close": peer_avg_close,
             "peers": peers,
             "summary": (
-                f"Compared against {len(peers)} peer symbols from static dataset (peer avg latest Close: {peer_avg_close:,.2f})."
+                f"Compared against {len(peers)} live peer symbols from Yahoo Finance (peer avg latest Close: {peer_avg_close:,.2f})."
                 if peers and peer_avg_close is not None
-                else "No comparable peer symbols found in the static dataset."
+                else "No comparable peer symbols returned from Yahoo Finance."
             ),
         }
 
-    def identify_missing_or_inconsistent_data(self, df: pd.DataFrame, live: dict, is_static: bool) -> dict:
+    def identify_missing_or_inconsistent_data(self, df: pd.DataFrame, live: dict, is_static: bool = False) -> dict:
         field_checks = [
             ("Revenue", live.get("latest_revenue")),
             ("Net Income", live.get("latest_net_income")),
@@ -497,10 +446,6 @@ class FundamentalAnalysisAgent:
                 inconsistent_rows += int((s < 0).fillna(False).sum())
 
         issues = []
-        if is_static and live.get("has_live_statements"):
-            issues.append(
-                "Static OHLCV dataset lacks accounting columns; financial statement & valuation ratios were backfilled from live Yahoo Finance statements."
-            )
         if missing_fundamental_fields:
             issues.append(
                 f"{len(missing_fundamental_fields)} accounting/valuation fields remain unavailable ({', '.join(missing_fundamental_fields)})."
@@ -532,7 +477,6 @@ class FundamentalAnalysisAgent:
         data_quality: dict,
     ) -> dict:
         vs_20d = historical.get("close_comparison", {}).get("vs_20d_avg_pct")
-        vs_all = historical.get("close_comparison", {}).get("vs_all_time_avg_pct")
         deliv_pct = historical.get("deliverable_comparison", {}).get("latest_deliverable_pct")
         net_margin = profitability.get("net_margin_pct")
         dte = debt.get("debt_to_equity")
@@ -605,13 +549,14 @@ class FundamentalAnalysisAgent:
             "one_liner": one_liner,
             "stance": stance,
             "action_guidance": action_guidance,
-            "disclaimer": "Analytical summary combining static dataset and financial statement metrics; not investment advice.",
+            "disclaimer": "Analytical summary based on live Yahoo Finance market and statement metrics; not investment advice.",
         }
 
     def run(self, raw_ticker: str, market: str | None = None) -> dict:
         symbol = self.normalize_symbol(raw_ticker)
-        df, source_ref, is_static = self._load_symbol_df(symbol, market)
-        live = self._fetch_live_fundamentals(symbol, market)
+        mkt = (market or "NSE").strip().upper()
+        df, source_ref, is_static = self._load_symbol_df(symbol, mkt)
+        live = self._fetch_live_fundamentals(symbol, mkt)
 
         latest_row = df.iloc[-1]
         prev_row = df.iloc[-2] if len(df) > 1 else None
@@ -626,22 +571,16 @@ class FundamentalAnalysisAgent:
         debt_stability = self.analyze_debt_and_stability(latest_row, live)
         valuation = self.analyze_valuation_and_ratios(live)
         historical = self.analyze_historical_comparison(df)
-        peers = self.analyze_peer_comparison(symbol)
+        peers = self.analyze_peer_comparison(symbol, mkt)
         data_quality = self.identify_missing_or_inconsistent_data(df, live, is_static)
         takeaway = self.build_investment_takeaway(
             symbol, historical, profitability, debt_stability, valuation, data_quality
         )
 
-        source_label = (
-            f"Static Dataset ({source_ref}) + Live Statement Backfill"
-            if is_static and live.get("has_live_statements")
-            else (f"Static Dataset ({source_ref})" if is_static else source_ref)
-        )
-
         return {
             "agent": self.name,
             "ticker": symbol,
-            "market": market or "NSE",
+            "market": mkt,
             "company_name": live.get("company_name") or symbol,
             "as_of_date": latest_date,
             "investment_takeaway": takeaway,
@@ -652,6 +591,6 @@ class FundamentalAnalysisAgent:
             "historical_comparison": historical,
             "peer_comparison": peers,
             "data_quality_issues": data_quality,
-            "source": source_label,
+            "source": f"{source_ref} Statements & OHLCV",
             "retrieved_at": datetime.now(timezone.utc).isoformat(),
         }
