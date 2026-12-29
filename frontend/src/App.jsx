@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import jsPDF from "jspdf";
 import {
   LayoutDashboard,
@@ -30,7 +30,9 @@ import {
 
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+).replace(/\/$/, "");
 
 const PERIODS = [
   { label: "1M", value: "1mo" },
@@ -70,10 +72,12 @@ function App() {
   const [token, setToken] = useState(
   localStorage.getItem("stockmind_token") || ""
 );
+const [user, setUser] = useState(null);
 const [savedStocks, setSavedStocks] = useState([]);
 const [savedStocksLoading, setSavedStocksLoading] = useState(false);
-
-const [authChecking, setAuthChecking] = useState(true);
+const [authChecking, setAuthChecking] = useState(
+  () => Boolean(localStorage.getItem("stockmind_token"))
+);
 const [authMode, setAuthMode] = useState("login");
 const [authName, setAuthName] = useState("");
 const [authEmail, setAuthEmail] = useState("");
@@ -83,6 +87,8 @@ const [authLoading, setAuthLoading] = useState(false);
   const [analyzedSymbol, setAnalyzedSymbol] = useState("");
 
   const [researchData, setResearchData] = useState(null);
+  const [reportSearch, setReportSearch] = useState("");
+  const [selectedReportSection, setSelectedReportSection] = useState("full");
   const [newsData, setNewsData] = useState(null);
 
   const [priceHistory, setPriceHistory] = useState([]);
@@ -102,11 +108,7 @@ const [authLoading, setAuthLoading] = useState(false);
   useEffect(() => {
   const savedToken = localStorage.getItem("stockmind_token");
 
-  if (!savedToken) {
-    setAuthChecking(false);
-    return;
-  }
-
+  if (!savedToken) return;
   axios
     .get(`${API_URL}/users/me`, {
       headers: {
@@ -124,7 +126,33 @@ const [authLoading, setAuthLoading] = useState(false);
       setAuthChecking(false);
     });
 }, []);
+useEffect(() => {
+  if (!token) return;
 
+  let cancelled = false;
+
+  axios
+    .get(`${API_URL}/users/me`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then((response) => {
+      if (!cancelled) {
+        setUser(response.data);
+      }
+    })
+    .catch((err) => {
+      if (!cancelled) {
+        setUser(null);
+        console.error("Unable to fetch user details:", err);
+      }
+    });
+
+  return () => {
+    cancelled = true;
+  };
+}, [token]);
 const handleAuth = async (event) => {
   event.preventDefault();
   setAuthError("");
@@ -168,28 +196,30 @@ const handleAuth = async (event) => {
 };
 
 const handleLogout = () => {
-  localStorage.removeItem("stockmind_token");
-  setToken("");
-  setResearchData(null);
-  setNewsData(null);
-  setHistoryData([]);
-  setActivePage("dashboard");
+    localStorage.removeItem("stockmind_token");
+    setToken("");
+    setUser(null);
+    setResearchData(null);
+    setNewsData(null);
+    setHistoryData([]);
+    setActivePage("dashboard");
 };
-  const fetchResearchHistory = async () => {
+  const fetchResearchHistory = useCallback(async () => {
   setHistoryLoading(true);
   setHistoryError("");
 
   try {
     const response = await axios.get(`${API_URL}/research-history`, {
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
-});
-   setHistoryData(
-  Array.isArray(response.data?.history)
-    ? response.data.history
-    : []
-); 
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    setHistoryData(
+      Array.isArray(response.data?.history)
+        ? response.data.history
+        : []
+    );
   } catch (err) {
     setHistoryError(
       err.response?.data?.detail || "Unable to load research history."
@@ -197,12 +227,7 @@ const handleLogout = () => {
   } finally {
     setHistoryLoading(false);
   }
-};
-  useEffect(() => {
-  if (token && activePage === "Research History") {
-    fetchResearchHistory();
-  }
-}, [token, activePage]);
+}, [token]);
   // Sidebar menu
   const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard },
@@ -277,9 +302,6 @@ const handleLogout = () => {
       response.data;
 
     const formattedHistory = formatHistory(rawHistory);
-
-    console.log("HISTORY RESPONSE:", response.data);
-    console.log("FORMATTED HISTORY:", formattedHistory);
 
     setPriceHistory(formattedHistory);
 
@@ -361,13 +383,10 @@ const handleLogout = () => {
 );
 
       const report = researchResponse.data;
-
       setResearchData(report);
       setNewsData(report.news_analysis || null);
       setAnalyzedSymbol(stockSymbol);
 
-      console.log("RESEARCH DATA:", report);
-      console.log("NEWS DATA:", report.news_analysis);
 
       // Fetch historical prices
       try {
@@ -628,7 +647,7 @@ const fetchSavedStocks = async () => {
     );
 
     setSavedStocks(response.data.saved_stocks || []);
-  } catch (error) {
+  } catch (error){
     console.error("Error fetching saved stocks:", error);
   } finally {
     setSavedStocksLoading(false);
@@ -638,13 +657,21 @@ const fetchSavedStocks = async () => {
   const renderDashboard = () => (
     <>
       <section className="welcome-section">
-        <div>
-          <h1>Stock Research Dashboard</h1>
-          <p>
-            Analyze stocks with intelligent multi-agent research.
-          </p>
-        </div>
-      </section>
+    <div>
+        <h1>
+            Welcome Back, {user?.full_name || "User"}! 👋
+        </h1>
+
+        <p>
+            Welcome to StockMind AI. Analyze stocks with intelligent
+            multi-agent research.
+        </p>
+
+        <h3 style={{ marginTop: "15px" }}>
+            Stock Research Dashboard
+        </h3>
+    </div>
+</section>
 
       <section className="stats-grid">
         <div className="stat-card">
@@ -956,7 +983,7 @@ const renderSavedStocks = () => (
                   );
 
                   await fetchSavedStocks();
-                } catch (error) {
+                } catch {
                   alert("Unable to remove saved stock.");
                 }
               }}
@@ -1080,12 +1107,29 @@ const renderSavedStocks = () => (
   return (
     <section className="fundamental-dashboard">
 
-      <h1>Fundamental Analysis</h1>
+    <h1
+  style={{
+    color: "#000000",
+    fontSize: "28px",
+    fontWeight: "700",
+    marginBottom: "8px"
+  }}
+>
+  Fundamental Analysis
+</h1>
 
-      <p>
-        Financial health and key financial indicators of{" "}
-        {data?.company_name || analyzedSymbol}.
-      </p>
+<p
+  style={{
+    color: "#19294b",
+    fontSize: "15px",
+    fontWeight: "400",
+    marginTop: "0"
+  }}
+>
+  Financial health and key financial indicators of{" "}
+  {data?.company_name || analyzedSymbol}.
+</p>
+
 
       {/* Financial Health Overview */}
       <div className="overview-cards">
@@ -1338,12 +1382,27 @@ const renderSavedStocks = () => (
   return (
     <section className="technical-dashboard">
 
-      <h1>Technical Analysis</h1>
+    <h1
+  style={{
+    color: "#000000",
+    fontSize: "28px",
+    fontWeight: "700",
+    marginBottom: "8px"
+  }}
+>
+  Technical Analysis
+</h1>
 
-      <p>
-        Technical indicators, market trends and historical
-        price movements.
-      </p>
+<p
+  style={{
+    color: "#19294b",
+    fontSize: "15px",
+    fontWeight: "400",
+    marginTop: "0"
+  }}
+>
+  Technical indicators, market trends and historical price movements.
+</p>
 
       {/* Technical Overview */}
       <div className="overview-cards">
@@ -1551,11 +1610,27 @@ const renderSavedStocks = () => (
 
     return (
       <section className="news-dashboard">
-        <h1>News Analysis Dashboard</h1>
+        <h1
+  style={{
+    color: "#000000",
+    fontSize: "28px",
+    fontWeight: "700",
+    marginBottom: "8px"
+  }}
+>
+  News Analysis
+</h1>
 
-        <p>
-          Company-focused news monitoring and AI-powered sentiment analysis.
-        </p>
+<p
+  style={{
+    color: "#19294b",
+    fontSize: "15px",
+    fontWeight: "400",
+    marginTop: "0"
+  }}
+>
+  Company-focused news monitoring and AI-powered sentiment analysis.
+</p>
 
         {/* Company News Summary */}
         <div className="result-card">
@@ -1898,12 +1973,27 @@ const volatilityClass =
 
     return (
       <section>
-        <h1>Risk Analysis</h1>
+        <h1
+  style={{
+    color: "#000000",
+    fontSize: "28px",
+    fontWeight: "700",
+    marginBottom: "8px"
+  }}
+>
+  Risk Analysis
+</h1>
 
-        <p>
-          Advanced evaluation of stock volatility, potential losses,
-          downside risk and risk-adjusted performance.
-        </p>
+<p
+  style={{
+    color: "#19294b",
+    fontSize: "15px",
+    fontWeight: "400",
+    marginTop: "0"
+  }}
+>
+  Advanced evaluation of stock volatility, potential losses, downside risk and risk-adjusted performance.
+</p>
 
         {/* Risk Overview */}
         <div className="overview-cards">
@@ -2064,171 +2154,1348 @@ const volatilityClass =
     );
   };
   // Generate Markdown Research Report
-const downloadMarkdownReport = () => {
-  if (!researchData) {
-    alert("Please analyze a stock before downloading the report.");
-    return;
-  }
+  const downloadMarkdownReport = (section = "full") => {
+    if (!researchData) {
+        alert("Please analyze a stock before downloading the report.");
+        return;
+    }
 
-  const report = researchData;
+    const report = researchData;
 
-  const markdown = `
-# StockMind AI - Stock Research Report
+    // -----------------------------------------
+    // 1. Formatting Helpers
+    // -----------------------------------------
 
-**Stock Symbol:** ${symbol}
+    const safe = (value, fallback = "N/A") => {
+        if (value === null || value === undefined || value === "") {
+            return fallback;
+        }
+        return String(value);
+    };
 
-**Generated At:** ${new Date().toLocaleString()}
+    const number = (value, decimals = 2) => {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed.toFixed(decimals) : "N/A";
+    };
 
-**Research Score:** ${report.research_score ?? "N/A"}/10
+    const rupees = (value) => {
+        const parsed = Number(value);
 
-**Overall Assessment:** ${report.overall_assessment ?? "N/A"}
+        return Number.isFinite(parsed)
+            ? `₹${parsed.toLocaleString("en-IN", {
+                maximumFractionDigits: 2,
+                minimumFractionDigits: 2
+            })}`
+            : "N/A";
+    };
+
+    const percentage = (value, decimals = 2) => {
+        const parsed = Number(value);
+        return Number.isFinite(parsed)
+            ? `${(parsed * 100).toFixed(decimals)}%`
+            : "N/A";
+    };
+
+    const crore = (value) => {
+        const parsed = Number(value);
+
+        return Number.isFinite(parsed)
+            ? `₹${(parsed / 10000000).toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })} Cr`
+            : "N/A";
+    };
+
+    const clean = (value) => {
+        return safe(value)
+            .replace(/\|/g, "\\|")
+            .replace(/\r?\n/g, " ");
+    };
+
+    const list = (items) => {
+        if (!Array.isArray(items) || items.length === 0) {
+            return "- None reported.";
+        }
+
+        return items.map(item => `- ${clean(item)}`).join("\n");
+    };
+
+    const table = (headers, rows) => {
+        if (!rows || rows.length === 0) {
+            return "_No data available._";
+        }
+
+        return [
+            `| ${headers.join(" | ")} |`,
+            `| ${headers.map(() => "---").join(" | ")} |`,
+            ...rows.map(row => `| ${row.map(clean).join(" | ")} |`)
+        ].join("\n");
+    };
+
+    const execution = (agent) => {
+        return agent?._execution || {};
+    };
+
+    // -----------------------------------------
+    // 2. Extract Analysis Data
+    // -----------------------------------------
+
+    const fundamental = report.fundamental_analysis || {};
+    const fundamentalData = fundamental.data || {};
+    const financialAssessment = fundamental.financial_assessment || {};
+
+    const technical = report.technical_analysis || {};
+    const movingAverages = technical.moving_averages || {};
+    const bollinger = technical.bollinger_bands || {};
+
+    const news = report.news_analysis || {};
+    const articles = Array.isArray(news.articles) ? news.articles : [];
+
+    const risk = report.risk_analysis || {};
+
+    const scoreBreakdown = report.research_score_breakdown || {};
+
+    // -----------------------------------------
+    // 3. Fundamental Analysis
+    // -----------------------------------------
+
+    const fundamentalRows = [
+        ["Company", fundamentalData.company_name],
+        ["Sector", fundamentalData.sector],
+        ["Industry", fundamentalData.industry],
+        ["Market Capitalisation", crore(fundamentalData.market_cap)],
+        ["Current Price", rupees(fundamentalData.current_price)],
+        ["P/E Ratio", number(fundamentalData.pe_ratio)],
+        ["Forward P/E", number(fundamentalData.forward_pe)],
+        ["Price to Book", number(fundamentalData.price_to_book)],
+        ["EPS", rupees(fundamentalData.eps)],
+        ["Return on Equity", percentage(fundamentalData.return_on_equity)],
+        ["Return on Assets", percentage(fundamentalData.return_on_assets)],
+        ["Profit Margin", percentage(fundamentalData.profit_margin)],
+        ["Operating Margin", percentage(fundamentalData.operating_margin)],
+        ["Gross Margin", percentage(fundamentalData.gross_margin)],
+        ["Revenue Growth", percentage(fundamentalData.revenue_growth)],
+        ["Earnings Growth", percentage(fundamentalData.earnings_growth)],
+        ["Debt to Equity", number(fundamentalData.debt_to_equity)],
+        ["Current Ratio", number(fundamentalData.current_ratio)],
+        ["Dividend Yield", `${number(fundamentalData.dividend_yield)}%`],
+        ["Free Cash Flow", crore(fundamentalData.free_cash_flow)],
+        ["Total Cash", crore(fundamentalData.total_cash)],
+        ["Total Debt", crore(fundamentalData.total_debt)]
+    ];
+
+    // -----------------------------------------
+    // 4. Technical Analysis
+    // -----------------------------------------
+
+    const technicalRows = [
+        ["Latest Price", rupees(technical.latest_price)],
+        ["SMA 20", rupees(movingAverages.sma_20)],
+        ["SMA 50", rupees(movingAverages.sma_50)],
+        ["EMA 12", rupees(movingAverages.ema_12)],
+        ["EMA 26", rupees(movingAverages.ema_26)],
+        ["RSI", number(technical.rsi)],
+        ["RSI Signal", technical.rsi_signal],
+        ["MACD", number(technical.macd)],
+        ["MACD Signal", number(technical.macd_signal)],
+        ["MACD Histogram", number(technical.macd_histogram)],
+        ["MACD Interpretation", technical.macd_interpretation],
+        ["ADX", number(technical.adx)],
+        ["ADX Strength", technical.adx_strength],
+        ["ADX Direction", technical.adx_direction],
+        ["Positive DI", number(technical.plus_di)],
+        ["Negative DI", number(technical.minus_di)],
+        ["Crossover", technical.crossover],
+        ["Bollinger Upper Band", rupees(bollinger.upper)],
+        ["Bollinger Lower Band", rupees(bollinger.lower)],
+        ["Support", rupees(technical.support)],
+        ["Resistance", rupees(technical.resistance)],
+        ["Historical Volatility", `${number(technical.historical_volatility)}%`],
+        ["Bullish Conditions", technical.bullish_points],
+        ["Bearish Conditions", technical.bearish_points]
+    ];
+
+    // -----------------------------------------
+    // 5. News Analysis
+    // -----------------------------------------
+
+    let newsContent = `
+### News Overview
+
+| Metric | Value |
+|---|---|
+| News Source | ${clean(news.news_source)} |
+| Total Articles | ${clean(news.total_articles)} |
+| Relevant Articles | ${articles.length} |
+| Rejected Unrelated Articles | ${clean(news.rejected_unrelated_articles)} |
+| Positive Articles | ${clean(news.positive_articles)} |
+| Negative Articles | ${clean(news.negative_articles)} |
+| Neutral Articles | ${clean(news.neutral_articles)} |
+| Overall Sentiment | ${clean(news.overall_sentiment)} |
+| Overall News Impact | ${clean(news.overall_news_impact)} |
+| Average Importance Score | ${number(news.average_importance_score)} |
+| Conflicting Reports | ${clean(news.conflicting_reports)} |
+
+**Sentiment Explanation:** ${safe(news.sentiment_explanation)}
+
+`;
+
+    if (articles.length > 0) {
+        articles.forEach((article, index) => {
+            const articleUrl = article.url || "";
+            const validUrl = /^https?:\/\//i.test(articleUrl);
+
+            newsContent += `
+### Article ${index + 1}: ${safe(article.title)}
+
+- **Publisher:** ${safe(article.publisher)}
+- **Published Date:** ${safe(article.published_date)}
+- **Sentiment:** ${safe(article.sentiment)}
+- **Business Impact:** ${safe(article.business_impact)}
+- **Potential Stock Impact:** ${safe(article.potential_stock_impact)}
+- **Importance Score:** ${safe(article.importance_score)}
+- **Corporate Events:** ${Array.isArray(article.corporate_events)
+                    ? article.corporate_events.join(", ")
+                    : "N/A"}
+- **Relevance Verified:** ${safe(article.relevance_verified)}
+- **Source Credibility:** ${safe(article.credibility)}
+
+**Summary:** ${safe(article.summary)}
+
+${validUrl
+                    ? `[Open News Article](${articleUrl})`
+                    : "_Article link unavailable._"}
 
 ---
+`;
+        });
+    } else {
+        newsContent += "_No relevant news articles available._\n";
+    }
 
+    // -----------------------------------------
+    // 6. Risk Analysis
+    // -----------------------------------------
+
+    const riskRows = [
+        ["Risk Level", risk.risk_level],
+        ["Annualised Volatility", `${number(risk.annualized_volatility)}%`],
+        ["Maximum Drawdown", `${number(risk.maximum_drawdown)}%`],
+        ["Value at Risk (95%)", `${number(risk.value_at_risk_95)}%`],
+        ["Conditional VaR (95%)", `${number(risk.conditional_value_at_risk_95)}%`],
+        ["Downside Deviation", `${number(risk.downside_deviation)}%`],
+        ["Sharpe Ratio", number(risk.sharpe_ratio)]
+    ];
+
+    // -----------------------------------------
+    // 7. Agent Execution Summary
+    // -----------------------------------------
+
+    const agentNames = [
+        ["Fundamental", fundamental],
+        ["Technical", technical],
+        ["News", news],
+        ["Risk", risk]
+    ];
+
+    const agentExecutionRows = agentNames.map(([name, agent]) => {
+        const details = execution(agent);
+
+        return [
+            name,
+            safe(details.status),
+            safe(details.attempts),
+            `${number(details.duration_seconds)} seconds`,
+            safe(details.started_at)
+        ];
+    });
+
+    // -----------------------------------------
+    // 8. Research Score Breakdown
+    // -----------------------------------------
+
+    const scoreRows = Object.entries(scoreBreakdown).map(
+        ([name, details]) => [
+            name.charAt(0).toUpperCase() + name.slice(1),
+            `${safe(details.earned, 0)} / ${safe(details.maximum, 0)}`
+        ]
+    );
+
+    // -----------------------------------------
+    // 9. Missing Data
+    // -----------------------------------------
+
+    const missingDataRows = Object.entries(
+        report.missing_data || {}
+    ).map(([agent, fields]) => [
+        agent,
+        Array.isArray(fields) && fields.length > 0
+            ? fields.join(", ")
+            : "None"
+    ]);
+
+    // -----------------------------------------
+// 10. Individual Section Reports
+// -----------------------------------------
+
+const sectionReports = {
+
+    executive: `
+# STOCKMIND AI
 ## Executive Summary
 
-${report.executive_summary || "No summary available."}
+**Company:** ${safe(report.company_name)}
 
-## Fundamental Analysis
+**Stock Symbol:** ${safe(report.symbol, symbol)}
 
-${JSON.stringify(report.fundamental_analysis || {}, null, 2)}
+**Generated At:** ${new Date().toLocaleString("en-IN")}
 
-## Technical Analysis
+## Research Overview
 
-${JSON.stringify(report.technical_analysis || {}, null, 2)}
+| Metric | Result |
+|---|---|
+| Research Score | ${safe(report.research_score)}/10 |
+| Overall Assessment | ${safe(report.overall_assessment)} |
+| Score Coverage | ${safe(report.research_score_coverage)}% |
+| Agents Completed | ${safe(report.completed_agents)} / ${safe(report.total_agents)} |
+| Failed Agents | ${safe(report.failed_agents, 0)} |
+| Partially Completed Agents | ${safe(report.partially_completed_agents, 0)} |
+| Conflicts Detected | ${safe(report.conflict_detected, 0)} |
 
-## News Analysis
+## Research Score Breakdown
 
-${JSON.stringify(report.news_analysis || {}, null, 2)}
+${table(["Agent", "Score"], scoreRows)}
 
-## Risk Analysis
+## Agent Findings
 
-${JSON.stringify(report.risk_analysis || {}, null, 2)}
+- **Fundamental Agent:** ${safe(report.executive_summary?.fundamental, "See Fundamental Analysis section for details.")}
+- **Technical Agent:** ${safe(report.executive_summary?.technical, "See Technical Analysis section for details.")}
+- **News Agent:** ${safe(report.executive_summary?.news, "See News Analysis section for details.")}
+- **Risk Agent:** ${safe(report.executive_summary?.risk, "See Risk Analysis section for details.")}
+
+## AI Overall Interpretation
+
+The consolidated research assessment is **${safe(report.overall_assessment)}**.
+
+This assessment combines the available findings from all four research agents. It is an AI-generated interpretation and not a guarantee of future stock performance.
 
 ## Research Strengths
 
-${JSON.stringify(report.strengths || [], null, 2)}
+${list(report.strengths)}
 
 ## Research Concerns
 
-${JSON.stringify(report.concerns || [], null, 2)}
+${list(report.concerns)}
 
 ## Research Warnings
 
-${JSON.stringify(report.research_warnings || [], null, 2)}
-
-## Missing Data
-
-${JSON.stringify(report.missing_data || {}, null, 2)}
-
-## Cross-Agent Conflicts
-
-${JSON.stringify(report.cross_agent_conflicts || [], null, 2)}
+${list(report.research_warnings)}
 
 ## Disclaimer
 
-${report.disclaimer || "For educational and research purposes only."}
-`;
+${safe(report.disclaimer, "For educational and research purposes only.")}
+`,
 
-  const blob = new Blob([markdown], {
-    type: "text/markdown;charset=utf-8",
-  });
+    fundamental: `
+# STOCKMIND AI
+## Fundamental Analysis
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+**Company:** ${safe(report.company_name)}
 
-  link.href = url;
-  link.download = `${symbol}_StockMind_Report.md`;
+**Stock Symbol:** ${safe(report.symbol, symbol)}
 
-  link.click();
+**Financial Health:** ${safe(financialAssessment.financial_health)}
 
-  URL.revokeObjectURL(url);
+**Fundamental Score:** ${safe(financialAssessment.score)}/${safe(financialAssessment.maximum_score)}
+
+**Evaluated Metrics:** ${safe(financialAssessment.evaluated_metrics)}
+
+### Financial Metrics
+
+${table(["Metric", "Value"], fundamentalRows)}
+
+**Data Source:** ${safe(fundamental.data_source)}
+
+**Data Provider:** ${safe(fundamental.data_provider)}
+
+**Retrieved At:** ${safe(fundamental.retrieved_at)}
+
+## Disclaimer
+
+${safe(report.disclaimer, "For educational and research purposes only.")}
+`,
+
+    technical: `
+# STOCKMIND AI
+## Technical Analysis
+
+**Company:** ${safe(report.company_name)}
+
+**Stock Symbol:** ${safe(report.symbol, symbol)}
+
+**Overall Signal:** ${safe(technical.overall_signal)}
+
+**Trend:** ${safe(technical.trend)}
+
+**Explanation:** ${safe(technical.signal_explanation)}
+
+### Technical Indicators
+
+${table(["Indicator", "Value"], technicalRows)}
+
+**Data Source:** ${safe(technical.data_source)}
+
+**Data Provider:** ${safe(technical.data_provider)}
+
+**Retrieved At:** ${safe(technical.retrieved_at)}
+
+## Disclaimer
+
+${safe(report.disclaimer, "For educational and research purposes only.")}
+`,
+
+    news: `
+# STOCKMIND AI
+## News and Sentiment Analysis
+
+**Company:** ${safe(report.company_name)}
+
+**Stock Symbol:** ${safe(report.symbol, symbol)}
+
+${newsContent}
+
+**Analysis Method:** ${safe(news.analysis_method)}
+
+**Data Source:** ${safe(news.news_source)}
+
+**Retrieved At:** ${safe(news.news_retrieved_at)}
+
+## Disclaimer
+
+${safe(report.disclaimer, "For educational and research purposes only.")}
+`,
+
+    risk: `
+# STOCKMIND AI
+## Risk Analysis
+
+**Company:** ${safe(report.company_name)}
+
+**Stock Symbol:** ${safe(report.symbol, symbol)}
+
+**Risk Level:** ${safe(risk.risk_level)}
+
+**Risk Summary:** ${safe(risk.risk_summary)}
+
+### Risk Metrics
+
+${table(["Risk Metric", "Value"], riskRows)}
+
+**Data Source:** ${safe(risk.data_source)}
+
+**Data Provider:** ${safe(risk.data_provider)}
+
+**Retrieved At:** ${safe(risk.retrieved_at)}
+
+## Disclaimer
+
+${safe(report.disclaimer, "For educational and research purposes only.")}
+`
 };
 
+    // -----------------------------------------
+    // 11. Complete Markdown Report
+    // -----------------------------------------
 
-// Generate PDF Research Report
-const downloadPDFReport = () => {
-  if (!researchData) {
-    alert("Please analyze a stock before downloading the report.");
-    return;
-  }
+    const markdown = `
+# STOCKMIND AI
+## Multi-Agent Stock Research Report
 
-  const report = researchData;
-  const pdf = new jsPDF();
+**Company:** ${safe(report.company_name)}
 
-  const content = `
-STOCKMIND AI
-MULTI-AGENT STOCK RESEARCH REPORT
+**Stock Symbol:** ${safe(report.symbol, symbol)}
 
-Stock Symbol: ${symbol}
-Generated At: ${new Date().toLocaleString()}
+**Generated At:** ${new Date().toLocaleString("en-IN")}
 
-Research Score: ${report.research_score ?? "N/A"}/10
-Overall Assessment: ${report.overall_assessment ?? "N/A"}
+---
 
-EXECUTIVE SUMMARY
+## 1. Research Overview
 
-${report.executive_summary || "No summary available."}
+| Metric | Result |
+|---|---|
+| Research Score | ${safe(report.research_score)}/10 |
+| Overall Assessment | ${safe(report.overall_assessment)} |
+| Score Coverage | ${safe(report.research_score_coverage)}% |
+| Agents Completed | ${safe(report.completed_agents)} / ${safe(report.total_agents)} |
+| Failed Agents | ${safe(report.failed_agents, 0)} |
+| Partially Completed Agents | ${safe(report.partially_completed_agents, 0)} |
+| Conflicts Detected | ${safe(report.conflict_detected)} |
 
-FUNDAMENTAL ANALYSIS
+### Research Score Breakdown
 
-${JSON.stringify(report.fundamental_analysis || {}, null, 2)}
+${scoreRows.length ? table(["Agent", "Score"], scoreRows) : "_Score breakdown unavailable._"}
 
-TECHNICAL ANALYSIS
+---
 
-${JSON.stringify(report.technical_analysis || {}, null, 2)}
+## 2. Executive Summary
 
-NEWS ANALYSIS
+${safe(report.executive_summary, "No executive summary available.")}
 
-${JSON.stringify(report.news_analysis || {}, null, 2)}
+---
 
-RISK ANALYSIS
+## 3. Fundamental Analysis
 
-${JSON.stringify(report.risk_analysis || {}, null, 2)}
+**Financial Health:** ${safe(financialAssessment.financial_health)}
 
-RESEARCH STRENGTHS
+**Fundamental Score:** ${safe(financialAssessment.score)}/${safe(financialAssessment.maximum_score)}
 
-${JSON.stringify(report.strengths || [], null, 2)}
+**Evaluated Metrics:** ${safe(financialAssessment.evaluated_metrics)}
 
-RESEARCH CONCERNS
+### Financial Metrics
 
-${JSON.stringify(report.concerns || [], null, 2)}
+${table(["Metric", "Value"], fundamentalRows)}
 
-RESEARCH WARNINGS
+**Data Source:** ${safe(fundamental.data_source)}
 
-${JSON.stringify(report.research_warnings || [], null, 2)}
+**Data Provider:** ${safe(fundamental.data_provider)}
 
-MISSING DATA
+**Retrieved At:** ${safe(fundamental.retrieved_at)}
 
-${JSON.stringify(report.missing_data || {}, null, 2)}
+---
 
-CROSS-AGENT CONFLICTS
+## 4. Technical Analysis
 
-${JSON.stringify(report.cross_agent_conflicts || [], null, 2)}
+**Overall Signal:** ${safe(technical.overall_signal)}
 
-DISCLAIMER
+**Trend:** ${safe(technical.trend)}
 
-${report.disclaimer || "For educational and research purposes only."}
+**Explanation:** ${safe(technical.signal_explanation)}
+
+### Technical Indicators
+
+${table(["Indicator", "Value"], technicalRows)}
+
+**Data Source:** ${safe(technical.data_source)}
+
+**Data Provider:** ${safe(technical.data_provider)}
+
+**Retrieved At:** ${safe(technical.retrieved_at)}
+
+---
+
+## 5. News and Sentiment Analysis
+
+${newsContent}
+
+**Analysis Method:** ${safe(news.analysis_method)}
+
+**Data Source:** ${safe(news.news_source)}
+
+**Retrieved At:** ${safe(news.news_retrieved_at)}
+
+---
+
+## 6. Risk Analysis
+
+**Risk Level:** ${safe(risk.risk_level)}
+
+**Risk Summary:** ${safe(risk.risk_summary)}
+
+### Risk Metrics
+
+${table(["Risk Metric", "Value"], riskRows)}
+
+**Data Source:** ${safe(risk.data_source)}
+
+**Data Provider:** ${safe(risk.data_provider)}
+
+**Retrieved At:** ${safe(risk.retrieved_at)}
+
+---
+
+## 7. Research Strengths
+
+${list(report.strengths)}
+
+---
+
+## 8. Research Concerns
+
+${list(report.concerns)}
+
+---
+
+## 9. Research Warnings
+
+${list(report.research_warnings)}
+
+---
+
+## 10. Missing Data
+
+${missingDataRows.length
+            ? table(["Agent", "Missing Fields"], missingDataRows)
+            : "_No missing data information available._"}
+
+---
+
+## 11. Cross-Agent Conflicts
+
+${Array.isArray(report.cross_agent_conflicts) &&
+            report.cross_agent_conflicts.length > 0
+            ? list(report.cross_agent_conflicts)
+            : "_No cross-agent conflicts detected._"}
+
+---
+
+## 12. Agent Execution Summary
+
+${table(
+                ["Agent", "Status", "Attempts", "Duration", "Started At"],
+                agentExecutionRows
+            )}
+
+---
+
+## 13. Data Sources and Methodology
+
+- **Stock Data Provider:** Yahoo Finance through yfinance.
+- **Fundamental Analysis:** Financial metrics and rule-based financial health assessment.
+- **Technical Analysis:** Technical indicators and rule-based trading signal.
+- **News Analysis:** Company relevance filtering and keyword-based sentiment analysis.
+- **Risk Analysis:** Historical volatility, drawdown and risk measurements.
+- **Supervisor:** Combines agent findings, identifies conflicts and calculates the consolidated research score.
+
+### Information Classification
+
+- **Retrieved Facts:** Company information, financial data, historical prices and news articles.
+- **Calculated Metrics:** Technical indicators, financial ratios and risk measurements.
+- **AI Interpretation:** Consolidated research assessment and executive summary based on agent findings.
+
+---
+
+## 14. Disclaimer
+
+${safe(
+                report.disclaimer,
+                "This report is for educational and research purposes only and does not constitute investment advice."
+            )}
+
+---
+
+**Generated by StockMind AI**
+
+*Multi-Agent Stock Research System*
 `;
 
-  const lines = pdf.splitTextToSize(content, 180);
+    // -----------------------------------------
+    // 12. Select Report
+    // -----------------------------------------
 
-  let y = 15;
+    const sectionTitles = {
+        full: "Complete_Report",
+        executive: "Executive_Summary",
+        fundamental: "Fundamental_Analysis",
+        technical: "Technical_Analysis",
+        news: "News_Analysis",
+        risk: "Risk_Analysis"
+    };
 
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(10);
+    const outputMarkdown = sectionReports[section] || markdown;
+    const fileName = sectionTitles[section] || "Complete_Report";
 
-  lines.forEach((line) => {
-    if (y > 280) {
-      pdf.addPage();
-      y = 15;
+    // -----------------------------------------
+    // 13. Download Markdown File
+    // -----------------------------------------
+
+    const blob = new Blob([outputMarkdown], {
+        type: "text/markdown;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `${symbol}_StockMind_${fileName}.md`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+// Generate PDF Research Report
+  // Generate Professional PDF Research Report
+  const downloadPDFReport = (section = "full") => {
+    if (!researchData) {
+        alert("Please analyze a stock before downloading the report.");
+        return;
     }
 
-    pdf.text(line, 15, y);
-    y += 6;
-  });
+    const report = researchData;
+    const pdf = new jsPDF();
 
-  pdf.save(`${symbol}_StockMind_Report.pdf`);
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+
+    const margin = 15;
+    const contentWidth = pageWidth - margin * 2;
+
+    let y = 20;
+
+    // --------------------------------
+    // 1. Extract Analysis Data
+    // --------------------------------
+
+    const fundamental =
+        report.fundamental_analysis ||
+        report.fundamental_findings || {};
+    const technical =
+        report.technical_analysis ||
+        report.technical_findings || {};
+
+    const news = report.news_analysis || {};
+    const risk = report.risk_analysis || {};
+
+    const breakdown = report.research_score_breakdown || {};
+
+    const company = report.company_name || report.symbol || symbol;
+    const stockSymbol = report.symbol || symbol;
+
+    const sectionTitles = {
+        full: "Complete_Report",
+        executive: "Executive_Summary",
+        fundamental: "Fundamental_Analysis",
+        technical: "Technical_Analysis",
+        news: "News_Analysis",
+        risk: "Risk_Analysis"
+    };
+
+    const reportTitle = sectionTitles[section]
+        ? sectionTitles[section].replace(/_/g, " ")
+        : "Complete Report";
+
+    const isFull = section === "full";
+
+    const includes = (name) =>
+        isFull || section === name;
+
+    // --------------------------------
+    // 2. Date Formatting
+    // --------------------------------
+
+    const formatDateTime = (value) => {
+        if (!value) return "Not available";
+
+        const date = new Date(value);
+
+        if (isNaN(date.getTime())) {
+            return String(value);
+        }
+
+        return date.toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+            timeZone: "Asia/Kolkata"
+        });
+    };
+
+    // --------------------------------
+    // 3. Page Overflow
+    // --------------------------------
+
+    const checkPage = (height = 10) => {
+        if (y + height > pageHeight - 18) {
+            pdf.addPage();
+            y = 20;
+        }
+    };
+
+    // --------------------------------
+    // 4. Main Section Title
+    // --------------------------------
+
+    const addTitle = (title) => {
+        checkPage(20);
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(14);
+        pdf.setTextColor(37, 99, 235);
+
+        pdf.text(title, margin, y);
+
+        y += 9;
+
+        pdf.setDrawColor(200, 200, 200);
+        pdf.line(margin, y, pageWidth - margin, y);
+
+        y += 8;
+    };
+
+    // --------------------------------
+    // 5. Subsection Heading
+    // --------------------------------
+
+    const addHeading = (heading) => {
+        checkPage(14);
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(11);
+        pdf.setTextColor(30, 64, 175);
+
+        pdf.text(heading, margin, y);
+
+        y += 8;
+    };
+
+    // --------------------------------
+    // 6. Normal Text
+    // --------------------------------
+
+    const addText = (text) => {
+        if (
+            text === null ||
+            text === undefined ||
+            text === ""
+        ) {
+            return;
+        }
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+        pdf.setTextColor(50, 50, 50);
+
+        const lines = pdf.splitTextToSize(
+            String(text),
+            contentWidth
+        );
+
+        lines.forEach((line) => {
+            checkPage(6);
+            pdf.text(line, margin, y);
+            y += 5;
+        });
+
+        y += 2;
+    };
+
+    // --------------------------------
+    // 7. Key-Value Formatting
+    // --------------------------------
+
+    const addField = (label, value) => {
+        if (
+            value === null ||
+            value === undefined ||
+            typeof value === "object"
+        ) {
+            return;
+        }
+
+        checkPage(8);
+
+        if (
+            typeof value === "number" &&
+            !Number.isInteger(value)
+        ) {
+            value = value.toFixed(2);
+        }
+
+        const formattedLabel = String(label)
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, char => char.toUpperCase())
+            .replace(/\bRsi\b/g, "RSI")
+            .replace(/\bMacd\b/g, "MACD");
+
+        const labelText = `${formattedLabel}: `;
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(9);
+        pdf.setTextColor(40, 40, 40);
+
+        pdf.text(labelText, margin, y);
+
+        const labelWidth = Math.min(
+            pdf.getTextWidth(labelText) + 3,
+            contentWidth * 0.45
+        );
+
+        pdf.setFont("helvetica", "normal");
+
+        const valueLines = pdf.splitTextToSize(
+            String(value),
+            contentWidth - labelWidth
+        );
+
+        pdf.text(
+            valueLines[0],
+            margin + labelWidth,
+            y
+        );
+
+        y += 5;
+
+        valueLines.slice(1).forEach(line => {
+            checkPage(6);
+            pdf.text(line, margin + 3, y);
+            y += 5;
+        });
+
+        y += 1;
+    };
+
+    // --------------------------------
+    // 8. Clickable Article URL
+    // --------------------------------
+
+    const addLink = (url) => {
+        if (
+            typeof url !== "string" ||
+            !/^https?:\/\//i.test(url)
+        ) {
+            addText("Article link unavailable.");
+            return;
+        }
+
+        checkPage(8);
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+        pdf.setTextColor(37, 99, 235);
+
+        const linkText = "Open News Article";
+
+        pdf.text(linkText, margin, y);
+
+        pdf.link(
+            margin,
+            y - 4,
+            pdf.getTextWidth(linkText),
+            5,
+            { url }
+        );
+
+        y += 7;
+    };
+
+    // --------------------------------
+    // 9. Recursive Report Details
+    // --------------------------------
+
+    const addDetails = (data, level = 0) => {
+        if (data === null || data === undefined) {
+            return;
+        }
+
+        if (Array.isArray(data)) {
+            if (data.length === 0) {
+                addText("No information available.");
+                return;
+            }
+
+            data.forEach((item, index) => {
+                if (
+                    typeof item === "object" &&
+                    item !== null
+                ) {
+                    addHeading(`Item ${index + 1}`);
+                    addDetails(item, level + 1);
+                } else {
+                    addText(`• ${item}`);
+                }
+            });
+
+            return;
+        }
+
+        if (typeof data === "object") {
+            const entries = Object.entries(data);
+
+            if (entries.length === 0) {
+                addText("No information available.");
+                return;
+            }
+
+            entries.forEach(([key, originalValue]) => {
+                let value = originalValue;
+
+                if (value === null || value === undefined) {
+                    return;
+                }
+
+                const label = key
+                    .replace(/_/g, " ")
+                    .replace(/\b\w/g, char => char.toUpperCase());
+
+                if (
+                    typeof value === "string" &&
+                    /^(url|article_url|source_url)$/i.test(key)
+                ) {
+                    addLink(value);
+                    return;
+                }
+
+                if (
+                    typeof value === "string" &&
+                    /(retrieved_at|started_at|finished_at|published_date|published_at|generated_at)/i.test(key)
+                ) {
+                    value = formatDateTime(value);
+                }
+
+                if (typeof value === "object") {
+                    checkPage(12);
+
+                    pdf.setFont("helvetica", "bold");
+                    pdf.setFontSize(9);
+                    pdf.setTextColor(55, 65, 81);
+
+                    pdf.text(
+                        label,
+                        margin + level * 3,
+                        y
+                    );
+
+                    y += 6;
+
+                    addDetails(value, level + 1);
+                } else {
+                    addField(label, value);
+                }
+            });
+
+            return;
+        }
+
+        addText(data);
+    };
+
+    // --------------------------------
+    // 10. Report Header
+    // --------------------------------
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(21);
+    pdf.setTextColor(37, 99, 235);
+
+    pdf.text("STOCKMIND AI", margin, y);
+
+    y += 10;
+
+    pdf.setFontSize(13);
+    pdf.setTextColor(40, 40, 40);
+
+    pdf.text(reportTitle.toUpperCase(), margin, y);
+
+    y += 13;
+
+    addField("Company", company);
+    addField("Stock Symbol", stockSymbol);
+    addField("Generated At", formatDateTime(new Date()));
+
+    // --------------------------------
+    // 11. Executive Summary
+    // --------------------------------
+
+    if (includes("executive")) {
+        addTitle("RESEARCH OVERVIEW");
+
+        addField(
+            "Research Score",
+            `${report.research_score ?? "N/A"}/10`
+        );
+
+        addField(
+            "Overall Assessment",
+            report.overall_assessment || "N/A"
+        );
+
+        addField(
+            "Score Coverage",
+            `${report.research_score_coverage ?? "N/A"}%`
+        );
+
+        addField(
+            "Agents Completed",
+            `${report.completed_agents ?? 0}/${report.total_agents ?? 4}`
+        );
+
+        addField("Failed Agents", report.failed_agents ?? 0);
+
+        addField(
+            "Partially Completed Agents",
+            report.partially_completed_agents ?? 0
+        );
+
+        addField(
+            "Conflicts Detected",
+            report.conflict_detected ?? false
+        );
+
+        addTitle("RESEARCH SCORE BREAKDOWN");
+
+        [
+            ["Fundamental Analysis", "fundamental"],
+            ["Technical Analysis", "technical"],
+            ["News Analysis", "news"],
+            ["Risk Analysis", "risk"]
+        ].forEach(([label, key]) => {
+            const item = breakdown[key];
+
+            addField(
+                label,
+                item
+                    ? `${item.earned}/${item.maximum}`
+                    : "N/A"
+            );
+        });
+
+        addTitle("EXECUTIVE SUMMARY");
+
+        addText(
+            typeof report.executive_summary === "string"
+                ? report.executive_summary
+                : "See the individual agent findings below."
+        );
+
+        addHeading("Agent Findings");
+
+        addField(
+            "Fundamental Agent",
+            fundamental.financial_assessment?.financial_health ||
+            fundamental.financial_health ||
+            "See Fundamental Analysis"
+        );
+
+        addField(
+            "Technical Agent",
+            technical.overall_signal || "See Technical Analysis"
+        );
+
+        addField(
+            "Technical Trend",
+            technical.trend || "N/A"
+        );
+
+        addField(
+            "News Agent",
+            news.overall_sentiment || "See News Analysis"
+        );
+
+        addField(
+            "Risk Agent",
+            risk.risk_level || "See Risk Analysis"
+        );
+
+        addTitle("RESEARCH STRENGTHS");
+        addDetails(report.strengths || []);
+
+        addTitle("RESEARCH CONCERNS");
+        addDetails(report.concerns || []);
+
+        addTitle("RESEARCH WARNINGS");
+        addDetails(report.research_warnings || []);
+
+        addTitle("DISCLAIMER");
+
+        addText(
+            report.disclaimer ||
+            "For educational and research purposes only."
+        );
+    }
+
+    // --------------------------------
+    // 12. Fundamental Analysis
+    // --------------------------------
+
+    if (includes("fundamental")) {
+        addTitle("FUNDAMENTAL ANALYSIS");
+
+        addDetails(fundamental);
+
+        addTitle("DISCLAIMER");
+
+        addText(report.disclaimer || "For educational and research purposes only.");
+    }
+
+    // --------------------------------
+    // 13. Technical Analysis
+    // --------------------------------
+
+    if (includes("technical")) {
+        addTitle("TECHNICAL ANALYSIS");
+
+        addDetails(technical);
+
+        addTitle("DISCLAIMER");
+
+        addText(report.disclaimer || "For educational and research purposes only.");
+    }
+
+    // --------------------------------
+    // 14. News Analysis
+    // --------------------------------
+
+    if (includes("news")) {
+        addTitle("NEWS AND SENTIMENT ANALYSIS");
+
+        addDetails(news);
+
+        addTitle("DISCLAIMER");
+
+        addText(report.disclaimer || "For educational and research purposes only.");
+    }
+
+    // --------------------------------
+    // 15. Risk Analysis
+    // --------------------------------
+
+    if (includes("risk")) {
+        addTitle("RISK ANALYSIS");
+
+        addDetails(risk);
+
+        addTitle("DISCLAIMER");
+
+        addText(report.disclaimer || "For educational and research purposes only.");
+    }
+
+    // --------------------------------
+    // 16. Complete Report Sections
+    // --------------------------------
+
+    if (isFull) {
+        addTitle("AI AGENT EXECUTION STATUS");
+
+        [
+            ["Fundamental Agent", fundamental],
+            ["Technical Agent", technical],
+            ["News Agent", news],
+            ["Risk Agent", risk]
+        ].forEach(([name, agent]) => {
+            const execution = agent._execution || {};
+
+            addField(
+                name,
+                execution.status || "Unknown"
+            );
+
+            addField(
+                `${name} Attempts`,
+                execution.attempts ?? "N/A"
+            );
+
+            addField(
+                `${name} Duration`,
+                execution.duration_seconds != null
+                    ? `${execution.duration_seconds} seconds`
+                    : "N/A"
+            );
+
+            addField(
+                `${name} Started At`,
+                formatDateTime(execution.started_at)
+            );
+        });
+
+        addTitle("DATA QUALITY AND CONFLICT DETECTION");
+
+        addHeading("Missing Data");
+
+        const missingData = report.missing_data || {};
+
+        if (Object.keys(missingData).length > 0) {
+            Object.entries(missingData).forEach(([agent, fields]) => {
+                addField(
+                    agent,
+                    Array.isArray(fields) && fields.length
+                        ? fields.join(", ")
+                        : "None"
+                );
+            });
+        } else {
+            addText("No missing data information available.");
+        }
+
+        addHeading("Cross-Agent Conflicts");
+
+        if (
+            Array.isArray(report.cross_agent_conflicts) &&
+            report.cross_agent_conflicts.length > 0
+        ) {
+            addDetails(report.cross_agent_conflicts);
+        } else {
+            addText("No cross-agent conflicts detected.");
+        }
+
+        addTitle("RESEARCH METHODOLOGY");
+
+        addText(
+            "The LangGraph Supervisor coordinates four specialized agents. Their findings are combined into a consolidated research report."
+        );
+
+        addText(
+            "Fundamental Analysis evaluates financial health. Technical Analysis evaluates price trends and indicators. News Analysis evaluates relevant company news. Risk Analysis measures historical volatility and downside risk."
+        );
+
+        addTitle("INFORMATION CLASSIFICATION");
+
+        addField(
+            "Factual Data",
+            "Retrieved company information, stock prices and news."
+        );
+
+        addField(
+            "Calculated Metrics",
+            "Financial ratios, technical indicators and historical risk measurements."
+        );
+
+        addField(
+            "AI-Generated Interpretation",
+            "Rule-based assessments, weighted research score and consolidated findings."
+        );
+
+        addTitle("DISCLAIMER");
+
+        addText(
+            report.disclaimer ||
+            "This report is for educational and research purposes only and does not constitute investment advice."
+        );
+    }
+
+    // --------------------------------
+    // 17. Page Numbers
+    // --------------------------------
+
+    const totalPages = pdf.internal.getNumberOfPages();
+
+    for (let page = 1; page <= totalPages; page++) {
+        pdf.setPage(page);
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8);
+        pdf.setTextColor(120, 120, 120);
+
+        pdf.text(
+            `StockMind AI | Page ${page} of ${totalPages}`,
+            pageWidth / 2,
+            pageHeight - 8,
+            { align: "center" }
+        );
+    }
+
+    // --------------------------------
+    // 18. Download PDF
+    // --------------------------------
+
+    const fileName =
+        `${stockSymbol}_StockMind_${sectionTitles[section] || "Complete_Report"}.pdf`;
+
+    pdf.save(fileName);
 };
   // Complete AI Research Report
   const renderResearchReport = () => {
@@ -2242,40 +3509,68 @@ ${report.disclaimer || "For educational and research purposes only."}
   }
 
   const score = researchData.research_score ?? 0;
+  const formatCrores = (value) => {
+    if (value == null || isNaN(value)) return "N/A";
 
-  const fundamental = researchData.fundamental_findings || {};
-  const technical = researchData.technical_findings || {};
-  const news = researchData.news_analysis || {};
-  const risk = researchData.risk_analysis || {};
+    return (value / 10000000).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+};
+  const fundamental =
+    researchData.fundamental_analysis ||
+    researchData.fundamental_findings || {};
 
+const fundamentalData = fundamental.data || fundamental;
+
+const financialAssessment =
+    fundamental.financial_assessment ||
+    researchData.fundamental_findings ||
+    fundamental;
+
+const technical =
+    researchData.technical_findings || {};
+
+const news =
+    researchData.news_analysis ||
+    researchData.news_findings || {};
+
+const risk =
+    researchData.risk_analysis ||
+    researchData.risk_findings || {};
   // Agent execution details
   const agents = [
     {
-      name: "Fundamental Agent",
-      status: researchData.agent_status?.fundamental,
-      result: fundamental.financial_health || "N/A",
-      detail: `Financial Health Score: ${fundamental.score ?? "N/A"}/${fundamental.maximum_score ?? "N/A"}`,
+        name: "Fundamental Agent",
+        status: researchData.agent_status?.fundamental,
+        result: financialAssessment.financial_health || "N/A",
+detail: `Financial Health Score: ${financialAssessment.score ?? "N/A"}/${financialAssessment.maximum_score ?? "N/A"}`,
+        execution: researchData.agent_execution?.fundamental,
     },
     {
-      name: "Technical Agent",
-      status: researchData.agent_status?.technical,
-      result: technical.signal || "N/A",
-      detail: `Trend: ${technical.trend || "N/A"}`,
+        name: "Technical Agent",
+        status: researchData.agent_status?.technical,
+        result: technical.signal || "N/A",
+        detail: `Trend: ${technical.trend || "N/A"}`,
+        execution: researchData.agent_execution?.technical,
     },
     {
-      name: "News Agent",
-      status: researchData.agent_status?.news,
-      result: news.overall_sentiment || "N/A",
-      detail: `Relevant Articles: ${news.total_articles ?? 0}`,
-    },
+    name: "News Agent",
+    status: researchData.agent_status?.news,
+    result: researchData.news_findings?.sentiment || "N/A",
+    detail: `Relevant Articles: ${
+        researchData.news_findings?.relevant_articles ?? 0
+    }`,
+    execution: researchData.agent_execution?.news,
+},
     {
-      name: "Risk Agent",
-      status: researchData.agent_status?.risk,
-      result: risk.risk_level || "N/A",
-      detail: `Annualized Volatility: ${formatNumber(risk.annualized_volatility)}%`,
+        name: "Risk Agent",
+        status: researchData.agent_status?.risk,
+        result: risk.risk_level || "N/A",
+        detail: `Annualized Volatility: ${formatNumber(risk.annualized_volatility)}%`,
+        execution: researchData.agent_execution?.risk,
     },
-  ];
-
+];
   // Overall assessment badge
   const assessment = String(
     researchData.overall_assessment || ""
@@ -2291,12 +3586,27 @@ ${report.disclaimer || "For educational and research purposes only."}
   return (
     <section className="research-dashboard">
 
-      <h1>AI Research Report</h1>
+      <h1
+  style={{
+    color: "#000000",
+    fontSize: "28px",
+    fontWeight: "700",
+    marginBottom: "8px"
+  }}
+>
+  AI Research Report
+</h1>
 
-      <p>
-        Consolidated stock research generated by four specialized
-        agents coordinated through the LangGraph Supervisor.
-      </p>
+<p
+  style={{
+    color: "#19294b",
+    fontSize: "15px",
+    fontWeight: "400",
+    marginTop: "0"
+  }}
+>
+  Consolidated stock research generated by four specialized agents coordinated through the LangGraph Supervisor.
+</p>
 
       {/* Company Overview */}
       <div className="result-header">
@@ -2340,214 +3650,547 @@ ${report.disclaimer || "For educational and research purposes only."}
           <h3>{researchData.overall_assessment || "N/A"}</h3>
           <p>Research Verdict</p>
         </div>
-
       </div>
-
       {/* Research Score */}
-      <div className="result-card">
-        <h2>Research Score</h2>
+<div className="result-card">
+    <h2>Research Score</h2>
 
-        <h1>{formatNumber(score, 0)} / 10</h1>
+    <div style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        marginTop: "20px"
+    }}>
+        <div style={{
+            width: "150px",
+            height: "150px",
+            borderRadius: "50%",
+            background: `conic-gradient(#22c55e ${Math.max(0, Math.min(100, score * 10))}%, #34446d 0%)`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center"
+        }}>
+            <div style={{
+                width: "125px",
+                height: "125px",
+                borderRadius: "50%",
+                background: "linear-gradient(145deg, #19294b, #111b35)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexDirection: "column",
+                color: "#ffffff"
+            }}>
+                <h1 style={{ margin: 0, fontSize: "32px" }}>
+                    {formatNumber(score, 0)}/10
+                </h1>
 
-        <div className="score-track">
-          <div
-            className="score-fill"
-            style={{
-              width: `${Math.max(0, Math.min(100, score * 10))}%`,
-            }}
-          ></div>
+                <span style={{ fontSize: "13px" }}>
+                    Research Score
+                </span>
+            </div>
         </div>
 
-        <p>
-          Combined assessment based on fundamental, technical,
-          news and historical risk analysis.
+        <p style={{ textAlign: "center" }}>
+            Combined assessment based on fundamental, technical,
+            news and historical risk analysis.
         </p>
-      </div>
-            {/* Research Score Breakdown */}
-      <div className="result-card">
-        <h2>Research Score Breakdown</h2>
+    </div>
+</div>
+{/* Research Score Breakdown */}
+<div className="result-card">
+    <h2>Research Score Breakdown</h2>
 
-        <p>
-          Weighted contributions from all four specialized research agents.
-        </p>
+    <p>
+        Weighted contributions from all four specialized research agents.
+    </p>
 
-        <div className="overview-cards">
-          {[
-            {
-              key: "fundamental",
-              label: "Fundamental Analysis",
-            },
-            {
-              key: "technical",
-              label: "Technical Analysis",
-            },
-            {
-              key: "news",
-              label: "News Analysis",
-            },
-            {
-              key: "risk",
-              label: "Risk Analysis",
-            },
-          ].map(({ key, label }) => {
+    <div className="overview-cards">
+        {[
+            { key: "fundamental", label: "Fundamental Analysis" },
+            { key: "technical", label: "Technical Analysis" },
+            { key: "news", label: "News Analysis" },
+            { key: "risk", label: "Risk Analysis" },
+        ].map(({ key, label }) => {
+
             const contribution =
-              researchData.research_score_breakdown?.[key];
+                researchData.research_score_breakdown?.[key];
+
+            const earned = contribution?.earned ?? 0;
+            const maximum = contribution?.maximum ?? 0;
+
+            const percentage = maximum > 0
+                ? Math.max(0, Math.min(100, (earned / maximum) * 100))
+                : 0;
 
             return (
-              <div className="overview-card" key={key}>
-                <h3>
-                  {contribution
-                    ? `${contribution.earned}/${contribution.maximum}`
-                    : "N/A"}
+                <div className="overview-card" key={key}>
+
+                    <h3>{earned}/{maximum || "N/A"}</h3>
+
+                    <p>{label}</p>
+
+                    <div style={{
+                        width: "100%",
+                        height: "9px",
+                        background: "#34446d",
+                        borderRadius: "10px",
+                        overflow: "hidden",
+                        marginTop: "12px"
+                    }}>
+                        <div style={{
+                            width: `${percentage}%`,
+                            height: "100%",
+                            background: "#22c55e",
+                            borderRadius: "10px",
+                            transition: "width 0.5s ease"
+                        }} />
+                    </div>
+
+                    <p style={{
+                        textAlign: "right",
+                        fontSize: "13px",
+                        marginBottom: 0
+                    }}>
+                        {formatNumber(percentage, 0)}%
+                    </p>
+
+                </div>
+            );
+        })}
+    </div>
+
+    <p>
+        <strong>Research Data Coverage:</strong>{" "}
+        {researchData.research_score_coverage != null
+            ? `${formatNumber(researchData.research_score_coverage, 1)}%`
+            : "N/A"}
+    </p>
+</div>
+{/* Executive Summary */}
+<div className="result-card">
+    <h2>Executive Summary</h2>
+
+    <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+        gap: "15px",
+        marginTop: "18px"
+    }}>
+
+        {[
+            {
+                title: "Fundamental Analysis",
+                text: researchData.fundamental_findings
+                    ? `Financial health is ${researchData.fundamental_findings.financial_health}. Score: ${researchData.fundamental_findings.score}/${researchData.fundamental_findings.maximum_score}.`
+                    : "Fundamental findings unavailable."
+            },
+            {
+                title: "Technical Analysis",
+                text: researchData.technical_findings
+                    ? `Technical signal is ${researchData.technical_findings.signal}, with a ${researchData.technical_findings.trend.toLowerCase()} trend. RSI: ${formatNumber(researchData.technical_findings.rsi, 2)}.`
+                    : "Technical findings unavailable."
+            },
+            {
+                title: "News Analysis",
+                text: researchData.news_findings
+                    ? `Sentiment is ${researchData.news_findings.sentiment}, based on ${researchData.news_findings.relevant_articles} relevant articles.`
+                    : "News findings unavailable."
+            },
+            {
+                title: "Risk Analysis",
+                text: researchData.risk_findings
+                    ? `Historical risk level is ${researchData.risk_findings.risk_level}. Annualized volatility: ${formatNumber(researchData.risk_findings.annualized_volatility, 2)}%.`
+                    : "Risk findings unavailable."
+            }
+        ].map((item, index) => (
+            <div key={index} style={{
+                padding: "18px",
+                borderRadius: "10px",
+                background: "linear-gradient(145deg, #19294b, #111b35)",
+                border: "1px solid #34446d",
+                color: "#ffffff"
+            }}>
+                <h3 style={{ marginTop: 0 }}>
+                    {item.title}
                 </h3>
 
-                <p>{label}</p>
-              </div>
-            );
-          })}
-        </div>
-
-        <p>
-          <strong>Research Data Coverage:</strong>{" "}
-          {researchData.research_score_coverage != null
-            ? `${formatNumber(
-                researchData.research_score_coverage,
-                1
-              )}%`
-            : "N/A"}
-        </p>
-      </div>
-      {/* Executive Summary */}
-<div className="result-card">
-  <h2>Executive Summary</h2>
-
-  <p>
-    {researchData.executive_summary || "No summary available."}
-  </p>
-
-  <div style={{
-    display: "flex",
-    gap: "12px",
-    flexWrap: "wrap",
-    marginTop: "20px"
-  }}>
-    <button
-      type="button"
-      onClick={downloadPDFReport}
-      style={{
-        padding: "12px 20px",
-        background: "#2563eb",
-        color: "#fff",
-        border: "none",
-        borderRadius: "8px",
-        cursor: "pointer",
-        fontWeight: "bold"
-      }}
-    >
-      Download PDF Report
-    </button>
-
-    <button
-      type="button"
-      onClick={downloadMarkdownReport}
-      style={{
-        padding: "12px 20px",
-        background: "#059669",
-        color: "#fff",
-        border: "none",
-        borderRadius: "8px",
-        cursor: "pointer",
-        fontWeight: "bold"
-      }}
-    >
-      Download Markdown Report
-    </button>
-  </div>
-</div>
-
-      {/* Agent Execution Status */}
-      <div className="result-card">
-        <h2>AI Agent Execution Status</h2>
-
-        <div className="agent-results-grid">
-          {agents.map((agent) => (
-            <div className="result-card" key={agent.name}>
-              <h3>{agent.name}</h3>
-
-              <p>
-                Status: <strong>{agent.status || "Unknown"}</strong>
-              </p>
-
-              <h2>{agent.result}</h2>
-
-              <p>{agent.detail}</p>
+                <p style={{ marginBottom: 0 }}>
+                    {item.text}
+                </p>
             </div>
-          ))}
-        </div>
-      </div>
+        ))}
+
+    </div>
+
+    <div style={{
+        marginTop: "18px",
+        padding: "18px",
+        borderRadius: "10px",
+        background: "linear-gradient(145deg, #19294b, #111b35)",
+        border: "1px solid #34446d",
+        color: "#ffffff"
+    }}>
+       <h3 style={{ marginTop: 0 }}>
+    Overall AI Interpretation
+</h3>
+
+<h2 style={{
+    color: researchData.overall_assessment === "Positive"
+        ? "#22c55e"
+        : researchData.overall_assessment === "Negative"
+        ? "#ef4444"
+        : "#facc15",
+    marginBottom: "10px"
+}}>
+    {researchData.overall_assessment || "Not Available"}
+</h2>
+
+<p style={{ marginBottom: 0 }}>
+    The consolidated research assessment is{" "}
+    <strong>{researchData.overall_assessment || "unavailable"}</strong>.
+    This assessment combines findings from fundamental, technical,
+    news and historical risk analysis. It is an AI-generated
+    interpretation and not a guarantee of future stock performance.
+</p>
+    </div>
+</div>
+    {/* Search and Download Research Report */}
+<div style={{
+    marginTop: "25px",
+    marginBottom: "25px",
+    padding: "22px",
+    background: "linear-gradient(145deg, #19294b, #111b35)",
+    border: "1px solid #34446d",
+    borderRadius: "14px",
+    color: "#ffffff"
+}}>
+
+    <h2 style={{ marginBottom: "8px" }}>
+        Search & Download Research Report
+    </h2>
+
+    <p style={{ color: "#6b7280", marginBottom: "18px" }}>
+        Search for a report section and download it in your preferred format.
+    </p>
+
+    {/* Search */}
+    <input
+        type="text"
+        placeholder="Search reports (Executive, Fundamental, Technical, News, Risk...)"
+        value={reportSearch}
+        onChange={(e) => setReportSearch(e.target.value)}
+        style={{
+    width: "100%",
+    padding: "13px",
+    background: "#ffffff",
+    color: "#111827",
+    border: "1px solid #d1d5db",
+    borderRadius: "8px",
+    fontSize: "15px",
+    marginBottom: "18px",
+    boxSizing: "border-box"
+}}
+    />
+
+    {/* Report Selection */}
+    {/* Report Selection */}
+<div className="report-section-label">
+    Select Report Section
+</div>
+    <select
+    value={selectedReportSection}
+    onChange={(e) => setSelectedReportSection(e.target.value)}
+    style={{
+            width: "100%",
+            padding: "13px",
+            border: "1px solid #d1d5db",
+            borderRadius: "8px",
+            fontSize: "15px",
+            marginBottom: "18px",
+            boxSizing: "border-box"
+        }}
+>
+    {[
+        ["full", "Complete Research Report"],
+        ["executive", "Executive Summary"],
+        ["fundamental", "Fundamental Analysis"],
+        ["technical", "Technical Analysis"],
+        ["news", "News Analysis"],
+        ["risk", "Risk Analysis"]
+    ]
+    .filter(([, label]) =>
+        label.toLowerCase().includes(reportSearch.toLowerCase())
+    )
+    .map(([section, label]) => (
+      <option
+    key={section}
+    value={section}
+    style={{
+        backgroundColor: "#ffffff",
+        color: "#111827"
+    }}
+>
+    {label}
+</option>
+    ))}
+</select>
+
+    {/* Download Buttons */}
+    <div style={{
+        display: "flex",
+        gap: "12px",
+        flexWrap: "wrap"
+    }}>
+
+        <button
+            type="button"
+            onClick={() => downloadPDFReport(selectedReportSection)}
+            style={{
+                padding: "12px 22px",
+                background: "#2563eb",
+                color: "#fff",
+                border: "none",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontWeight: "bold"
+            }}
+        >
+            Download PDF
+        </button>
+
+        <button
+            type="button"
+            onClick={() => downloadMarkdownReport(selectedReportSection)}
+            style={{
+                padding: "12px 22px",
+                background: "#059669",
+                color: "#fff",
+                border: "none",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontWeight: "bold"
+            }}
+        >
+            Download Markdown
+        </button>
+
+    </div>
+</div>
+     {/* Agent Execution Status */}
+<div className="result-card">
+    <h2>AI Agent Execution Status</h2>
+
+    <div className="agent-results-grid">
+        {agents.map((agent) => (
+            <div className="result-card" key={agent.name}>
+
+                <h3>{agent.name}</h3>
+
+                <p>
+                    Status: <strong>{agent.status || "Unknown"}</strong>
+                </p>
+
+                <h2>{agent.result}</h2>
+
+                <p>{agent.detail}</p>
+
+                <hr style={{ borderColor: "#34446d" }} />
+
+                <p>
+                    <strong>Execution Time:</strong>{" "}
+                    {agent.execution?.duration_seconds != null
+                        ? `${formatNumber(agent.execution.duration_seconds, 2)} seconds`
+                        : "N/A"}
+                </p>
+
+                <p>
+                    <strong>Attempts:</strong>{" "}
+                    {agent.execution?.attempts ?? "N/A"}
+                </p>
+
+            </div>
+        ))}
+    </div>
+</div>
             {/* Data Quality and Conflict Detection */}
       <div className="result-card">
         <h2>Data Quality & Conflict Detection</h2>
+        <h3>Agent Completion Summary</h3>
 
-        <h3>Missing Data Details</h3>
+<div className="overview-cards">
 
-        {Object.entries(researchData.missing_data || {}).map(
-          ([agent, fields]) => (
-            <p key={agent}>
-              <strong>{agent}:</strong>{" "}
-              {fields.length > 0
-                ? fields.join(", ")
-                : "No missing required fields"}
+    <div className="overview-card">
+        <h3>{researchData.completed_agents ?? 0}/{researchData.total_agents ?? 0}</h3>
+        <p>Completed Agents</p>
+    </div>
+
+    <div className="overview-card">
+        <h3>{researchData.failed_agents ?? 0}</h3>
+        <p>Failed Agents</p>
+    </div>
+
+    <div className="overview-card">
+        <h3>{researchData.partially_completed_agents ?? 0}</h3>
+        <p>Partially Completed</p>
+    </div>
+
+</div>
+<h3>Missing Data Details</h3>
+
+{Object.entries(researchData.missing_data || {}).map(
+    ([agent, fields]) => (
+        <div
+            key={agent}
+            style={{
+                padding: "12px 16px",
+                marginBottom: "10px",
+                borderRadius: "8px",
+                background: "linear-gradient(145deg, #19294b, #111b35)",
+                border: "1px solid #34446d",
+                color: "#ffffff"
+            }}
+        >
+            <strong style={{ textTransform: "capitalize" }}>
+                {agent} Agent
+            </strong>
+
+            <p style={{ marginBottom: 0 }}>
+                {fields.length > 0
+                    ? `Missing fields: ${fields.join(", ")}`
+                    : "✓ No missing required fields"}
             </p>
-          )
-        )}
+        </div>
+    )
+)}
+      <h3>Cross-Agent Conflicts</h3>
 
-        <hr />
+<div style={{
+    padding: "16px",
+    borderRadius: "10px",
+    background: "linear-gradient(145deg, #19294b, #111b35)",
+    border: "1px solid #34446d",
+    color: "#ffffff",
+    marginTop: "12px"
+}}>
 
-        <h3>Cross-Agent Conflicts</h3>
-
-        <p>
-          Conflict Status:{" "}
-          <strong>
+    <p>
+        <strong>Conflict Status:</strong>{" "}
+        <span style={{
+            color: researchData.conflict_detected
+                ? "#ef4444"
+                : "#22c55e",
+            fontWeight: "bold"
+        }}>
             {researchData.conflict_detected
-              ? "Conflicts Detected"
-              : "No Conflicts Detected"}
-          </strong>
-        </p>
+                ? "Conflicts Detected"
+                : "No Conflicts Detected"}
+        </span>
+    </p>
 
-        {researchData.cross_agent_conflicts?.length > 0 ? (
-          <ul>
+    {researchData.cross_agent_conflicts?.length > 0 ? (
+        <ul>
             {researchData.cross_agent_conflicts.map(
-              (conflict, index) => (
-                <li key={index}>{conflict}</li>
-              )
+                (conflict, index) => (
+                    <li key={index}>{conflict}</li>
+                )
             )}
-          </ul>
-        ) : (
-          <p>No cross-agent conflicts detected.</p>
-        )}
-      </div>
+        </ul>
+    ) : (
+        <p style={{ marginBottom: 0 }}>
+            ✓ No cross-agent conflicts detected.
+        </p>
+    )}
+  </div>
+</div>
       {/* Detailed Agent Findings */}
       <div className="result-card">
         <h2>Detailed Agent Findings</h2>
 
         <h3>Fundamental Analysis</h3>
 
-        <p>
-          Financial Health: {fundamental.financial_health || "N/A"}
-        </p>
+<h4>Company Overview</h4>
 
-        <p>
-          Financial Score: {fundamental.score ?? "N/A"}/
-          {fundamental.maximum_score ?? "N/A"}
-        </p>
+<p>
+    Company Name: {fundamentalData.company_name || "N/A"}
+</p>
 
-        <p>
-          Current Price: ₹{formatNumber(fundamental.current_price)}
-        </p>
+<p>
+    Sector: {fundamentalData.sector || "N/A"}
+</p>
 
-        <hr />
+<p>
+    Industry: {fundamentalData.industry || "N/A"}
+</p>
 
+<p>
+   Market Capitalization: {fundamentalData.market_cap != null
+    ? `₹${formatCrores(fundamentalData.market_cap)} Crore`
+    : "N/A"}
+</p>
+
+<p>
+    Current Price: ₹{formatNumber(fundamentalData.current_price)}
+</p>
+
+<h4>Financial Health Assessment</h4>
+
+<p>
+    Financial Health: {financialAssessment.financial_health || "N/A"}
+</p>
+
+<p>
+    Financial Score: {financialAssessment.score ?? "N/A"}/
+    {financialAssessment.maximum_score ?? "N/A"}
+</p>
+
+<p>
+    Evaluated Metrics: {financialAssessment.evaluated_metrics ?? "N/A"}
+</p>
+
+<h4>Valuation Metrics</h4>
+
+<p>P/E Ratio: {formatNumber(fundamentalData.pe_ratio)}</p>
+
+<p>Forward P/E: {formatNumber(fundamentalData.forward_pe)}</p>
+
+<p>Price to Book: {formatNumber(fundamentalData.price_to_book)}</p>
+
+<h4>Profitability Metrics</h4>
+
+<p>EPS: {formatNumber(fundamentalData.eps)}</p>
+
+<p>Return on Equity: {formatNumber(fundamentalData.return_on_equity * 100)}%</p>
+
+<p>Return on Assets: {formatNumber(fundamentalData.return_on_assets * 100)}%</p>
+
+<p>Profit Margin: {formatNumber(fundamentalData.profit_margin * 100)}%</p>
+
+<p>Operating Margin: {formatNumber(fundamentalData.operating_margin * 100)}%</p>
+
+<p>Gross Margin: {formatNumber(fundamentalData.gross_margin * 100)}%</p>
+
+<h4>Growth Metrics</h4>
+
+<p>Revenue Growth: {formatNumber(fundamentalData.revenue_growth * 100)}%</p>
+
+<p>Earnings Growth: {formatNumber(fundamentalData.earnings_growth * 100)}%</p>
+
+<h4>Financial Stability</h4>
+
+<p>Debt to Equity: {formatNumber(fundamentalData.debt_to_equity)}</p>
+
+<p>Current Ratio: {formatNumber(fundamentalData.current_ratio)}</p>
+
+<h4>Cash Flow & Dividends</h4>
+
+<p>
+    Free Cash Flow: ₹{formatCrores(fundamentalData.free_cash_flow)} Crore
+</p>
+<p>Total Cash: ₹{formatCrores(fundamentalData.total_cash)} Crore</p>
+<p>Total Debt: ₹{formatCrores(fundamentalData.total_debt)} Crore</p>
+<p>Dividend Yield: {formatNumber(fundamentalData.dividend_yield)}%</p>
+<hr />
         <h3>Technical Analysis</h3>
 
         <p>Trading Signal: {technical.signal || "N/A"}</p>
@@ -2565,19 +4208,27 @@ ${report.disclaimer || "For educational and research purposes only."}
 
         <h3>News Analysis</h3>
 
-        <p>Sentiment: {news.overall_sentiment || "N/A"}</p>
-
-        <p>Relevant Articles: {news.total_articles ?? 0}</p>
-
         <p>
-          Unrelated Articles Filtered:{" "}
-          {news.rejected_unrelated_articles ?? 0}
-        </p>
+    Sentiment: {news.overall_sentiment || news.sentiment || "N/A"}
+</p>
 
-        <p>
-          Conflicting Reports:{" "}
-          {news.conflicting_reports ? "Yes" : "No"}
-        </p>
+<p>
+    Relevant Articles: {
+        news.total_articles ?? news.relevant_articles ?? 0
+    }
+</p>
+
+<p>
+    Unrelated Articles Filtered: {
+        news.rejected_unrelated_articles ?? 0
+    }
+</p>
+
+<p>
+    Conflicting Reports: {
+        news.conflicting_reports ? "Yes" : "No"
+    }
+</p>
 
         <hr />
 

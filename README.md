@@ -105,7 +105,6 @@ Its responsibilities include:
 
 ## 📂 Project Structure
 
-```text
 Infosys-Stock-Research/
 │
 ├── backend/
@@ -126,7 +125,7 @@ Infosys-Stock-Research/
 │   └── package-lock.json
 │
 └── README.md
-```
+
 
 ## ⚙️ Installation and Setup
 
@@ -139,47 +138,41 @@ Infosys-Stock-Research/
 
 ### 1. Clone the Repository
 
-```bash
 git clone <YOUR_GITHUB_REPOSITORY_URL>
-```
 
-```bash
+
+bash
 cd Infosys-Stock-Research
-```
 
 ### 2. Backend Setup
 
 Open a terminal:
 
-```bash
+bash
 cd backend
-```
+
 
 Create a virtual environment:
 
-```bash
+bash
 py -3.12 -m venv venv
-```
 
 Activate it on Windows PowerShell:
 
-```powershell
+powershell
 .\venv\Scripts\Activate.ps1
-```
 
 Install the backend dependencies:
 
-```bash
+bash
 pip install -r requirements.txt
-```
 
 Configure the required database connection and authentication settings using your project's environment configuration.
 
 Start the backend:
 
-```bash
+bash
 uvicorn app.main:app --reload
-```
 
 Backend API:
 
@@ -193,21 +186,18 @@ API Documentation:
 
 Open another terminal:
 
-```bash
+bash
 cd frontend
-```
 
 Install dependencies:
 
-```bash
+bash
 npm install
-```
 
 Start the frontend:
 
-```bash
+bash
 npm run dev
-```
 
 Frontend:
 

@@ -52,7 +52,6 @@ def analyze_risk(symbol: str):
             if len(negative_returns) > 1
             else 0.0
         )
-
         # 7. Sharpe Ratio
         annualized_return = (
             (1 + daily_returns.mean()) ** 252 - 1
@@ -60,8 +59,10 @@ def analyze_risk(symbol: str):
 
         annualized_volatility = daily_returns.std() * np.sqrt(252)
 
+        risk_free_rate = 0.06  # 6% annual risk-free rate
+
         sharpe_ratio = (
-            annualized_return / annualized_volatility
+            (annualized_return - risk_free_rate) / annualized_volatility
             if annualized_volatility != 0
             else 0.0
         )

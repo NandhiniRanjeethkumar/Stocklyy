@@ -1513,3 +1513,11 @@ footer {
   color: #cbd5e1;
   border: 1px solid rgba(148, 163, 184, 0.4);
 }
+.report-section-label {
+    color: #111827 !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+    margin-bottom: 8px;
+    text-align: center;
+}

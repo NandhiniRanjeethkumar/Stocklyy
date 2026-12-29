@@ -1,3 +1,4 @@
+import os
 import math
 import numbers
 import numpy as np
@@ -32,12 +33,18 @@ app = FastAPI(
     description="Backend API for stock research and user management",
     version="1.0.0"
 )
+frontend_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "FRONTEND_URLS",
+        "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=frontend_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
