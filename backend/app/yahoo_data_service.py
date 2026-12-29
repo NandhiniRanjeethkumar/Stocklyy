@@ -131,9 +131,12 @@ def search_stocks(search_text, limit=15):
     return results
 
 
+
 def get_stock_data(ticker, analysis_period="3 Months"):
     """
-    Collect historical market data from the local Yahoo dataset.
+    Collect historical market data.
+    First use the local Kaggle CSV dataset.
+    If the CSV is unavailable, use Yahoo Finance.
     """
 
     ticker = str(ticker).strip().upper()
@@ -146,13 +149,48 @@ def get_stock_data(ticker, analysis_period="3 Months"):
 
     file_path = STOCKS_DIR / f"{ticker}.csv"
 
-    if not file_path.is_file():
-        raise FileNotFoundError(
-            f"Historical data not available for {ticker}."
-        )
+    # Step 1: Try local Kaggle dataset
+    if file_path.is_file():
+        df = pd.read_csv(file_path)
+        data_source = "Local Kaggle Dataset"
 
-    df = pd.read_csv(file_path)
+    else:
+        # Step 2: Fallback to Yahoo Finance
+        yahoo_periods = {
+            "1 Month": "1mo",
+            "3 Months": "3mo",
+            "6 Months": "6mo",
+            "1 Year": "1y",
+            "5 Years": "5y"
+        }
 
+        try:
+            stock = yf.Ticker(ticker)
+
+            df = stock.history(
+                period=yahoo_periods[analysis_period],
+                interval="1d",
+                auto_adjust=False
+            )
+
+            if df.empty:
+                raise ValueError(
+                    f"No historical data returned for {ticker}."
+                )
+
+            df = df.reset_index()
+
+            if "Adj Close" not in df.columns:
+                df["Adj Close"] = df["Close"]
+
+            data_source = "Yahoo Finance"
+
+        except Exception as error:
+            raise RuntimeError(
+                f"Unable to retrieve historical data for {ticker}: {error}"
+            ) from error
+
+    # Step 3: Validate columns
     required_columns = [
         "Date",
         "Open",
@@ -167,11 +205,12 @@ def get_stock_data(ticker, analysis_period="3 Months"):
 
     if missing:
         raise ValueError(
-            f"Missing stock CSV columns: {missing}"
+            f"Missing stock data columns: {missing}"
         )
 
+    # Step 4: Clean data
     df["Date"] = pd.to_datetime(
-        df["Date"], errors="coerce"
+        df["Date"], errors="coerce", utc=True
     )
 
     numeric_columns = [
@@ -193,14 +232,12 @@ def get_stock_data(ticker, analysis_period="3 Months"):
     if df.empty:
         raise ValueError("No valid historical stock records found.")
 
-    # Calculate period relative to the latest available dataset date.
+    # Step 5: Filter analysis period
     months = SUPPORTED_PERIODS[analysis_period]
 
     latest_date = df["Date"].max()
 
-    start_date = latest_date - pd.DateOffset(
-        months=months
-    )
+    start_date = latest_date - pd.DateOffset(months=months)
 
     filtered_df = df[
         df["Date"] >= start_date
@@ -224,44 +261,28 @@ def get_stock_data(ticker, analysis_period="3 Months"):
         if starting_price != 0 else 0
     )
 
+    # Step 6: Return structured historical data
     return {
         "ticker": ticker,
         "analysis_period": analysis_period,
+        "data_source": data_source,
 
-        "data_start_date": first_record["Date"].strftime(
-            "%Y-%m-%d"
-        ),
-
-        "data_end_date": last_record["Date"].strftime(
-            "%Y-%m-%d"
-        ),
+        "data_start_date": first_record["Date"].strftime("%Y-%m-%d"),
+        "data_end_date": last_record["Date"].strftime("%Y-%m-%d"),
 
         "records_count": int(len(filtered_df)),
 
         "starting_price": round(starting_price, 2),
         "ending_price": round(ending_price, 2),
 
-        "highest_price": round(
-            float(filtered_df["High"].max()), 2
-        ),
+        "highest_price": round(float(filtered_df["High"].max()), 2),
+        "lowest_price": round(float(filtered_df["Low"].min()), 2),
+        "average_price": round(float(filtered_df["Close"].mean()), 2),
 
-        "lowest_price": round(
-            float(filtered_df["Low"].min()), 2
-        ),
-
-        "average_price": round(
-            float(filtered_df["Close"].mean()), 2
-        ),
-
-        "average_volume": int(
-            filtered_df["Volume"].mean()
-        ),
+        "average_volume": int(filtered_df["Volume"].mean()),
 
         "price_change": round(price_change, 2),
-
-        "percentage_change": round(
-            percentage_change, 2
-        ),
+        "percentage_change": round(percentage_change, 2),
 
         "historical_data": [
             {

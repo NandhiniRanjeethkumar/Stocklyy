@@ -61,14 +61,42 @@ def _percent(value: Optional[float]) -> Optional[float]:
 def _company_snapshot(ticker_symbol: str) -> dict[str, Any]:
     stock = yf.Ticker(ticker_symbol.upper().strip())
     info = stock.get_info() or {}
+    # Retrieve annual financial statements
     income = stock.income_stmt
     balance = stock.balance_sheet
     cashflow = stock.cashflow
 
-    revenue = _get_statement_series(income, ["Total Revenue", "Revenue"])
-    net_income = _get_statement_series(income, ["Net Income", "Net Income Common Stockholders"])
-    gross_profit = _get_statement_series(income, ["Gross Profit"])
-    operating_income = _get_statement_series(income, ["Operating Income"])
+    # Use quarterly statements as a fallback if annual data is unavailable
+    if income is None or income.empty:
+        income = stock.quarterly_income_stmt
+
+    if balance is None or balance.empty:
+        balance = stock.quarterly_balance_sheet
+
+    if cashflow is None or cashflow.empty:
+        cashflow = stock.quarterly_cashflow
+
+    # Retrieve financial statement data using alternative Yahoo Finance field names
+    revenue = _get_statement_series(
+        income,
+        ["Total Revenue", "Operating Revenue", "Revenue", "Revenues"]
+    )
+
+    net_income = _get_statement_series(
+        income,
+        ["Net Income", "Net Income Common Stockholders",
+        "Net Income From Continuing Operations"]
+    )
+
+    gross_profit = _get_statement_series(
+        income,
+        ["Gross Profit"]
+    )
+
+    operating_income = _get_statement_series(
+        income,
+        ["Operating Income", "Operating Income Or Loss"]
+    )
 
     latest_income_col = income.columns[0] if income is not None and not income.empty else None
     latest_balance_col = balance.columns[0] if balance is not None and not balance.empty else None

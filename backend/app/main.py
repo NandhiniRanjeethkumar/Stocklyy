@@ -1246,6 +1246,7 @@ def module8_generate_report(payload: Dict[str, Any], current_user: User = Depend
         )
         register_module8_report(files["report_id"], current_user.id, files["pdf_path"], files["markdown_path"])
         return {
+            "message": "Report generated successfully.",
             "report_id": files["report_id"],
             "status": source_report.get("status", "completed"),
             "pdf_filename": files["pdf_filename"],
