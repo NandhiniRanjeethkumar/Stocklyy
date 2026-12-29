@@ -12,6 +12,45 @@ from ml.technical_analysis.analysis import run_technical_analysis
 from ml.sentiment_analysis.analysis import run_sentiment_analysis
 from ml.risk_analysis.analysis import run_risk_analysis
 
+
+def _build_meaty_company_overview(tk: str, company_name: str, sector: str, industry: str, market: str) -> str:
+    base = tk.upper().replace(".NS", "").replace(".BO", "")
+    try:
+        import yfinance as yf
+        info = yf.Ticker(tk).info or {}
+        summary = (info.get("longBusinessSummary") or "").strip()
+        officers = info.get("companyOfficers") or []
+        ceo = next((o.get("name") for o in officers if "CEO" in str(o.get("title", "")).upper() or "CHIEF EXECUTIVE" in str(o.get("title", "")).upper()), "")
+        hq = ", ".join(filter(None, [info.get("city"), info.get("country")]))
+        emp = info.get("fullTimeEmployees")
+        if summary:
+            extras = [x for x in [f"Headquartered in {hq}" if hq else "", f"led by CEO {ceo}" if ceo else "", f"employing ~{int(emp):,} people" if emp else ""] if x]
+            return f"{summary} ({', '.join(extras)})." if extras else summary
+    except Exception:
+        pass
+
+    PROFILES = {
+        "AAPL": "Apple Inc. (AAPL) is a global consumer technology and ecosystem enterprise headquartered in Cupertino, California, led by CEO Tim Cook and CFO Kevan Parekh. The company designs, manufactures, and markets flagship hardware including iPhone, Mac, iPad, Apple Watch, and AirPods alongside high-margin recurring digital services such as the App Store, iCloud, Apple Music, Apple Pay, and Apple TV+. With an active installed base exceeding two billion devices worldwide, Apple combines proprietary silicon engineering with tight hardware-software integration.",
+        "NVDA": "NVIDIA Corporation (NVDA) is the world's leading accelerated computing and artificial intelligence infrastructure company, headquartered in Santa Clara, California and led by co-founder and CEO Jensen Huang alongside CFO Colette Kress. NVIDIA designs high-performance GPUs, data-center AI accelerators (Hopper and Blackwell architectures), NVLink interconnects, and the proprietary CUDA software platform powering generative AI training, inference, autonomous vehicles, and high-performance cloud computing.",
+        "MSFT": "Microsoft Corporation (MSFT) is a global enterprise software, cloud infrastructure, and artificial intelligence leader headquartered in Redmond, Washington, led by Chairman and CEO Satya Nadella and CFO Amy Hood. Its operations span Intelligent Cloud (Azure, Windows Server, GitHub), Productivity and Business Processes (Microsoft 365, LinkedIn, Dynamics 365), and More Personal Computing (Windows, Xbox, Surface), positioning it at the center of enterprise cloud migration and Copilot AI adoption.",
+        "GOOGL": "Alphabet Inc. (GOOGL) is a global technology conglomerate headquartered in Mountain View, California, led by CEO Sundar Pichai and CFO Anat Ashkenazi. Through Google Services (Search, YouTube, Android, Chrome, Google Maps) and Google Cloud (enterprise cloud infrastructure, Vertex AI, Workspace), Alphabet dominates global digital advertising while investing heavily in frontier AI models (Gemini) and autonomous mobility (Waymo).",
+        "AMZN": "Amazon.com, Inc. (AMZN) is a multinational e-commerce, cloud computing, and digital logistics powerhouse headquartered in Seattle, Washington, led by President and CEO Andy Jassy. Beyond its global online retail marketplace and Prime fulfillment network, Amazon Web Services (AWS) is the world's largest cloud infrastructure provider, complemented by high-margin digital advertising and AI foundation model services.",
+        "META": "Meta Platforms, Inc. (META) is a global social technology and artificial intelligence enterprise headquartered in Menlo Park, California, led by founder and CEO Mark Zuckerberg and CFO Susan Li. Meta operates the Family of Apps—Facebook, Instagram, WhatsApp, and Messenger—serving over three billion daily active users worldwide while investing in open-source Llama AI models and Reality Labs spatial computing.",
+        "TSLA": "Tesla, Inc. (TSLA) is a vertically integrated electric vehicle, autonomous robotics, and clean energy company headquartered in Austin, Texas, led by CEO Elon Musk. Tesla designs, manufactures, and sells battery electric vehicles (Model 3, Model Y, Model S, Model X, Cybertruck), utility-scale Megapack energy storage systems, solar generation products, and Full Self-Driving (FSD) neural network autonomy software.",
+        "INFY": "Infosys Limited (INFY.NS) is a global leader in next-generation digital services, cloud transformation, and enterprise consulting headquartered in Bengaluru, India, led by CEO and Managing Director Salil Parekh and CFO Jayesh Sanghrajka. Operating across over 50 countries with more than 300,000 employees, Infosys helps Fortune 500 enterprises modernize core systems using its Infosys Topaz AI-first suite and Infosys Cobalt cloud platforms.",
+        "TCS": "Tata Consultancy Services Limited (TCS.NS) is India's largest IT services, consulting, and business solutions organization and a flagship company of the Tata Group, headquartered in Mumbai, India and led by CEO and Managing Director K. Krithivasan. With over 600,000 consultants globally, TCS delivers mission-critical digital engineering, cloud migration, cognitive business operations, and enterprise software platforms across banking, retail, manufacturing, and telecom.",
+        "RELIANCE": "Reliance Industries Limited (RELIANCE.NS) is India's largest private-sector conglomerate headquartered in Mumbai, India, led by Chairman and Managing Director Mukesh Ambani. Its diversified operations span Digital Services (Jio Platforms, India's largest telecom and digital ecosystem), Reliance Retail (India's largest omnichannel retail network), Oil-to-Chemicals (O2C) refining, and large-scale New Energy green hydrogen and solar manufacturing.",
+        "HDFCBANK": "HDFC Bank Limited (HDFCBANK.NS) is India's largest private-sector bank by assets and market capitalization, headquartered in Mumbai, India and led by Managing Director and CEO Sashidhar Jagdishan. Following its landmark merger with parent HDFC Ltd., the bank operates an extensive nationwide branch and digital banking network across retail banking, wholesale corporate lending, treasury, and wealth management.",
+    }
+    if base in PROFILES:
+        return PROFILES[base]
+
+    return (
+        f"{company_name} ({tk}) is a publicly traded enterprise operating in the {sector} sector ({industry}) on the {market} exchange. "
+        f"The company competes across its core commercial segment through scaled operations, capital allocation discipline, and product delivery. "
+        f"This institutional research dossier evaluates {tk} across audited financial statement profitability, multi-horizon price momentum, live news sentiment, and quantitative tail-risk scenarios."
+    )
+
 ALL_SECTION_KEYS = [
     "company_overview", "fundamental", "technical",
     "sentiment", "risk", "conflicts", "sources", "limitations",
@@ -246,7 +285,7 @@ def supervisor_synthesis_node(state: SupervisorState) -> dict:
     return {"final_report": {
         "ticker": tk, "company_name": company_name, "market": market, "sector": sector, "industry": industry, "currency": currency,
         "generated_at_utc": now_utc, "consensus_stance": stance, "agents_completed": len(agent_cards),
-        "company_overview": {"company_name": company_name, "ticker": tk, "market": market, "sector": sector, "industry": industry, "generated_at_utc": now_utc, "interpretation_summary": f"{company_name} ({tk}) operates in {sector} ({industry}) on {market}."},
+        "company_overview": {"company_name": company_name, "ticker": tk, "market": market, "sector": sector, "industry": industry, "generated_at_utc": now_utc, "interpretation_summary": _build_meaty_company_overview(tk, company_name, sector, industry, market)},
         "executive_summary": exec_sum, "agent_cards": agent_cards, "detailed_sections": detailed_sections,
         "conflicts": conflicts, "supporting_sources": sources, "data_limitations": limitations, "errors": state.get("errors", []),
         "disclaimer": "For informational and educational research purposes only; not regulated investment advice.",

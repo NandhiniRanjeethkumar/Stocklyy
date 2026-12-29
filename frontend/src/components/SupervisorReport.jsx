@@ -283,6 +283,9 @@ export default function SupervisorReport({ data, loading, error, onRefresh, toke
         ' across four quantitative pillars: audited fundamental profitability and balance sheet stability, multi-horizon price momentum and moving-average trends, live financial news sentiment classification, and historical tail-risk stress scenarios.'
       )
     ),
+    el('p', { style: { margin: '0 0 14px', fontSize: '13.5px', color: colors.text, lineHeight: 1.7, background: '#F8FAFC', padding: '12px 14px', borderRadius: '9px', border: '1px solid #E2E8F0' } },
+      ov.interpretation_summary || ov.business_summary || ov.longBusinessSummary || ''
+    ),
     el('div', { style: { padding: '12px 14px', borderRadius: '10px', background: colors.primarySoft, border: '1px solid #BFDBFE', fontSize: '13px', color: colors.text, lineHeight: 1.6 } },
       data.executive_summary
     ),
