@@ -64,7 +64,7 @@ export function SearchHistoryView({
                     onRemoveItem(item.market, item.ticker);
                   }}
                 >
-                  Remove
+                  <IconTrash size={13} /> Remove
                 </button>
               </div>
             </div>

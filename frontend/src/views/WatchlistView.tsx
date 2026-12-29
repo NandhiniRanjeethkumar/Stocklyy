@@ -1,4 +1,5 @@
 import React from "react";
+import { IconTrash } from "../components/Icons";
 import type { StockSearchResult, WatchlistItem } from "../types";
 
 interface WatchlistViewProps {
@@ -57,7 +58,7 @@ export function WatchlistView({
                     onRemoveItem(item.id);
                   }}
                 >
-                  Remove
+                  <IconTrash size={13} /> Remove
                 </button>
               </div>
             </div>

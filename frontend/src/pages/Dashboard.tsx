@@ -81,6 +81,7 @@ export default function Dashboard() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [watchlistOpen, setWatchlistOpen] = useState<boolean>(false);
   const [exportMenuOpen, setExportMenuOpen] = useState<boolean>(false);
+  const [exportMenuAlign, setExportMenuAlign] = useState<"left" | "right">("right");
   const [exportingPdf, setExportingPdf] = useState<boolean>(false);
   const exportMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -398,7 +399,21 @@ export default function Dashboard() {
                         exportingPdf ||
                         (loadingStockData && loadingTechnical && loadingPrices && loadingRisk && loadingNews)
                       }
-                      onClick={() => setExportMenuOpen((prev) => !prev)}
+                      onClick={() => {
+                        setExportMenuOpen((prev) => {
+                          const next = !prev;
+                          if (next && exportMenuRef.current) {
+                            const rect = exportMenuRef.current.getBoundingClientRect();
+                            const fitsLeftward = rect.right >= 270;
+                            const fitsRightward = window.innerWidth - rect.left >= 260;
+                            const isOnLeftHalf = rect.left < window.innerWidth * 0.45;
+                            setExportMenuAlign(
+                              (!fitsLeftward || (isOnLeftHalf && fitsRightward)) ? "left" : "right"
+                            );
+                          }
+                          return next;
+                        });
+                      }}
                     >
                       <IconDownload size={15} />
                       <span>{exportingPdf ? "Generating PDF…" : "Export Report"}</span>
@@ -406,7 +421,11 @@ export default function Dashboard() {
                     </button>
 
                     {exportMenuOpen && (
-                      <div className="report-export-menu" role="menu" aria-label="Export multi-agent report">
+                      <div
+                        className={`report-export-menu ${exportMenuAlign === "left" ? "align-left" : ""}`}
+                        role="menu"
+                        aria-label="Export multi-agent report"
+                      >
                         <button type="button" role="menuitem" className="report-export-menu-item" onClick={handleExportPdf}>
                           <IconDownload size={14} />
                           <div>
