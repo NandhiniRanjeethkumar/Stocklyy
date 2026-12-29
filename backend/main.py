@@ -1381,8 +1381,8 @@ def compare_stocks(
                     "forwardPE": 21.2,
                     "priceToBook": 6.4,
                     "beta": 1.15,
-            "longBusinessSummary": f"{ticker} is a publicly traded enterprise operating in the Technology and Global Equities sector, analyzed across fundamental balance sheet health, technical price momentum, NLP news sentiment, and quantitative tail-risk modeling.",
-                "longBusinessSummary": f"{ticker} is a publicly traded enterprise operating in the Technology and Global Equities sector, analyzed across fundamental balance sheet health, technical price momentum, NLP news sentiment, and quantitative tail-risk modeling.",
+            "longBusinessSummary": __import__("ml.supervisor.graph", fromlist=["_build_meaty_company_overview"])._build_meaty_company_overview(ticker, ticker, "Technology", "Global Equities", "US"),
+                "longBusinessSummary": __import__("ml.supervisor.graph", fromlist=["_build_meaty_company_overview"])._build_meaty_company_overview(ticker, ticker, "Technology", "Global Equities", "US"),
                 }
 
             profile = serialize_company_profile(company_info)
@@ -1773,7 +1773,7 @@ def search_stock(
                 "forwardPE": 21.2,
                 "priceToBook": 6.4,
                 "beta": 1.15,
-                "longBusinessSummary": f"{ticker} is a publicly traded enterprise operating in the Technology and Global Equities sector, analyzed across fundamental balance sheet health, technical price momentum, NLP news sentiment, and quantitative tail-risk modeling.",
+                "longBusinessSummary": __import__("ml.supervisor.graph", fromlist=["_build_meaty_company_overview"])._build_meaty_company_overview(ticker, ticker, "Technology", "Global Equities", "US"),
             }
 
         try:
