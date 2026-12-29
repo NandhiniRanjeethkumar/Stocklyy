@@ -2,6 +2,8 @@
 
 A full-stack equity research and market intelligence platform built with **React 18**, **FastAPI**, **PostgreSQL**, and machine learning agents for fundamental analysis, technical forecasting, and financial news sentiment across Indian (`NSE`, `BSE`) and US (`NASDAQ`, `NYSE`) stocks.
 
+**Live App (Vercel):** https://stock-research-analyst.vercel.app
+
 ## Core Features
 
 - **Authentication & Research Workspace**: `bcrypt` + HS256 JWT authentication, Google OAuth sign-in, user preferences, asynchronous Markdown research report generation, and multi-watchlist management with side-by-side performance and ML forecast comparison charts.
@@ -16,7 +18,8 @@ A full-stack equity research and market intelligence platform built with **React
 ## Tech Stack
 
 - **Frontend**: React 18, Vite, Tailwind CSS, React Router, React Hook Form + Zod, Axios, `@react-oauth/google`, `lucide-react`
-- **Backend**: FastAPI, Uvicorn, LangGraph, ReportLab, SQLAlchemy (asyncio), PostgreSQL (`asyncpg`), `httpx`, `scikit-learn`, `XGBoost`, `LightGBM`
+- **Backend**: FastAPI, Uvicorn, LangGraph, ReportLab, SQLAlchemy (asyncio), PostgreSQL (`asyncpg` / `psycopg`), `httpx`, `scikit-learn`, `XGBoost`, `LightGBM`
+- **Deployment & Database**: Vercel (`vercel.json` multi-service Vite + FastAPI), Supabase PostgreSQL
 
 ## Project Structure
 
@@ -29,8 +32,20 @@ A full-stack equity research and market intelligence platform built with **React
 │   └── ml_artifacts/          # Serialized ML models (XGBoost, LightGBM, LinearSVC)
 ├── frontend/
 │   └── src/                   # Dashboard UI, interactive SVG charts & agent tabs
-└── notebooks/                 # Reproducible ML training, feature & benchmark notebooks
+├── notebooks/                 # Reproducible ML training, feature & benchmark notebooks
+└── vercel.json                # Vercel Services routing (Vite frontend + FastAPI backend)
 ```
+
+## Live Deployment (Vercel)
+
+Deployed as a unified **Vercel Services** project (`frontend/` Vite SPA + `backend/` FastAPI Python 3.12 with Large Functions enabled) backed by **Supabase PostgreSQL**:
+
+- **Production URL**: https://stock-research-analyst.vercel.app
+- **Deploy from CLI**:
+  ```powershell
+  vercel deploy --prod
+  ```
+- **Required Vercel Environment Variables**: `DATABASE_URL` (Supabase Transaction Pooler URI), `SECRET_KEY`, `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`, `VITE_GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_ID`
 
 ## Running Locally
 
