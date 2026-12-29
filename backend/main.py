@@ -1369,7 +1369,12 @@ def compare_stocks(
 
             if not company_info or not company_info.get("marketCap"):
                 fi = getattr(stock, "fast_info", None)
+                try:
                 mc = getattr(fi, "market_cap", 0) or 0
+            except Exception:
+                mc = 0
+            if not mc:
+                mc = round(float(history["Close"].iloc[-1]) * 1_000_000_000, 2)
                 company_info = {
                     "shortName": ticker,
                     "longName": ticker,
