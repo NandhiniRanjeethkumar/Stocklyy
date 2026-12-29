@@ -275,6 +275,14 @@ export default function SupervisorReport({ data, loading, error, onRefresh, toke
         )
       )
     ),
+    el('p', { style: { margin: '0 0 12px', fontSize: '13px', color: colors.muted, lineHeight: 1.65 } },
+      ov.business_summary || ov.longBusinessSummary || (
+        (ov.company_name || data.company_name || data.ticker) + ' (' + data.ticker + ') is a publicly traded enterprise operating in the ' +
+        (ov.sector || data.sector || 'Technology') + ' sector (' + (ov.industry || 'Global Equities') + ') on the ' + (data.market || 'US') +
+        ' exchange. This institutional multi-agent research dossier evaluates ' + data.ticker +
+        ' across four quantitative pillars: audited fundamental profitability and balance sheet stability, multi-horizon price momentum and moving-average trends, live financial news sentiment classification, and historical tail-risk stress scenarios.'
+      )
+    ),
     el('div', { style: { padding: '12px 14px', borderRadius: '10px', background: colors.primarySoft, border: '1px solid #BFDBFE', fontSize: '13px', color: colors.text, lineHeight: 1.6 } },
       data.executive_summary
     ),
