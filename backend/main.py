@@ -1381,6 +1381,7 @@ def compare_stocks(
                     "forwardPE": 21.2,
                     "priceToBook": 6.4,
                     "beta": 1.15,
+                "longBusinessSummary": f"{ticker} is a publicly traded enterprise operating in the Technology and Global Equities sector, analyzed across fundamental balance sheet health, technical price momentum, NLP news sentiment, and quantitative tail-risk modeling.",
                 }
 
             profile = serialize_company_profile(company_info)
@@ -1771,6 +1772,7 @@ def search_stock(
                 "forwardPE": 21.2,
                 "priceToBook": 6.4,
                 "beta": 1.15,
+                "longBusinessSummary": f"{ticker} is a publicly traded enterprise operating in the Technology and Global Equities sector, analyzed across fundamental balance sheet health, technical price momentum, NLP news sentiment, and quantitative tail-risk modeling.",
             }
 
         try:
