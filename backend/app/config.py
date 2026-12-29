@@ -17,21 +17,56 @@ def _parse_csv(name: str, default: str) -> list[str]:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
-def _parse_cors_origins() -> list[str]:
+def _normalize_database_url(url: str) -> str:
+    """Ensure Neon/Vercel/Render postgres URLs use the psycopg2 SQLAlchemy driver."""
+    cleaned = url.strip()
+    if cleaned.startswith("postgres://"):
+        return "postgresql+psycopg2://" + cleaned[len("postgres://") :]
+    if cleaned.startswith("postgresql://"):
+        return "postgresql+psycopg2://" + cleaned[len("postgresql://") :]
+    return cleaned
+
+
+def _default_public_url() -> str:
+    prod_host = os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "").strip()
+    if prod_host:
+        return f"https://{prod_host}"
+    preview_host = os.getenv("VERCEL_URL", "").strip()
+    if preview_host:
+        return f"https://{preview_host}"
+    return "http://localhost:5173"
+
+
+def _parse_cors_origins(public_url: str) -> list[str]:
     origins = _parse_csv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
     safe = [o for o in origins if o != "*"]
     if len(safe) != len(origins):
         _log.warning("Wildcard '*' in CORS_ORIGINS ignored because allow_credentials=True requires explicit origins.")
+    for candidate in (
+        public_url,
+        f"https://{os.getenv('VERCEL_URL', '').strip()}" if os.getenv("VERCEL_URL", "").strip() else "",
+    ):
+        if candidate and candidate not in safe:
+            safe.append(candidate)
     return safe or ["http://localhost:5173"]
 
 
+_PUBLIC_URL = (os.getenv("PUBLIC_URL", "").strip() or _default_public_url()).rstrip("/")
+_IS_SERVERLESS = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+
+
 class Settings:
-    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development").strip().lower() or "development"
+    IS_SERVERLESS: bool = _IS_SERVERLESS
+    ENVIRONMENT: str = os.getenv(
+        "ENVIRONMENT",
+        "production" if _IS_SERVERLESS else "development",
+    ).strip().lower() or "development"
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").strip().upper() or "INFO"
 
-    DATABASE_URL: str = os.getenv(
-        "DATABASE_URL",
-        "postgresql+psycopg2://postgres:postgres@localhost:5432/stock_analyst",
+    DATABASE_URL: str = _normalize_database_url(
+        os.getenv("DATABASE_URL")
+        or os.getenv("POSTGRES_URL")
+        or "postgresql+psycopg2://postgres:postgres@localhost:5432/stock_analyst"
     )
 
     # JWT
@@ -74,7 +109,7 @@ class Settings:
     # Social sign-in (all optional; a provider is enabled when its credentials are set).
     # PUBLIC_URL is the address users open in the browser (the frontend). Redirect URIs
     # registered with each provider are  PUBLIC_URL + /api/auth/oauth/<provider>/callback
-    PUBLIC_URL: str = os.getenv("PUBLIC_URL", "http://localhost:5173").rstrip("/")
+    PUBLIC_URL: str = _PUBLIC_URL
     GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "").strip()
     GOOGLE_CLIENT_SECRET: str = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
     MICROSOFT_CLIENT_ID: str = os.getenv("MICROSOFT_CLIENT_ID", "").strip()
@@ -94,7 +129,7 @@ class Settings:
     FORCE_HTTPS: bool = _bool("FORCE_HTTPS", False)
     HSTS_MAX_AGE: int = int(os.getenv("HSTS_MAX_AGE", "31536000"))
 
-    CORS_ORIGINS: list[str] = _parse_cors_origins()
+    CORS_ORIGINS: list[str] = _parse_cors_origins(_PUBLIC_URL)
 
 
 settings = Settings()

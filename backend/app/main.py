@@ -24,13 +24,31 @@ logging.basicConfig(
 access_log = logging.getLogger("app.access")
 
 
+_db_initialized = False
+
+
+def _ensure_db_initialized() -> None:
+    global _db_initialized
+    if not _db_initialized:
+        init_db()
+        _db_initialized = True
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Creates tables if they don't exist. For schema changes later,
     # move to Alembic migrations.
+    global _db_initialized
     init_db()
-    mark_interrupted_tasks()
-    access_log.info("API startup complete (env=%s, cookie_secure=%s)", settings.ENVIRONMENT, settings.COOKIE_SECURE)
+    _db_initialized = True
+    if not settings.IS_SERVERLESS:
+        mark_interrupted_tasks()
+    access_log.info(
+        "API startup complete (env=%s, serverless=%s, cookie_secure=%s)",
+        settings.ENVIRONMENT,
+        settings.IS_SERVERLESS,
+        settings.COOKIE_SECURE,
+    )
     yield
 
 
@@ -67,6 +85,7 @@ async def security_and_logging_middleware(request: Request, call_next):
         https_url = request.url.replace(scheme="https")
         return RedirectResponse(url=str(https_url), status_code=307)
 
+    _ensure_db_initialized()
     started = time.perf_counter()
     response = await call_next(request)
     elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)

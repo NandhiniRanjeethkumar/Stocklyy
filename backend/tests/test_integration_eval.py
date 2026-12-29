@@ -234,3 +234,37 @@ def test_security_headers_cors_and_env_key_protection(client, monkeypatch):
     route_paths = {getattr(r, "path", None) for r in app.routes}
     assert "/api/health" in route_paths
     assert client.get("/api/research").status_code == 401
+
+
+def test_vercel_serverless_entrypoint_and_config(client, monkeypatch):
+    import importlib.util
+
+    from app.config import _default_public_url, _normalize_database_url
+
+    assert _normalize_database_url("postgres://u:p@host/db?sslmode=require").startswith("postgresql+psycopg2://")
+    assert _normalize_database_url("postgresql://u:p@host/db").startswith("postgresql+psycopg2://")
+    assert _normalize_database_url("sqlite:///test.db") == "sqlite:///test.db"
+
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "stock-analyst.vercel.app")
+    assert _default_public_url() == "https://stock-analyst.vercel.app"
+
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location("vercel_api_index", root / "api" / "index.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.app is app
+
+    # Inline execution path when IS_SERVERLESS=True (Vercel freezes after response)
+    headers = _auth_headers(client, email="vercel_inline@example.com")
+    monkeypatch.setattr(settings, "IS_SERVERLESS", True)
+    r = client.post(
+        "/api/research/orchestrate",
+        json={"prompt": "Full research for Apple over 6 months", "max_retries": 1, "save_history": True},
+        headers=headers,
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "completed"
+    assert body["orchestration"] is not None
+

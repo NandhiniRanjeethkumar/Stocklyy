@@ -17,6 +17,7 @@ from ..agents.supervisor import (
 from ..analysis.pdf_report import markdown_to_pdf_bytes
 from ..analysis.risk import _compute_drawdown_episodes
 from ..analysis.technical import build_chart_rows, compute_ml_outlook
+from ..config import settings
 from ..data import DataUnavailable, prices
 from ..database import get_db
 from ..deps import get_current_user
@@ -33,6 +34,15 @@ from ..stocks import PERIOD_DAYS
 from ..workflow import run_workflow
 
 router = APIRouter(prefix="/api/research", tags=["research"])
+
+
+def _dispatch_research_task(task: ResearchTask, background: BackgroundTasks, db: Session) -> None:
+    """Execute inline on serverless runtimes (which freeze after HTTP response) or in background."""
+    if settings.IS_SERVERLESS:
+        run_workflow(task.id)
+        db.refresh(task)
+    else:
+        background.add_task(run_workflow, task.id)
 
 
 @router.post("", response_model=ResearchSummary, status_code=status.HTTP_201_CREATED)
@@ -57,7 +67,7 @@ def start_research(
     )
     db.add(task)
     db.commit()
-    background.add_task(run_workflow, task.id)
+    _dispatch_research_task(task, background, db)
     return task
 
 
@@ -97,7 +107,7 @@ def orchestrate_research(
         db.add(task)
         db.commit()
         db.refresh(task)
-        background.add_task(run_workflow, task.id)
+        _dispatch_research_task(task, background, db)
         return task
 
     # Ephemeral run without saving to research_tasks

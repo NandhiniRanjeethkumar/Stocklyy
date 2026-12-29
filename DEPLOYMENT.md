@@ -47,39 +47,36 @@ In production behind a TLS reverse proxy (Caddy, Nginx + Certbot, AWS ALB, or Cl
 
 ---
 
-## 4. Deploying on Vercel (Recommended Architecture)
+## 4. Full-Stack Deployment on Vercel (Frontend + FastAPI Backend)
 
-Because the backend uses **`pandas`, `numpy`, `scikit-learn`, `yfinance`, `fpdf2`, and `langgraph`** (plus background tasks and PostgreSQL persistence), the cleanest production setup is:
+This repository is configured to run **both** the React/Vite frontend (`frontend/`) and the FastAPI backend (`api/index.py` → `backend/app/main.py`) in a **single Vercel project** using root [vercel.json](vercel.json) and root [requirements.txt](requirements.txt).
 
-- **Frontend (`frontend/`) → Vercel** (`vercel.json` and `frontend/vercel.json` preconfigured with SPA routing + security headers)
-- **Backend (`backend/`) + PostgreSQL → Render (`render.yaml` included) / Railway / Fly.io + Neon**
+### Step 1: Attach a PostgreSQL Database (Neon / Vercel Storage)
+Vercel serverless functions have an ephemeral filesystem, so connect an external PostgreSQL database:
+1. In your Vercel Project → **Storage** tab → **Connect Database** → create a **Neon Postgres** database (or create one at neon.tech / supabase.com).
+2. Vercel automatically injects `POSTGRES_URL` / `DATABASE_URL` (both are supported and normalized automatically in `backend/app/config.py`).
 
-### Step 1: Deploy Backend + PostgreSQL (e.g., Render Blueprint)
-1. Push this repository to GitHub/GitLab.
-2. In Render, choose **New → Blueprint** and select this repo (`render.yaml` configures `stock-analyst-api` + PostgreSQL `stock-analyst-db` automatically).
-3. Copy your backend URL (e.g. `https://stock-analyst-api.onrender.com`).
+### Step 2: Import Repo & Configure Vercel Environment Variables
+1. In Vercel, click **Add New → Project** and import `Aklesh1206/Stock-Analyst`.
+2. Keep **Root Directory** as `.` (project root) so Vercel detects both `vercel.json` and `api/index.py`.
+3. Add these **Environment Variables** in Vercel Project Settings:
+   - `VERCEL_SUPPORT_LARGE_FUNCTIONS` = `1` *(enables Vercel Large Functions up to 5 GB on Fluid compute for `pandas`, `numpy`, `scikit-learn`, `langgraph`, `yfinance`, and `fpdf2`)*
+   - `JWT_SECRET` = random URL-safe string >= 32 characters (`python -c "import secrets; print(secrets.token_urlsafe(48))"`)
+   - `DATABASE_URL` = your PostgreSQL connection string *(optional if Vercel Neon Storage already set `POSTGRES_URL`)*
+   - `COOKIE_SECURE` = `true`
+   - `COOKIE_SAMESITE` = `lax`
+   - `ENVIRONMENT` = `production`
+   - `PUBLIC_URL` = `https://your-app.vercel.app` *(optional; auto-detected from `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`)*
+   - `SEC_USER_AGENT` = `Your Name you@example.com` *(optional, enables SEC EDGAR fundamentals)*
+   - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` *(optional, for Google Sign-In)*
+   - Leave `VITE_API_URL` **unset** (same-origin `/api/*` routing works directly on your Vercel domain with first-party cookies).
 
-### Step 2: Deploy Frontend on Vercel
-1. In Vercel, click **Add New → Project** and import your Git repository.
-2. **Framework Preset:** `Vite` (Root Directory can stay `.` using root [vercel.json](vercel.json), or `frontend` using [frontend/vercel.json](frontend/vercel.json)).
-3. **Recommended (Same-Origin Cookie Proxy — works in Safari & Chrome without third-party cookie issues):**
-   - Add an `/api/:path*` rewrite in `vercel.json` (and `frontend/vercel.json` if using `frontend` root):
-     ```json
-     "rewrites": [
-       { "source": "/api/:path*", "destination": "https://stock-analyst-api.onrender.com/api/:path*" },
-       { "source": "/((?!api/).*)", "destination": "/index.html" }
-     ]
-     ```
-   - Leave `VITE_API_URL` unset in Vercel, and set on your backend:
-     ```env
-     PUBLIC_URL=https://your-app.vercel.app
-     CORS_ORIGINS=https://your-app.vercel.app
-     COOKIE_SECURE=true
-     COOKIE_SAMESITE=lax
-     ```
-4. **Alternative (Separate Domain via `VITE_API_URL`):**
-   - Set `VITE_API_URL=https://stock-analyst-api.onrender.com` in Vercel Environment Variables.
-   - Set `COOKIE_SAMESITE=none`, `COOKIE_SECURE=true`, and `CORS_ORIGINS=https://your-app.vercel.app` on the backend.
+### Step 3: Google OAuth Callback URI (If Using Google Sign-In)
+In Google Cloud Console → **Credentials** → OAuth Client ID → **Authorized redirect URIs**, add:
+- `https://your-app.vercel.app/api/auth/oauth/google/callback`
+
+### Alternative: Split Vercel Frontend + Render Backend
+If you prefer a persistent container without serverless cold starts or timeouts, deploy `backend/` + PostgreSQL via `render.yaml` on Render and point `vercel.json` `/api/:path*` rewrites at your Render URL.
 
 ---
 
@@ -100,7 +97,7 @@ curl http://127.0.0.1:8080/api/health
 
 ---
 
-## 5. Testing & Evaluation Suite
+## 6. Testing & Evaluation Suite
 
 Run the full backend verification suite (API endpoints, independent financial reference math, LangGraph routing, retries, citation verification, metrics, and security headers):
 
