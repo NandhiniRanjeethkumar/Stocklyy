@@ -82,12 +82,6 @@ class Settings:
     MICROSOFT_TENANT: str = os.getenv("MICROSOFT_TENANT", "common").strip() or "common"
     X_CLIENT_ID: str = os.getenv("X_CLIENT_ID", "").strip()
     X_CLIENT_SECRET: str = os.getenv("X_CLIENT_SECRET", "").strip()
-    APPLE_CLIENT_ID: str = os.getenv("APPLE_CLIENT_ID", "").strip()  # the "Services ID"
-    APPLE_TEAM_ID: str = os.getenv("APPLE_TEAM_ID", "").strip()
-    APPLE_KEY_ID: str = os.getenv("APPLE_KEY_ID", "").strip()
-    # The .p8 private key: either the PEM text (use \n for line breaks) or a file path.
-    APPLE_PRIVATE_KEY: str = os.getenv("APPLE_PRIVATE_KEY", "").strip()
-    APPLE_PRIVATE_KEY_PATH: str = os.getenv("APPLE_PRIVATE_KEY_PATH", "").strip()
 
     # Cookies, HTTPS & Security
     COOKIE_NAME: str = "access_token"

@@ -1,21 +1,17 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { marketApi, preferencesApi, researchApi, watchlistApi } from "../api";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { researchApi } from "../api";
 import { useAuth } from "../auth";
 import { AgentConsoleView } from "../components/AgentConsoleView";
 import { FundamentalTrends } from "../components/FundamentalTrends";
 import {
-  IconActivity,
-  IconBarChart,
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
-  IconCpu,
   IconDownload,
   IconPrinter,
-  IconSearch,
   IconShield,
   IconStar,
-  IconTrash,
 } from "../components/Icons";
 import { InteractiveChart } from "../components/InteractiveChart";
 import { KeyRatiosGrid } from "../components/KeyRatiosGrid";
@@ -28,33 +24,45 @@ import { StockHeader } from "../components/StockHeader";
 import { StockSearch } from "../components/StockSearch";
 import { TechnicalAnalysisPanel } from "../components/TechnicalAnalysisPanel";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { PanelErrorBoundary } from "../components/ui/PanelErrorBoundary";
+import { SkeletonCard } from "../components/ui/SkeletonCard";
 import { UserSettingsView } from "../components/UserSettingsView";
 import { WatchlistSidebar } from "../components/WatchlistSidebar";
+import { useSearchHistory } from "../hooks/useSearchHistory";
+import { useStockResearch } from "../hooks/useStockResearch";
+import { useWorkspaceData } from "../hooks/useWorkspaceData";
+import type {
+  ActiveNavTab,
+  AgentWorkspaceTab,
+  Market,
+  StockSearchResult,
+} from "../types";
 import {
   buildDashboardReportMarkdown,
   safeFileStem,
   triggerBinaryDownload,
   triggerBlobDownload,
 } from "../utils/reportExport";
-import type {
-  ActiveNavTab,
-  AgentWorkspaceTab,
-  CompanyProfile,
-  DataRetrievalLogItem,
-  FinancialsResponse,
-  FundamentalAnalysis,
-  NewsSentimentAnalysis,
-  PriceHistoryResponse,
-  ResearchTask,
-  RiskAnalysis,
-  SearchHistoryEntry,
-  StockSearchResult,
-  TechnicalAnalysisResponse,
-  UserPreferences,
-  WatchlistItem,
-} from "../types";
+import { DiscoveryHomeView } from "../views/DiscoveryHomeView";
+import { SearchHistoryView } from "../views/SearchHistoryView";
+import { WatchlistView } from "../views/WatchlistView";
 
-const SEARCH_HISTORY_KEY = "stock_analyst_search_history_v1";
+const VALID_TABS = new Set<ActiveNavTab>([
+  "research",
+  "watchlist",
+  "history",
+  "agents",
+  "settings",
+]);
+const VALID_AGENT_VIEWS = new Set<AgentWorkspaceTab>([
+  "overview",
+  "fundamentals",
+  "technical",
+  "risk",
+  "sentiment",
+  "data",
+]);
+const VALID_MARKETS = new Set<Market>(["NSE", "BSE", "NASDAQ", "NYSE"]);
 
 const AGENT_WORKSPACE_LABELS: Record<AgentWorkspaceTab, string> = {
   overview: "Overview",
@@ -67,16 +75,122 @@ const AGENT_WORKSPACE_LABELS: Record<AgentWorkspaceTab, string> = {
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  // Navigation & drawer state
-  const [activeTab, setActiveTab] = useState<ActiveNavTab>("research");
-  const [activeAgentView, setActiveAgentView] = useState<AgentWorkspaceTab>("overview");
+  // Layout & UI state
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [watchlistOpen, setWatchlistOpen] = useState<boolean>(false);
   const [exportMenuOpen, setExportMenuOpen] = useState<boolean>(false);
   const [exportingPdf, setExportingPdf] = useState<boolean>(false);
   const exportMenuRef = useRef<HTMLDivElement | null>(null);
 
+  // URL-synced navigation & active research target
+  const rawTab = searchParams.get("tab") as ActiveNavTab | null;
+  const activeTab: ActiveNavTab = rawTab && VALID_TABS.has(rawTab) ? rawTab : "research";
+
+  const rawAgent = searchParams.get("agent") as AgentWorkspaceTab | null;
+  const activeAgentView: AgentWorkspaceTab =
+    rawAgent && VALID_AGENT_VIEWS.has(rawAgent) ? rawAgent : "overview";
+
+  const urlPeriod = searchParams.get("period");
+  const [defaultPeriod, setDefaultPeriod] = useState<string>("1 year");
+  const period = urlPeriod || defaultPeriod;
+
+  const selectedStock: StockSearchResult | null = useMemo(() => {
+    const ticker = searchParams.get("ticker");
+    const market = searchParams.get("market") as Market | null;
+    if (!ticker || !market || !VALID_MARKETS.has(market)) return null;
+    return {
+      ticker,
+      market,
+      company_name: searchParams.get("name") || ticker,
+    };
+  }, [searchParams]);
+
+  const updateParams = useCallback(
+    (mutate: (next: URLSearchParams) => void, replace = false) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          mutate(next);
+          return next;
+        },
+        { replace }
+      );
+    },
+    [setSearchParams]
+  );
+
+  const setActiveTab = useCallback(
+    (tab: ActiveNavTab) => {
+      updateParams((next) => next.set("tab", tab));
+    },
+    [updateParams]
+  );
+
+  const setActiveAgentView = useCallback(
+    (agent: AgentWorkspaceTab) => {
+      updateParams((next) => next.set("agent", agent));
+    },
+    [updateParams]
+  );
+
+  const setPeriod = useCallback(
+    (nextPeriod: string) => {
+      updateParams((next) => next.set("period", nextPeriod), true);
+    },
+    [updateParams]
+  );
+
+  const clearSelectedStock = useCallback(() => {
+    updateParams((next) => {
+      next.delete("ticker");
+      next.delete("market");
+      next.delete("name");
+    });
+  }, [updateParams]);
+
+  // Domain hooks
+  const {
+    watchlist,
+    tasks,
+    retrievals,
+    preferences,
+    setPreferences,
+    watchlistUpdating,
+    loadTasks,
+    loadRetrievals,
+    toggleWatchlistStock,
+    removeFromWatchlist,
+  } = useWorkspaceData(setDefaultPeriod);
+
+  const {
+    searchHistory,
+    recordSearch,
+    removeHistoryItem,
+    clearSearchHistory,
+  } = useSearchHistory();
+
+  const {
+    profile,
+    pricesData,
+    pricesError,
+    technicalData,
+    technicalError,
+    financials,
+    fundamentals,
+    riskAnalysis,
+    riskError,
+    newsSentiment,
+    newsError,
+    loadingStockData,
+    loadingPrices,
+    loadingTechnical,
+    loadingRisk,
+    loadingNews,
+  } = useStockResearch(selectedStock, period, loadRetrievals);
+
+  // Close Export Report popover on outside click / Escape
   useEffect(() => {
     if (!exportMenuOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
@@ -95,302 +209,114 @@ export default function Dashboard() {
     };
   }, [exportMenuOpen]);
 
-  // Selected stock starts empty until the user searches and selects a company
-  const [selectedStock, setSelectedStock] = useState<StockSearchResult | null>(null);
+  const handleSelectAgent = useCallback(
+    (agent: AgentWorkspaceTab) => {
+      updateParams((next) => {
+        next.set("tab", "research");
+        next.set("agent", agent);
+      });
+    },
+    [updateParams]
+  );
 
-  // Selected period for historical price chart & technical analysis
-  const [period, setPeriod] = useState<string>("1 year");
+  const handleSelectStock = useCallback(
+    (stock: StockSearchResult) => {
+      recordSearch(stock);
+      updateParams((next) => {
+        next.set("tab", "research");
+        next.set("market", stock.market);
+        next.set("ticker", stock.ticker);
+        next.set("name", stock.company_name);
+      });
+    },
+    [recordSearch, updateParams]
+  );
 
-  // Live data states
-  const [profile, setProfile] = useState<CompanyProfile | null>(null);
-  const [pricesData, setPricesData] = useState<PriceHistoryResponse | null>(null);
-  const [technicalData, setTechnicalData] = useState<TechnicalAnalysisResponse | null>(null);
-  const [technicalError, setTechnicalError] = useState<string | null>(null);
-  const [financials, setFinancials] = useState<FinancialsResponse | null>(null);
-  const [fundamentals, setFundamentals] = useState<FundamentalAnalysis | null>(null);
-  const [riskAnalysis, setRiskAnalysis] = useState<RiskAnalysis | null>(null);
-  const [riskError, setRiskError] = useState<string | null>(null);
-  const [newsSentiment, setNewsSentiment] = useState<NewsSentimentAnalysis | null>(null);
-  const [newsError, setNewsError] = useState<string | null>(null);
-  const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
-  const [tasks, setTasks] = useState<ResearchTask[]>([]);
-  const [retrievals, setRetrievals] = useState<DataRetrievalLogItem[]>([]);
-  const [preferences, setPreferences] = useState<UserPreferences | null>(null);
-
-  // Loading states
-  const [loadingStockData, setLoadingStockData] = useState(false);
-  const [loadingPrices, setLoadingPrices] = useState(false);
-  const [pricesError, setPricesError] = useState<string | null>(null);
-  const [loadingTechnical, setLoadingTechnical] = useState(false);
-  const [loadingRisk, setLoadingRisk] = useState(false);
-  const [loadingNews, setLoadingNews] = useState(false);
-  const [watchlistUpdating, setWatchlistUpdating] = useState(false);
-
-  // Dedicated Search History state (persisted per browser, starts empty without hardcoded stocks)
-  const [searchHistory, setSearchHistory] = useState<SearchHistoryEntry[]>(() => {
-    try {
-      const saved = localStorage.getItem(SEARCH_HISTORY_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {}
-    return [];
-  });
-
-  // Load Initial User Watchlist, Tasks, Retrievals & Preferences
-  const loadWatchlist = useCallback(async () => {
-    try {
-      const items = await watchlistApi.list();
-      setWatchlist(items);
-    } catch {}
-  }, []);
-
-  const loadTasks = useCallback(async () => {
-    try {
-      const items = await researchApi.list();
-      setTasks(items);
-    } catch {}
-  }, []);
-
-  const loadRetrievals = useCallback(async () => {
-    try {
-      const items = await marketApi.getRetrievals();
-      setRetrievals(items);
-    } catch {}
-  }, []);
-
-  const loadPreferences = useCallback(async () => {
-    try {
-      const prefs = await preferencesApi.get();
-      setPreferences(prefs);
-      if (prefs.analysis_period) {
-        setPeriod(prefs.analysis_period);
-      }
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    loadWatchlist();
-    loadTasks();
-    loadRetrievals();
-    loadPreferences();
-  }, [loadWatchlist, loadTasks, loadRetrievals, loadPreferences]);
-
-  // Periodic poll for research tasks while any task is active
-  const hasActiveTasks = tasks.some((t) => t.status === "pending" || t.status === "processing");
-  useEffect(() => {
-    if (!hasActiveTasks) return;
-    const interval = setInterval(loadTasks, 2500);
-    return () => clearInterval(interval);
-  }, [hasActiveTasks, loadTasks]);
-
-  // Load stock profile, financials, and fundamentals only after a company is searched/selected
-  useEffect(() => {
-    if (!selectedStock) {
-      setProfile(null);
-      setFundamentals(null);
-      setFinancials(null);
-      setLoadingStockData(false);
-      return;
-    }
-
-    let isSubscribed = true;
-    setLoadingStockData(true);
-
-    const { market, ticker } = selectedStock;
-
-    Promise.allSettled([
-      marketApi.getProfile(market, ticker),
-      marketApi.getFundamentals(market, ticker),
-      marketApi.getFinancials(market, ticker),
-    ]).then(([profileRes, fundamentalsRes, financialsRes]) => {
-      if (!isSubscribed) return;
-      setProfile(profileRes.status === "fulfilled" ? profileRes.value : null);
-      setFundamentals(fundamentalsRes.status === "fulfilled" ? fundamentalsRes.value : null);
-      setFinancials(financialsRes.status === "fulfilled" ? financialsRes.value : null);
-      setLoadingStockData(false);
-      loadRetrievals();
-    });
-
-    return () => {
-      isSubscribed = false;
-    };
-  }, [selectedStock?.ticker, selectedStock?.market, loadRetrievals]);
-
-  // Load price chart, technical analysis, risk analysis & news sentiment when a company is selected or period changes
-  useEffect(() => {
-    if (!selectedStock) {
-      setPricesData(null);
-      setPricesError(null);
-      setTechnicalData(null);
-      setTechnicalError(null);
-      setRiskAnalysis(null);
-      setRiskError(null);
-      setNewsSentiment(null);
-      setNewsError(null);
-      setLoadingPrices(false);
-      setLoadingTechnical(false);
-      setLoadingRisk(false);
-      setLoadingNews(false);
-      return;
-    }
-
-    let isSubscribed = true;
-    setLoadingPrices(true);
-    setPricesError(null);
-    setLoadingTechnical(true);
-    setTechnicalError(null);
-    setLoadingRisk(true);
-    setRiskError(null);
-    setLoadingNews(true);
-    setNewsError(null);
-
-    Promise.allSettled([
-      marketApi.getPrices(selectedStock.market, selectedStock.ticker, period),
-      marketApi.getTechnical(selectedStock.market, selectedStock.ticker, period),
-      marketApi.getRisk(selectedStock.market, selectedStock.ticker, period),
-      marketApi.getNews(selectedStock.market, selectedStock.ticker, period),
-    ]).then(([pricesRes, techRes, riskRes, newsRes]) => {
-      if (!isSubscribed) return;
-      if (pricesRes.status === "fulfilled") {
-        setPricesData(pricesRes.value);
-        setPricesError(null);
-      } else {
-        setPricesData(null);
-        setPricesError(pricesRes.reason?.message || "Failed to load price history for this period.");
-      }
-      setLoadingPrices(false);
-
-      if (techRes.status === "fulfilled") {
-        setTechnicalData(techRes.value);
-        setTechnicalError(null);
-      } else {
-        setTechnicalData(null);
-        setTechnicalError(techRes.reason?.message || "Technical indicator analysis unavailable.");
-      }
-      setLoadingTechnical(false);
-
-      if (riskRes.status === "fulfilled") {
-        setRiskAnalysis(riskRes.value.analysis);
-        setRiskError(null);
-      } else {
-        setRiskAnalysis(null);
-        setRiskError(riskRes.reason?.message || "Risk and volatility analysis unavailable.");
-      }
-      setLoadingRisk(false);
-
-      if (newsRes.status === "fulfilled") {
-        setNewsSentiment(newsRes.value.analysis);
-        setNewsError(null);
-      } else {
-        setNewsSentiment(null);
-        setNewsError(newsRes.reason?.message || "News and sentiment analysis unavailable.");
-      }
-      setLoadingNews(false);
-
-      loadRetrievals();
-    });
-
-    return () => {
-      isSubscribed = false;
-    };
-  }, [selectedStock?.ticker, selectedStock?.market, period, loadRetrievals]);
-
-  const handleSelectAgent = (agent: AgentWorkspaceTab) => {
-    setActiveAgentView(agent);
-    setActiveTab("research");
-  };
-
-  // Stock selection handler
-  const handleSelectStock = (stock: StockSearchResult) => {
-    setSelectedStock(stock);
-    if (activeTab !== "research") {
-      setActiveTab("research");
-    }
-
-    const entry: SearchHistoryEntry = {
-      ...stock,
-      searched_at: new Date().toISOString(),
-    };
-
-    setSearchHistory((prev) => {
-      const filtered = prev.filter(
-        (s) => !(s.ticker.toUpperCase() === stock.ticker.toUpperCase() && s.market === stock.market)
-      );
-      const updated = [entry, ...filtered].slice(0, 30);
-      try {
-        localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-  };
-
-  const handleRemoveHistoryItem = (market: string, ticker: string) => {
-    setSearchHistory((prev) => {
-      const updated = prev.filter(
-        (s) => !(s.ticker.toUpperCase() === ticker.toUpperCase() && s.market === market)
-      );
-      try {
-        localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-  };
-
-  const handleClearSearchHistory = () => {
-    setSearchHistory([]);
-    try {
-      localStorage.removeItem(SEARCH_HISTORY_KEY);
-    } catch {}
-  };
-
-  // Watchlist Toggle
-  const watchlistedEntry = selectedStock
-    ? watchlist.find(
+  const isWatchlisted = Boolean(
+    selectedStock &&
+      watchlist.some(
         (item) =>
           item.ticker.toUpperCase() === selectedStock.ticker.toUpperCase() &&
           item.market === selectedStock.market
       )
-    : undefined;
-  const isWatchlisted = Boolean(watchlistedEntry);
+  );
 
-  const handleToggleWatchlist = async () => {
+  const handleExportPdf = async () => {
     if (!selectedStock) return;
-    setWatchlistUpdating(true);
+    setExportMenuOpen(false);
+    setExportingPdf(true);
+    const md = buildDashboardReportMarkdown({
+      stock: selectedStock,
+      period,
+      profile,
+      pricesData,
+      technical: technicalData?.analysis || null,
+      fundamentals,
+      risk: riskAnalysis,
+      newsSentiment,
+    });
+    const dateTag = new Date().toISOString().slice(0, 10);
+    const filename = `${safeFileStem(selectedStock.ticker)}_full_multi_agent_report_${dateTag}.pdf`;
+    const agentScores: Record<string, number> = {};
+    if (technicalData?.analysis?.score != null) agentScores.Technical = technicalData.analysis.score;
+    if (fundamentals?.score != null) agentScores.Fundamentals = fundamentals.score;
+    if (newsSentiment?.score != null) agentScores.Sentiment = newsSentiment.score;
+    if (riskAnalysis?.score != null) agentScores.Risk = riskAnalysis.score;
+
+    const priceRows = pricesData?.rows || [];
+    const step = Math.max(1, Math.floor(priceRows.length / 160));
+    const priceSeries = priceRows
+      .filter((_, idx) => idx % step === 0 || idx === priceRows.length - 1)
+      .map((r) => ({ date: r.date, close: r.close }));
+
     try {
-      if (watchlistedEntry) {
-        await watchlistApi.remove(watchlistedEntry.id);
-        setWatchlist((prev) => prev.filter((item) => item.id !== watchlistedEntry.id));
-      } else {
-        const added = await watchlistApi.add({
-          ticker: selectedStock.ticker,
-          market: selectedStock.market,
-        });
-        setWatchlist((prev) => [added, ...prev]);
-      }
+      const blob = await researchApi.exportPdfBlob({
+        title: `${selectedStock.company_name} (${selectedStock.ticker}) - Multi-Agent Research Report`,
+        markdown: md,
+        filename,
+        charts_data: {
+          agent_scores: Object.keys(agentScores).length > 0 ? agentScores : undefined,
+          sentiment_counts: newsSentiment?.counts || undefined,
+          ml_probabilities: technicalData?.analysis?.ml_probabilities || undefined,
+          price_series: priceSeries.length >= 2 ? priceSeries : undefined,
+          drawdown_series: riskAnalysis?.drawdown_series || undefined,
+          drawdown_episodes: riskAnalysis?.drawdown_episodes || undefined,
+        },
+      });
+      triggerBinaryDownload(filename, blob);
     } catch (err: any) {
-      alert(err.message || "Failed to update watchlist.");
+      alert(err?.message || "Failed to generate PDF report.");
     } finally {
-      setWatchlistUpdating(false);
+      setExportingPdf(false);
     }
   };
 
-  const handleRemoveFromWatchlist = async (id: number) => {
-    try {
-      await watchlistApi.remove(id);
-      setWatchlist((prev) => prev.filter((item) => item.id !== id));
-    } catch (err: any) {
-      alert(err.message || "Failed to remove item.");
-    }
+  const handleExportText = (ext: "md" | "txt") => {
+    if (!selectedStock) return;
+    setExportMenuOpen(false);
+    const content = buildDashboardReportMarkdown({
+      stock: selectedStock,
+      period,
+      profile,
+      pricesData,
+      technical: technicalData?.analysis || null,
+      fundamentals,
+      risk: riskAnalysis,
+      newsSentiment,
+    });
+    const dateTag = new Date().toISOString().slice(0, 10);
+    triggerBlobDownload(
+      `${safeFileStem(selectedStock.ticker)}_full_multi_agent_report_${dateTag}.${ext}`,
+      content,
+      ext === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8"
+    );
   };
 
   return (
     <div className="aegis-dashboard-layout">
-      {/* 1. Left Sidebar Navigation */}
       <Sidebar
         activeTab={activeTab}
-        onTabChange={(t) => setActiveTab(t)}
+        onTabChange={setActiveTab}
         activeAgentView={activeAgentView}
         onSelectAgent={handleSelectAgent}
         watchlistCount={watchlist.length}
@@ -399,9 +325,7 @@ export default function Dashboard() {
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
 
-      {/* 2. Main Middle Workspace */}
       <div className="aegis-main-scrollable">
-        {/* Top Navbar Header */}
         <header className="aegis-top-header">
           <div className="header-search-flex">
             <StockSearch onSelectStock={handleSelectStock} selectedStock={selectedStock} />
@@ -426,7 +350,6 @@ export default function Dashboard() {
               </div>
               <span className="user-display-name">{user?.full_name}</span>
             </div>
-
             <button
               type="button"
               className="btn-header-logout"
@@ -438,119 +361,25 @@ export default function Dashboard() {
           </div>
         </header>
 
-        {/* Dynamic Tab Body */}
         <main className="aegis-view-content">
           {activeTab === "research" && !selectedStock && (
-            <div className="research-tab-view">
-              <div className="web-discovery-hero">
-                <span className="discovery-eyebrow">Web Equity Intelligence Workspace</span>
-                {activeAgentView !== "overview" && (
-                  <div className="discovery-target-agent-pill">
-                    <span>
-                      Direct Agent Mode: <strong>{AGENT_WORKSPACE_LABELS[activeAgentView]}</strong> —
-                      select a stock below to open this agent directly
-                    </span>
-                    <button
-                      type="button"
-                      className="btn-link-inline"
-                      onClick={() => setActiveAgentView("overview")}
-                    >
-                      Reset to Overview
-                    </button>
-                  </div>
-                )}
-                <h2 className="discovery-title">Search Any Listed Company to Begin Research</h2>
-                <p className="discovery-subtitle">
-                  Connects to live Yahoo Finance &amp; SEC EDGAR feeds across{" "}
-                  <strong>NSE</strong>, <strong>BSE</strong>, <strong>NASDAQ</strong>, and{" "}
-                  <strong>NYSE</strong>. Company charts, ratios, and technical conditions appear
-                  only after you search and select a stock.
-                </p>
-
-                <div className="discovery-search-box">
-                  <StockSearch onSelectStock={handleSelectStock} selectedStock={null} />
-                </div>
-
-                <div className="discovery-meta-note">
-                  <span>Default preference: {preferences?.market || "NASDAQ"} · {period}</span>
-                  {searchHistory.length > 0 && (
-                    <button
-                      type="button"
-                      className="btn-link-inline"
-                      onClick={() => setActiveTab("history")}
-                    >
-                      View Search History ({searchHistory.length}) →
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="discovery-capabilities-grid">
-                <div className="discovery-cap-card">
-                  <div className="cap-icon-wrap">
-                    <IconSearch size={18} />
-                  </div>
-                  <h3>Live Web Market Feeds</h3>
-                  <p>
-                    Searches built-in and live Yahoo Finance listings, pulls daily OHLCV bars,
-                    records UTC retrieval timestamps, and validates gaps, duplicates, or outliers.
-                  </p>
-                </div>
-
-                <div className="discovery-cap-card">
-                  <div className="cap-icon-wrap">
-                    <IconActivity size={18} />
-                  </div>
-                  <h3>Technical Analysis Agent</h3>
-                  <p>
-                    Computes SMA (20/50/200), EMA (12/26/50), RSI (14), MACD, and historical
-                    volatility with interactive charts and upward/downward/mixed trend signals.
-                  </p>
-                </div>
-
-                <div className="discovery-cap-card">
-                  <div className="cap-icon-wrap">
-                    <IconBarChart size={18} />
-                  </div>
-                  <h3>Fundamental Analysis Agent</h3>
-                  <p>
-                    Evaluates revenue growth, profitability margins, ROE, debt stability, P/E &amp;
-                    P/B ratios, multi-year trends, peer medians, and accounting consistency.
-                  </p>
-                </div>
-
-                <div className="discovery-cap-card">
-                  <div className="cap-icon-wrap">
-                    <IconCpu size={18} />
-                  </div>
-                  <h3>Multi-Agent Research &amp; Export</h3>
-                  <p>
-                    Combines Technical, Fundamental, Sentiment, and Risk agents into downloadable
-                    `.MD`, `.TXT`, and printable PDF research reports.
-                  </p>
-                </div>
-              </div>
-
-              <div className="technical-disclaimer-bar">
-                <IconShield size={15} />
-                <span>
-                  External market prices, company filings, and news feeds may be delayed, incomplete,
-                  or contain provider discrepancies and cannot be guaranteed 100% accurate. Technical
-                  indicators describe historical conditions and should not be treated as guaranteed predictions.
-                </span>
-              </div>
-            </div>
+            <DiscoveryHomeView
+              activeAgentView={activeAgentView}
+              agentLabels={AGENT_WORKSPACE_LABELS}
+              onResetAgentView={() => setActiveAgentView("overview")}
+              onSelectStock={handleSelectStock}
+              preferences={preferences}
+              period={period}
+              searchHistoryCount={searchHistory.length}
+              onOpenSearchHistory={() => setActiveTab("history")}
+            />
           )}
 
           {activeTab === "research" && selectedStock && (
             <div className="research-tab-view">
               <div className="view-intro-bar view-intro-flex">
                 <div>
-                  <button
-                    type="button"
-                    className="btn-back-discovery"
-                    onClick={() => setSelectedStock(null)}
-                  >
+                  <button type="button" className="btn-back-discovery" onClick={clearSelectedStock}>
                     ← Back to Search Home
                   </button>
                   <h2 className="view-main-title">Stock Research &amp; Multi-Agent Analytics</h2>
@@ -578,89 +407,18 @@ export default function Dashboard() {
 
                     {exportMenuOpen && (
                       <div className="report-export-menu" role="menu" aria-label="Export multi-agent report">
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="report-export-menu-item"
-                          onClick={async () => {
-                            setExportMenuOpen(false);
-                            setExportingPdf(true);
-                            const md = buildDashboardReportMarkdown({
-                              stock: selectedStock,
-                              period,
-                              profile,
-                              pricesData,
-                              technical: technicalData?.analysis || null,
-                              fundamentals,
-                              risk: riskAnalysis,
-                              newsSentiment,
-                            });
-                            const dateTag = new Date().toISOString().slice(0, 10);
-                            const filename = `${safeFileStem(selectedStock.ticker)}_full_multi_agent_report_${dateTag}.pdf`;
-                            const agentScores: Record<string, number> = {};
-                            if (technicalData?.analysis?.score != null) agentScores.Technical = technicalData.analysis.score;
-                            if (fundamentals?.score != null) agentScores.Fundamentals = fundamentals.score;
-                            if (newsSentiment?.score != null) agentScores.Sentiment = newsSentiment.score;
-                            if (riskAnalysis?.score != null) agentScores.Risk = riskAnalysis.score;
-
-                            const priceRows = pricesData?.rows || [];
-                            const step = Math.max(1, Math.floor(priceRows.length / 160));
-                            const priceSeries = priceRows
-                              .filter((_, idx) => idx % step === 0 || idx === priceRows.length - 1)
-                              .map((r) => ({ date: r.date, close: r.close }));
-
-                            try {
-                              const blob = await researchApi.exportPdfBlob({
-                                title: `${selectedStock.company_name} (${selectedStock.ticker}) - Multi-Agent Research Report`,
-                                markdown: md,
-                                filename,
-                                charts_data: {
-                                  agent_scores: Object.keys(agentScores).length > 0 ? agentScores : undefined,
-                                  sentiment_counts: newsSentiment?.counts || undefined,
-                                  ml_probabilities: technicalData?.analysis?.ml_probabilities || undefined,
-                                  price_series: priceSeries.length >= 2 ? priceSeries : undefined,
-                                  drawdown_series: riskAnalysis?.drawdown_series || undefined,
-                                  drawdown_episodes: riskAnalysis?.drawdown_episodes || undefined,
-                                },
-                              });
-                              triggerBinaryDownload(filename, blob);
-                            } catch (err: any) {
-                              alert(err?.message || "Failed to generate PDF report.");
-                            } finally {
-                              setExportingPdf(false);
-                            }
-                          }}
-                        >
+                        <button type="button" role="menuitem" className="report-export-menu-item" onClick={handleExportPdf}>
                           <IconDownload size={14} />
                           <div>
                             <strong>Download PDF (.PDF)</strong>
                             <span>Tabular report with charts &amp; visuals</span>
                           </div>
                         </button>
-
                         <button
                           type="button"
                           role="menuitem"
                           className="report-export-menu-item"
-                          onClick={() => {
-                            setExportMenuOpen(false);
-                            const md = buildDashboardReportMarkdown({
-                              stock: selectedStock,
-                              period,
-                              profile,
-                              pricesData,
-                              technical: technicalData?.analysis || null,
-                              fundamentals,
-                              risk: riskAnalysis,
-                              newsSentiment,
-                            });
-                            const dateTag = new Date().toISOString().slice(0, 10);
-                            triggerBlobDownload(
-                              `${safeFileStem(selectedStock.ticker)}_full_multi_agent_report_${dateTag}.md`,
-                              md,
-                              "text/markdown;charset=utf-8"
-                            );
-                          }}
+                          onClick={() => handleExportText("md")}
                         >
                           <IconDownload size={14} />
                           <div>
@@ -668,30 +426,11 @@ export default function Dashboard() {
                             <span>Structured multi-agent document</span>
                           </div>
                         </button>
-
                         <button
                           type="button"
                           role="menuitem"
                           className="report-export-menu-item"
-                          onClick={() => {
-                            setExportMenuOpen(false);
-                            const txt = buildDashboardReportMarkdown({
-                              stock: selectedStock,
-                              period,
-                              profile,
-                              pricesData,
-                              technical: technicalData?.analysis || null,
-                              fundamentals,
-                              risk: riskAnalysis,
-                              newsSentiment,
-                            });
-                            const dateTag = new Date().toISOString().slice(0, 10);
-                            triggerBlobDownload(
-                              `${safeFileStem(selectedStock.ticker)}_full_multi_agent_report_${dateTag}.txt`,
-                              txt,
-                              "text/plain;charset=utf-8"
-                            );
-                          }}
+                          onClick={() => handleExportText("txt")}
                         >
                           <IconDownload size={14} />
                           <div>
@@ -699,9 +438,7 @@ export default function Dashboard() {
                             <span>Universal text archive</span>
                           </div>
                         </button>
-
                         <div className="report-export-divider" />
-
                         <button
                           type="button"
                           role="menuitem"
@@ -723,7 +460,6 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Stock Banner Card */}
               <StockHeader
                 profile={profile}
                 ticker={selectedStock.ticker}
@@ -732,7 +468,7 @@ export default function Dashboard() {
                 priceRows={pricesData?.rows || []}
                 technicalAnalysis={technicalData?.analysis || null}
                 isWatchlisted={isWatchlisted}
-                onToggleWatchlist={handleToggleWatchlist}
+                onToggleWatchlist={() => toggleWatchlistStock(selectedStock)}
                 watchlistLoading={watchlistUpdating}
               />
 
@@ -745,7 +481,6 @@ export default function Dashboard() {
                 </span>
               </div>
 
-              {/* Separate Agent Workspace Switcher (uncluttered focused view) */}
               <div className="agent-workspace-bar" role="tablist" aria-label="Agent Workspaces">
                 <div className="agent-workspace-tabs">
                   {(
@@ -775,7 +510,6 @@ export default function Dashboard() {
                 </span>
               </div>
 
-              {/* Screen-only Focused Agent Workspace */}
               <div key={activeAgentView} className="screen-only-workspace workspace-panel-animate">
                 {activeAgentView === "overview" && (
                   <div className="agent-overview-stack">
@@ -888,55 +622,73 @@ export default function Dashboard() {
                       </div>
                     </div>
 
-                    <InteractiveChart
-                      rows={pricesData?.rows || []}
-                      technicalRows={technicalData?.rows}
-                      mlTrajectory={technicalData?.analysis?.ml_trajectory || null}
-                      market={selectedStock.market}
-                      period={period}
-                      onPeriodChange={(p) => setPeriod(p)}
-                      loading={loadingPrices || loadingTechnical}
-                      error={pricesError}
-                    />
+                    <PanelErrorBoundary panelName="Price & Technical Chart">
+                      {loadingPrices && !pricesData ? (
+                        <SkeletonCard title="Loading historical price & indicator chart…" height={260} />
+                      ) : (
+                        <InteractiveChart
+                          rows={pricesData?.rows || []}
+                          technicalRows={technicalData?.rows}
+                          mlTrajectory={technicalData?.analysis?.ml_trajectory || null}
+                          market={selectedStock.market}
+                          period={period}
+                          onPeriodChange={setPeriod}
+                          loading={loadingPrices || loadingTechnical}
+                          error={pricesError}
+                        />
+                      )}
+                    </PanelErrorBoundary>
                   </div>
                 )}
 
                 {activeAgentView === "technical" && (
                   <div className="agent-single-stack">
-                    <InteractiveChart
-                      rows={pricesData?.rows || []}
-                      technicalRows={technicalData?.rows}
-                      mlTrajectory={technicalData?.analysis?.ml_trajectory || null}
-                      market={selectedStock.market}
-                      period={period}
-                      onPeriodChange={(p) => setPeriod(p)}
-                      loading={loadingPrices || loadingTechnical}
-                      error={pricesError}
-                    />
-                    <TechnicalAnalysisPanel
-                      analysis={technicalData?.analysis || null}
-                      market={selectedStock.market}
-                      loading={loadingTechnical}
-                      error={technicalError}
-                    />
+                    <PanelErrorBoundary panelName="Interactive Chart">
+                      <InteractiveChart
+                        rows={pricesData?.rows || []}
+                        technicalRows={technicalData?.rows}
+                        mlTrajectory={technicalData?.analysis?.ml_trajectory || null}
+                        market={selectedStock.market}
+                        period={period}
+                        onPeriodChange={setPeriod}
+                        loading={loadingPrices || loadingTechnical}
+                        error={pricesError}
+                      />
+                    </PanelErrorBoundary>
+                    <PanelErrorBoundary panelName="Technical Analysis">
+                      {loadingTechnical && !technicalData ? (
+                        <SkeletonCard title="Computing moving averages, RSI, MACD & ML regime…" lines={4} />
+                      ) : (
+                        <TechnicalAnalysisPanel
+                          analysis={technicalData?.analysis || null}
+                          market={selectedStock.market}
+                          loading={loadingTechnical}
+                          error={technicalError}
+                        />
+                      )}
+                    </PanelErrorBoundary>
                   </div>
                 )}
 
                 {activeAgentView === "fundamentals" && (
                   <div className="agent-single-stack">
-                    <KeyRatiosGrid
-                      ratios={fundamentals?.ratios || []}
-                      market={selectedStock.market}
-                      stance={fundamentals?.stance}
-                      score={fundamentals?.score}
-                      asOf={fundamentals?.as_of}
-                      loading={loadingStockData}
-                    />
-                    <FundamentalTrends
-                      analysis={fundamentals}
-                      market={selectedStock.market}
-                      loading={loadingStockData}
-                    />
+                    <PanelErrorBoundary panelName="Key Financial Ratios">
+                      <KeyRatiosGrid
+                        ratios={fundamentals?.ratios || []}
+                        market={selectedStock.market}
+                        stance={fundamentals?.stance}
+                        score={fundamentals?.score}
+                        asOf={fundamentals?.as_of}
+                        loading={loadingStockData}
+                      />
+                    </PanelErrorBoundary>
+                    <PanelErrorBoundary panelName="Fundamental Trends">
+                      <FundamentalTrends
+                        analysis={fundamentals}
+                        market={selectedStock.market}
+                        loading={loadingStockData}
+                      />
+                    </PanelErrorBoundary>
                   </div>
                 )}
 
@@ -955,13 +707,19 @@ export default function Dashboard() {
                         </button>
                       ))}
                     </div>
-                    <RiskAnalysisPanel
-                      analysis={riskAnalysis}
-                      market={selectedStock.market}
-                      period={period}
-                      loading={loadingRisk}
-                      error={riskError}
-                    />
+                    <PanelErrorBoundary panelName="Risk Analysis">
+                      {loadingRisk && !riskAnalysis ? (
+                        <SkeletonCard title="Calculating historical volatility, drawdown, VaR & scenarios…" height={220} />
+                      ) : (
+                        <RiskAnalysisPanel
+                          analysis={riskAnalysis}
+                          market={selectedStock.market}
+                          period={period}
+                          loading={loadingRisk}
+                          error={riskError}
+                        />
+                      )}
+                    </PanelErrorBoundary>
                   </div>
                 )}
 
@@ -980,29 +738,36 @@ export default function Dashboard() {
                         </button>
                       ))}
                     </div>
-                    <NewsSentimentPanel
-                      analysis={newsSentiment}
-                      loading={loadingNews}
-                      error={newsError}
-                    />
+                    <PanelErrorBoundary panelName="News & Sentiment">
+                      {loadingNews && !newsSentiment ? (
+                        <SkeletonCard title="Analyzing recent headlines & corporate announcements…" lines={4} />
+                      ) : (
+                        <NewsSentimentPanel
+                          analysis={newsSentiment}
+                          loading={loadingNews}
+                          error={newsError}
+                        />
+                      )}
+                    </PanelErrorBoundary>
                   </div>
                 )}
 
                 {activeAgentView === "data" && (
                   <div className="agent-single-stack">
-                    <MarketDataDetails
-                      profile={profile}
-                      pricesData={pricesData}
-                      financials={financials}
-                      retrievals={retrievals}
-                      onRefreshRetrievals={loadRetrievals}
-                      loading={loadingStockData || loadingPrices}
-                    />
+                    <PanelErrorBoundary panelName="Market Data & Retrieval Logs">
+                      <MarketDataDetails
+                        profile={profile}
+                        pricesData={pricesData}
+                        financials={financials}
+                        retrievals={retrievals}
+                        onRefreshRetrievals={loadRetrievals}
+                        loading={loadingStockData || loadingPrices}
+                      />
+                    </PanelErrorBoundary>
                   </div>
                 )}
               </div>
 
-              {/* Print-only Full Multi-Agent Report (ensures Print / PDF always includes every agent & visual charts) */}
               <div className="print-only-full-report">
                 <ReportVisualCharts
                   currencySymbol={
@@ -1057,149 +822,55 @@ export default function Dashboard() {
           )}
 
           {activeTab === "watchlist" && (
-            <div className="watchlist-tab-view">
-              <div className="view-intro-bar">
-                <h2 className="view-main-title">Saved Watchlist Portfolio</h2>
-                <p className="view-main-subtitle">
-                  Your saved stocks across NSE, BSE, NASDAQ, and NYSE exchanges.
-                </p>
-              </div>
-
-              {watchlist.length === 0 ? (
-                <div className="empty-portfolio-state">
-                  <h3>Your watchlist is currently empty.</h3>
-                  <p>Search for any company and click the star icon to save it for tracking.</p>
-                </div>
-              ) : (
-                <div className="watchlist-grid">
-                  {watchlist.map((item) => (
-                    <div
-                      key={item.id}
-                      className="watchlist-card-large"
-                      onClick={() =>
-                        handleSelectStock({
-                          ticker: item.ticker,
-                          market: item.market,
-                          company_name: item.company_name,
-                        })
-                      }
-                    >
-                      <div className="card-top">
-                        <span className="card-ticker">{item.ticker}</span>
-                        <span className={`market-pill market-${item.market.toLowerCase()}`}>{item.market}</span>
-                      </div>
-                      <div className="card-company">{item.company_name}</div>
-                      <div className="card-footer-row">
-                        <span className="view-link">Analyze Stock →</span>
-                        <button
-                          type="button"
-                          className="btn-trash-card"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRemoveFromWatchlist(item.id);
-                          }}
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <WatchlistView
+              watchlist={watchlist}
+              onSelectStock={handleSelectStock}
+              onRemoveItem={removeFromWatchlist}
+            />
           )}
 
           {activeTab === "history" && (
-            <div className="search-history-tab-view">
-              <div className="view-intro-bar view-intro-flex">
-                <div>
-                  <h2 className="view-main-title">Search History</h2>
-                  <p className="view-main-subtitle">
-                    Companies you have searched and inspected in this workspace. Click any entry to reopen its full analysis.
-                  </p>
-                </div>
-                {searchHistory.length > 0 && (
-                  <button
-                    type="button"
-                    className="btn-trash-card"
-                    onClick={handleClearSearchHistory}
-                  >
-                    <IconTrash size={14} /> Clear All History
-                  </button>
-                )}
-              </div>
-
-              {searchHistory.length === 0 ? (
-                <div className="empty-portfolio-state">
-                  <h3>No search history yet.</h3>
-                  <p>Use the search bar above to look up any company by name or ticker symbol.</p>
-                </div>
-              ) : (
-                <div className="watchlist-grid">
-                  {searchHistory.map((item) => (
-                    <div
-                      key={`${item.market}:${item.ticker}`}
-                      className="watchlist-card-large"
-                      onClick={() => handleSelectStock(item)}
-                    >
-                      <div className="card-top">
-                        <span className="card-ticker">{item.ticker}</span>
-                        <span className={`market-pill market-${item.market.toLowerCase()}`}>{item.market}</span>
-                      </div>
-                      <div className="card-company">{item.company_name}</div>
-                      <div className="history-searched-at">
-                        Searched {new Date(item.searched_at).toLocaleString()}
-                      </div>
-                      <div className="card-footer-row">
-                        <span className="view-link">Open Analysis →</span>
-                        <button
-                          type="button"
-                          className="btn-trash-card"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRemoveHistoryItem(item.market, item.ticker);
-                          }}
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <SearchHistoryView
+              searchHistory={searchHistory}
+              onSelectStock={handleSelectStock}
+              onRemoveItem={removeHistoryItem}
+              onClearAll={clearSearchHistory}
+            />
           )}
 
           {activeTab === "agents" && (
-            <AgentConsoleView
-              currentStock={selectedStock}
-              defaultPeriod={period}
-              tasks={tasks}
-              onRefreshTasks={loadTasks}
-              onSelectTask={(task) => {
-                handleSelectStock({
-                  ticker: task.ticker,
-                  market: task.market,
-                  company_name: task.company_name,
-                });
-              }}
-            />
+            <PanelErrorBoundary panelName="AI Research Assistant (LangGraph)">
+              <AgentConsoleView
+                currentStock={selectedStock}
+                defaultPeriod={period}
+                tasks={tasks}
+                onRefreshTasks={loadTasks}
+                onSelectTask={(task) => {
+                  handleSelectStock({
+                    ticker: task.ticker,
+                    market: task.market,
+                    company_name: task.company_name,
+                  });
+                }}
+              />
+            </PanelErrorBoundary>
           )}
 
           {activeTab === "settings" && user && (
-            <UserSettingsView
-              user={user}
-              preferences={preferences}
-              onUpdatePreferences={(updated) => {
-                setPreferences(updated);
-                if (updated.analysis_period) setPeriod(updated.analysis_period);
-              }}
-            />
+            <PanelErrorBoundary panelName="User Settings">
+              <UserSettingsView
+                user={user}
+                preferences={preferences}
+                onUpdatePreferences={(updated) => {
+                  setPreferences(updated);
+                  if (updated.analysis_period) setDefaultPeriod(updated.analysis_period);
+                }}
+              />
+            </PanelErrorBoundary>
           )}
         </main>
       </div>
 
-      {/* 3. Right-Hand Watchlist Drawer */}
       <WatchlistSidebar
         isOpen={watchlistOpen}
         onToggleOpen={() => setWatchlistOpen((prev) => !prev)}
@@ -1207,7 +878,7 @@ export default function Dashboard() {
         searchHistoryCount={searchHistory.length}
         onOpenSearchHistory={() => setActiveTab("history")}
         onSelectStock={handleSelectStock}
-        onRemoveFromWatchlist={handleRemoveFromWatchlist}
+        onRemoveFromWatchlist={removeFromWatchlist}
       />
     </div>
   );

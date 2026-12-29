@@ -17,7 +17,7 @@ All secrets and credentials are loaded exclusively from environment variables (`
   - `JWT_SECRET`: random URL-safe string >= 32 chars (`python -c "import secrets; print(secrets.token_urlsafe(48))"`).
   - `DATABASE_URL`: PostgreSQL connection string.
   - `SEC_USER_AGENT`: `"Your Name your@email.com"` for SEC EDGAR access.
-  - Optional OAuth credentials: `GOOGLE_CLIENT_ID/SECRET`, `MICROSOFT_CLIENT_ID/SECRET`, `X_CLIENT_ID/SECRET`, `APPLE_*`.
+  - Optional OAuth credentials: `GOOGLE_CLIENT_ID/SECRET`, `MICROSOFT_CLIENT_ID/SECRET`, `X_CLIENT_ID/SECRET`.
   - Optional SMTP reset settings: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`.
 
 ---

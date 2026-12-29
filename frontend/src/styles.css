@@ -1,107 +1,6 @@
 /* ==========================================================================
-   Aegis Intelligence — Executive Dark Slate & Emerald Theme
-   Distinctive, high-contrast, data-dense financial cockpit.
+   Component & Layout Styles (Tokens imported from ./styles/tokens.css)
    ========================================================================== */
-
-:root {
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
-
-  /* Executive Obsidian Slate Palette (Dark Mode - Default) */
-  --bg-deep: #0a0d14;
-  --bg-base: #0f131d;
-  --bg-surface: #141a27;
-  --bg-surface-elevated: #1a2233;
-  --bg-card: #1a2233;
-  --bg-surface-hover: #202b40;
-  --bg-input: #0f1420;
-  --bg-header: rgba(15, 19, 29, 0.88);
-
-  /* Borders & Dividers */
-  --border-subtle: #1e283d;
-  --border-card: #27344d;
-  --border-focus: #10b981;
-
-  /* Accents */
-  --accent-emerald: #10b981;
-  --accent-emerald-hover: #059669;
-  --accent-emerald-glow: rgba(16, 185, 129, 0.15);
-
-  --accent-amber: #f59e0b;
-  --accent-rose: #f43f5e;
-  --accent-rose-glow: rgba(244, 63, 94, 0.15);
-  --accent-indigo: #6366f1;
-  --accent-cyan: #06b6d4;
-
-  /* Text Colors */
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --text-dim: #475569;
-
-  /* Semantic Status Text & Subtle Tints (Dark Mode) */
-  --text-pos: #34d399;
-  --text-neg: #fb7185;
-  --text-neg-soft: #fda4af;
-  --text-pos-soft: #6ee7b7;
-  --text-warn: #fbbf24;
-  --text-info: #c7d2fe;
-  --text-sky: #38bdf8;
-  --text-purple: #c084fc;
-  --text-blue: #60a5fa;
-
-  /* Elevation */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.6);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-}
-
-[data-theme="light"] {
-  /* Crisp Porcelain & Executive Slate Palette (Light Mode) */
-  --bg-deep: #f8fafc;
-  --bg-base: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #f1f5f9;
-  --bg-card: #f8fafc;
-  --bg-surface-hover: #e2e8f0;
-  --bg-input: #ffffff;
-  --bg-header: rgba(255, 255, 255, 0.9);
-
-  --border-subtle: #e2e8f0;
-  --border-card: #cbd5e1;
-  --border-focus: #059669;
-
-  --accent-emerald: #059669;
-  --accent-emerald-hover: #047857;
-  --accent-emerald-glow: rgba(5, 150, 105, 0.15);
-
-  --accent-amber: #b45309;
-  --accent-rose: #be123c;
-  --accent-rose-glow: rgba(190, 18, 60, 0.12);
-
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --text-dim: #94a3b8;
-
-  /* Semantic Status Text & Subtle Tints (High-Contrast Light Mode) */
-  --text-pos: #047857;
-  --text-neg: #be123c;
-  --text-neg-soft: #be123c;
-  --text-pos-soft: #047857;
-  --text-warn: #b45309;
-  --text-info: #4338ca;
-  --text-sky: #0369a1;
-  --text-purple: #7e22ce;
-  --text-blue: #1d4ed8;
-
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.07);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.1);
-}
 
 .theme-toggle-btn {
   display: inline-flex;
@@ -2256,18 +2155,18 @@ input, select, textarea {
 }
 .social-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1fr;
   gap: 0.5rem;
 }
 .social-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.55rem;
   border: 1px solid var(--border-card);
   border-radius: var(--radius-sm);
-  padding: 0.55rem;
-  font-size: 0.78rem;
+  padding: 0.65rem 1rem;
+  font-size: 0.86rem;
   font-weight: 600;
   background: var(--bg-surface-elevated);
 }
@@ -5224,4 +5123,83 @@ input, select, textarea {
   color: var(--text-primary);
   font-size: 0.78rem;
   font-weight: 600;
+}
+
+
+/* ============================================================================
+   UI Primitives: Panel Error Boundary & Shimmer Skeletons
+   ============================================================================ */
+
+.panel-error-boundary {
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.panel-error-boundary-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-neg);
+  font-size: 0.9rem;
+}
+
+.panel-error-boundary-msg {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.skeleton-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.skeleton-title-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.skeleton-line,
+.skeleton-block {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface-elevated) 25%,
+    var(--bg-surface-hover) 50%,
+    var(--bg-surface-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-line {
+  height: 12px;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line,
+  .skeleton-block {
+    animation: none !important;
+  }
 }

@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "./auth";
 import { ThemeProvider } from "./context/ThemeContext";
+import "./styles/tokens.css";
 import "./styles.css";
 
 const rootElement = document.getElementById("root");

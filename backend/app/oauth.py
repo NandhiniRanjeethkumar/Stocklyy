@@ -1,19 +1,16 @@
-"""Social sign-in providers (Google, Microsoft, Apple, X) built on Authlib.
+"""Social sign-in providers (Google, Microsoft, X) built on Authlib.
 
 Endpoints are spelled out explicitly (no network discovery at start-up). A provider is
 enabled only when its credentials are present in the environment.
 """
-import time
 from dataclasses import dataclass
-from pathlib import Path
 
-import jwt
 from authlib.integrations.starlette_client import OAuth
 
 from .config import settings
 
-PROVIDERS = ("google", "microsoft", "apple", "x")
-LABELS = {"google": "Google", "microsoft": "Microsoft", "apple": "Apple", "x": "X"}
+PROVIDERS = ("google", "microsoft", "x")
+LABELS = {"google": "Google", "microsoft": "Microsoft", "x": "X"}
 
 
 @dataclass
@@ -24,38 +21,12 @@ class Identity:
     name: str | None
 
 
-# ---- Apple needs a client secret that is itself a short-lived signed JWT ----------------
-
-def _apple_private_key() -> str:
-    if settings.APPLE_PRIVATE_KEY_PATH:
-        return Path(settings.APPLE_PRIVATE_KEY_PATH).read_text()
-    return settings.APPLE_PRIVATE_KEY.replace("\\n", "\n")
-
-
-def apple_client_secret() -> str:
-    now = int(time.time())
-    return jwt.encode(
-        {
-            "iss": settings.APPLE_TEAM_ID,
-            "iat": now,
-            "exp": now + 600,
-            "aud": "https://appleid.apple.com",
-            "sub": settings.APPLE_CLIENT_ID,
-        },
-        _apple_private_key(),
-        algorithm="ES256",
-        headers={"kid": settings.APPLE_KEY_ID},
-    )
-
-
 def enabled_providers() -> list[str]:
     s = settings
     ok = {
         "google": s.GOOGLE_CLIENT_ID and s.GOOGLE_CLIENT_SECRET,
         "microsoft": s.MICROSOFT_CLIENT_ID and s.MICROSOFT_CLIENT_SECRET,
         "x": s.X_CLIENT_ID and s.X_CLIENT_SECRET,
-        "apple": s.APPLE_CLIENT_ID and s.APPLE_TEAM_ID and s.APPLE_KEY_ID
-        and (s.APPLE_PRIVATE_KEY or s.APPLE_PRIVATE_KEY_PATH),
     }
     return [p for p in PROVIDERS if ok[p]]
 
@@ -106,21 +77,6 @@ def build_oauth() -> OAuth:
                 "token_endpoint_auth_method": "client_secret_basic",
             },
         )
-    if "apple" in on:
-        oauth.register(
-            "apple",
-            client_id=s.APPLE_CLIENT_ID,
-            client_secret=apple_client_secret(),  # refreshed per request, see router
-            authorize_url="https://appleid.apple.com/auth/authorize",
-            access_token_url="https://appleid.apple.com/auth/token",
-            jwks_uri="https://appleid.apple.com/auth/keys",
-            issuer="https://appleid.apple.com",
-            client_kwargs={
-                "scope": "name email",
-                "response_mode": "form_post",  # Apple posts the result back to us
-                "token_endpoint_auth_method": "client_secret_post",
-            },
-        )
     return oauth
 
 
@@ -150,11 +106,9 @@ def identity_from_claims(provider: str, claims: dict, extra_name: str | None = N
     return Identity(provider=provider, subject=subject, email=email, name=name)
 
 
-async def fetch_identity(oauth: OAuth, provider: str, request, ) -> Identity:
+async def fetch_identity(oauth: OAuth, provider: str, request) -> Identity:
     """Complete the code exchange and return who the user is."""
     client = getattr(oauth, provider)
-    if provider == "apple":
-        client.client_secret = apple_client_secret()
     token = await client.authorize_access_token(request)
 
     if provider == "x":
@@ -173,15 +127,4 @@ async def fetch_identity(oauth: OAuth, provider: str, request, ) -> Identity:
     claims = dict(token.get("userinfo") or {})
     if not claims:
         raise ValueError("The provider did not return an identity token.")
-    extra_name = None
-    if provider == "apple":  # Apple sends the name once, in the form post
-        import json
-
-        raw = getattr(request.state, "apple_user", None)
-        if raw:
-            try:
-                n = json.loads(raw).get("name") or {}
-                extra_name = f"{n.get('firstName', '')} {n.get('lastName', '')}".strip() or None
-            except ValueError:
-                pass
-    return identity_from_claims(provider, claims, extra_name)
+    return identity_from_claims(provider, claims)

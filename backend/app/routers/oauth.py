@@ -45,8 +45,6 @@ async def oauth_login(provider: str, request: Request):
     if provider not in oauth_mod.enabled_providers():
         return _fail("provider_not_configured")
     client = getattr(get_registry(), provider)
-    if provider == "apple":
-        client.client_secret = oauth_mod.apple_client_secret()
     return await client.authorize_redirect(request, oauth_mod.redirect_uri(provider))
 
 
@@ -93,13 +91,4 @@ async def _finish(provider: str, request: Request, db: Session):
 
 @router.get("/oauth/{provider}/callback")
 async def oauth_callback(provider: str, request: Request, db: Session = Depends(get_db)):
-    return await _finish(provider, request, db)
-
-
-@router.post("/oauth/{provider}/callback")
-async def oauth_callback_post(provider: str, request: Request, db: Session = Depends(get_db)):
-    """Apple returns its result as a form POST. Authlib reads code/state from the form."""
-    if provider == "apple":
-        form = await request.form()
-        request.state.apple_user = form.get("user")
     return await _finish(provider, request, db)

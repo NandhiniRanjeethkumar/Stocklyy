@@ -1,5 +1,6 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { IconAlertTriangle, IconCheck, IconTrendingDown, IconTrendingUp } from "./Icons";
+import { SegmentedTabs } from "./ui/SegmentedTabs";
 import type { FundamentalAnalysis, Market } from "../types";
 
 interface FundamentalTrendsProps {
@@ -27,41 +28,6 @@ function formatPeerVal(val: number | null, metricKey: string): string {
 
 export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps) {
   const [activeTab, setActiveTab] = useState<"summary" | "trends" | "peers" | "audit">("summary");
-  const tabsWrapRef = useRef<HTMLDivElement | null>(null);
-  const tabBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [pillStyle, setPillStyle] = useState<{ left: number; top: number; width: number; height: number; ready: boolean }>({
-    left: 0,
-    top: 0,
-    width: 0,
-    height: 0,
-    ready: false,
-  });
-
-  useLayoutEffect(() => {
-    const updatePill = () => {
-      const container = tabsWrapRef.current;
-      const activeBtn = tabBtnRefs.current[activeTab];
-      if (!container || !activeBtn) return;
-      setPillStyle({
-        left: activeBtn.offsetLeft,
-        top: activeBtn.offsetTop,
-        width: activeBtn.offsetWidth,
-        height: activeBtn.offsetHeight,
-        ready: true,
-      });
-    };
-    updatePill();
-    window.addEventListener("resize", updatePill);
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined" && tabsWrapRef.current) {
-      ro = new ResizeObserver(updatePill);
-      ro.observe(tabsWrapRef.current);
-    }
-    return () => {
-      window.removeEventListener("resize", updatePill);
-      if (ro) ro.disconnect();
-    };
-  }, [activeTab, loading, analysis?.ticker]);
 
   if (loading) {
     return (
@@ -107,71 +73,25 @@ export function FundamentalTrends({ analysis, loading }: FundamentalTrendsProps)
           </span>
         </div>
 
-        <div className="trends-tab-buttons" ref={tabsWrapRef} role="tablist" aria-label="Fundamental intelligence views">
-          {pillStyle.ready && (
-            <span
-              className="trends-active-pill"
-              aria-hidden="true"
-              style={{
-                width: `${pillStyle.width}px`,
-                height: `${pillStyle.height}px`,
-                transform: `translate3d(${pillStyle.left}px, ${pillStyle.top}px, 0)`,
-              }}
-            />
-          )}
-
-          <button
-            ref={(el) => {
-              tabBtnRefs.current.summary = el;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "summary"}
-            className={`trends-subtab-btn ${activeTab === "summary" ? "active" : ""}`}
-            onClick={() => setActiveTab("summary")}
-          >
-            Agent Summary ({summary_points.length})
-          </button>
-
-          <button
-            ref={(el) => {
-              tabBtnRefs.current.trends = el;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "trends"}
-            className={`trends-subtab-btn ${activeTab === "trends" ? "active" : ""}`}
-            onClick={() => setActiveTab("trends")}
-          >
-            Historical Trends ({historical_trends.length})
-          </button>
-
-          <button
-            ref={(el) => {
-              tabBtnRefs.current.peers = el;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "peers"}
-            className={`trends-subtab-btn ${activeTab === "peers" ? "active" : ""}`}
-            onClick={() => setActiveTab("peers")}
-          >
-            Peer Benchmark ({comparisons.length})
-          </button>
-
-          <button
-            ref={(el) => {
-              tabBtnRefs.current.audit = el;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "audit"}
-            className={`trends-subtab-btn ${activeTab === "audit" ? "active" : ""}`}
-            onClick={() => setActiveTab("audit")}
-          >
-            Data Quality {data_quality.length > 0 && `(${data_quality.length})`}
-          </button>
-        </div>
+        <SegmentedTabs
+          ariaLabel="Fundamental intelligence views"
+          value={activeTab}
+          onChange={setActiveTab}
+          syncKey={analysis.ticker}
+          items={[
+            { id: "summary", label: `Agent Summary (${summary_points.length})` },
+            { id: "trends", label: `Historical Trends (${historical_trends.length})` },
+            { id: "peers", label: `Peer Benchmark (${comparisons.length})` },
+            {
+              id: "audit",
+              label: (
+                <>
+                  Data Quality {data_quality.length > 0 && `(${data_quality.length})`}
+                </>
+              ),
+            },
+          ]}
+        />
       </div>
 
       {/* Tab 0: Agent Narrative Summary */}
