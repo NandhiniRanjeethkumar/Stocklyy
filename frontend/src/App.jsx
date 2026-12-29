@@ -10,7 +10,10 @@ import FundamentalAgentPage from "./pages/agents/FundamentalAgentPage";
 import TechnicalAgentPage from "./pages/agents/TechnicalAgentPage";
 import NewsAgentPage from "./pages/agents/NewsAgentPage";
 import RiskAgentPage from "./pages/agents/RiskAgentPage";
-import ReportAgentPage from "./pages/agents/ReportAgentPage";
+import SupervisorAgentPage from "./pages/agents/SupervisorAgentPage";
+import SettingsPage from "./pages/SettingsPage";
+// inside Routes:
+
 
 function syncTokenFromUrl() {
   const params = new URLSearchParams(window.location.search);
@@ -56,7 +59,10 @@ export default function App() {
           <Route path="/agents/technical" element={<TechnicalAgentPage />} />
           <Route path="/agents/news" element={<NewsAgentPage />} />
           <Route path="/agents/risk" element={<RiskAgentPage />} />
-          <Route path="/agents/report" element={<ReportAgentPage />} />
+          <Route path="/agents/supervisor" element={<SupervisorAgentPage />} />
+          <Route path="/agents/report" element={<SupervisorAgentPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+<Route path="/profile" element={<SettingsPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

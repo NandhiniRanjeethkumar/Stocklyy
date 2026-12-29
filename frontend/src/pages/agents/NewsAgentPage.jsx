@@ -32,6 +32,22 @@ function formatDateLabel(val) {
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
+function resolveArticleUrl(article = {}, symbol = "") {
+  const rawUrl = String(
+    article?.url ||
+      article?.link ||
+      article?.source_url ||
+      article?.canonicalUrl?.url ||
+      article?.clickThroughUrl?.url ||
+      ""
+  ).trim();
+  if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+
+  const title = String(article?.title || article?.headline || "").trim();
+  const query = [symbol, title].filter(Boolean).join(" ");
+  return query ? `https://news.google.com/search?q=${encodeURIComponent(query)}` : "";
+}
+
 function classifyAnnouncementType(article = {}) {
   const explicit = String(
     article?.event_type || article?.announcement_type || article?.category || ""
@@ -256,16 +272,22 @@ export default function NewsAgentPage() {
           ? Math.round(rawConf * 100)
           : Math.round(rawConf)
         : null;
+      const resolvedUrl = resolveArticleUrl(art, symbol === "—" ? "" : symbol);
+      const hasDirectUrl = /^https?:\/\//i.test(
+        String(art?.url || art?.link || art?.source_url || "").trim()
+      );
       return {
         ...art,
         _idx: idx,
         _eventType: eventType,
         _sentLabel: sentLabel,
         _confidencePct: confidencePct,
+        _resolvedUrl: resolvedUrl,
+        _hasDirectUrl: hasDirectUrl,
         _investorNote: buildInvestorRelevance(art, eventType),
       };
     });
-  }, [rawArticles]);
+  }, [rawArticles, symbol]);
 
   const conflicts = useMemo(
     () => extractConflicts(newsDetails, enrichedArticles),
@@ -407,7 +429,7 @@ export default function NewsAgentPage() {
         </div>
       </div>
 
-      {/* Conflicting / Uncertain Reports Alert Banner (Never Blank or False Certainty) */}
+      {/* Conflicting / Uncertain Reports Alert Banner */}
       {conflicts.length > 0 && (
         <div className="p-4 rounded-2xl bg-[#121432] border border-amber-400/45 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -601,12 +623,12 @@ export default function NewsAgentPage() {
                   const sentLabel = art._sentLabel;
                   const snippet =
                     art?.summary || art?.snippet || art?.description || "";
-                  const url = art?.url || art?.link || "";
+                  const sourceHref = art._resolvedUrl;
 
                   return (
                     <article
                       key={idx}
-                      className="p-4 rounded-xl bg-[#06071A] border border-[#1E224A] hover:border-[#E6C27A]/35 transition space-y-2"
+                      className="p-4 rounded-xl bg-[#06071A] border border-[#1E224A] hover:border-[#E6C27A]/35 transition space-y-2.5"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="space-y-1 max-w-3xl">
@@ -626,11 +648,11 @@ export default function NewsAgentPage() {
                             )}
                           </div>
                           <h3 className="text-sm font-semibold text-white leading-snug">
-                            {url ? (
+                            {sourceHref ? (
                               <a
-                                href={url}
+                                href={sourceHref}
                                 target="_blank"
-                                rel="noreferrer"
+                                rel="noopener noreferrer"
                                 className="hover:text-[#F5D793] underline-offset-2 hover:underline"
                               >
                                 {title}
@@ -640,13 +662,16 @@ export default function NewsAgentPage() {
                             )}
                           </h3>
                         </div>
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${sentimentBadgeClass(
-                            sentLabel
-                          )}`}
-                        >
-                          {sentLabel}
-                        </span>
+
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${sentimentBadgeClass(
+                              sentLabel
+                            )}`}
+                          >
+                            {sentLabel}
+                          </span>
+                        </div>
                       </div>
 
                       {snippet && (
@@ -660,9 +685,25 @@ export default function NewsAgentPage() {
                         {art._investorNote}
                       </p>
 
-                      <div className="flex items-center justify-between text-[11px] font-mono text-[#E0E1EE]/50 pt-1">
-                        <span>{source}</span>
-                        <span>{pubDate}</span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#E0E1EE]/55 pt-1">
+                        <div className="flex items-center gap-2">
+                          <span>{source}</span>
+                          <span>•</span>
+                          <span>{pubDate}</span>
+                        </div>
+
+                        {sourceHref && (
+                          <a
+                            href={sourceHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`Open original coverage on ${source}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#121432] hover:bg-[#1A1E47] border border-[#E6C27A]/40 text-[11px] font-mono text-[#F5D793] transition"
+                          >
+                            <span>{art._hasDirectUrl ? `Source: ${source}` : "Search Source"}</span>
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        )}
                       </div>
                     </article>
                   );

@@ -15,6 +15,7 @@ from app.services.market_data import (
     run_multi_agent_analysis,
 )
 from app.services.news_agent import analyze_stock_news
+from app.services.risk_agent import analyze_risks
 from app.services.technical_agent import analyze_technicals
 
 router = APIRouter(prefix="/api/research", tags=["Research"])
@@ -145,9 +146,28 @@ def run_stock_research(
                 "conflicts": [],
             }
 
+        try:
+            risk_res = analyze_risks(
+                ticker=yf_symbol,
+                market=normalized_market,
+                risk_tolerance=raw_risk or "Moderate",
+                bundle=bundle,
+                fundamental_result=fund_res,
+                technical_result=tech_res,
+                news_result=news_res,
+            )
+        except Exception as exc:
+            risk_res = {
+                "status": "error",
+                "message": f"Risk analysis error: {exc}",
+                "risk_level": "Moderate",
+                "risk_score": 50,
+            }
+
         report["fundamental_details"] = fund_res
         report["technical_details"] = tech_res
         report["news_details"] = news_res
+        report["risk_details"] = risk_res
 
         agents = report.get("agents")
         if not isinstance(agents, dict):
@@ -171,7 +191,6 @@ def run_stock_research(
 
         if isinstance(tech_res, dict) and tech_res.get("status") == "success":
             ind = tech_res.get("indicators") or {}
-            vol = tech_res.get("volatility") or {}
             fc = tech_res.get("forecast") or {}
             prices = fc.get("predicted_prices") or []
             last_forecast = prices[-1] if len(prices) > 0 else "N/A"
@@ -183,14 +202,19 @@ def run_stock_research(
                 f"MACD: {ind.get('macd', 'N/A')} | "
                 f"{horizon}d Forecast: {last_forecast}"
             )
+
+        if isinstance(news_res, dict) and news_res.get("summary"):
+            agents["news"] = news_res["summary"]
+
+        if isinstance(risk_res, dict) and risk_res.get("summary"):
+            agents["risk"] = risk_res["summary"]
+        elif isinstance(tech_res, dict) and tech_res.get("status") == "success":
+            vol = tech_res.get("volatility") or {}
             if vol:
                 agents["risk"] = (
                     f"Historical Volatility: {vol.get('annualized_percent', 'N/A')}% "
                     f"({str(vol.get('stability', 'N/A')).upper()})"
                 )
-
-        if isinstance(news_res, dict) and news_res.get("summary"):
-            agents["news"] = news_res["summary"]
 
         cio = report.get("cio_synthesis") or {}
         summary_text = (
