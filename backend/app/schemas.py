@@ -304,6 +304,53 @@ class WatchlistOut(BaseModel):
     created_at: datetime
 
 
+class CustomWatchlistIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    description: str | None = Field(default=None, max_length=200)
+
+    @field_validator("name")
+    @classmethod
+    def clean_name(cls, v: str) -> str:
+        cleaned = " ".join(v.split())
+        if not cleaned:
+            raise ValueError("Enter a watchlist name.")
+        return cleaned
+
+    @field_validator("description")
+    @classmethod
+    def clean_description(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        cleaned = " ".join(v.split())
+        return cleaned or None
+
+
+class CustomWatchlistItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    watchlist_id: int
+    ticker: str
+    company_name: str
+    market: Market
+    created_at: datetime
+
+
+class CustomWatchlistOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    description: str | None = None
+    created_at: datetime
+    items: list[CustomWatchlistItemOut] = []
+
+
+class CompareStocksIn(BaseModel):
+    items: list[WatchlistIn] = Field(min_length=2, max_length=5)
+    period: AnalysisPeriod = "6 months"
+
+
 class PreferencesIn(BaseModel):
     market: Market
     analysis_period: AnalysisPeriod

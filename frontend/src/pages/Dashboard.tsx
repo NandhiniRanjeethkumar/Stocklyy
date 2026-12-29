@@ -154,6 +154,7 @@ export default function Dashboard() {
   // Domain hooks
   const {
     watchlist,
+    customWatchlists,
     tasks,
     retrievals,
     preferences,
@@ -163,6 +164,11 @@ export default function Dashboard() {
     loadRetrievals,
     toggleWatchlistStock,
     removeFromWatchlist,
+    createCustomWatchlist,
+    renameCustomWatchlist,
+    deleteCustomWatchlist,
+    addStockToCustomWatchlist,
+    removeStockFromCustomWatchlist,
   } = useWorkspaceData(setDefaultPeriod);
 
   const {
@@ -489,6 +495,26 @@ export default function Dashboard() {
                 isWatchlisted={isWatchlisted}
                 onToggleWatchlist={() => toggleWatchlistStock(selectedStock)}
                 watchlistLoading={watchlistUpdating}
+                customWatchlists={customWatchlists}
+                onToggleCustomWatchlistItem={async (wl) => {
+                  const existing = wl.items.find(
+                    (i) =>
+                      i.ticker.toUpperCase() === selectedStock.ticker.toUpperCase() &&
+                      i.market === selectedStock.market
+                  );
+                  try {
+                    if (existing) {
+                      await removeStockFromCustomWatchlist(wl.id, existing.id);
+                    } else {
+                      await addStockToCustomWatchlist(wl.id, {
+                        ticker: selectedStock.ticker,
+                        market: selectedStock.market,
+                      });
+                    }
+                  } catch (err: any) {
+                    alert(err?.message || "Failed to update custom watchlist.");
+                  }
+                }}
               />
 
               <div className="technical-disclaimer-bar">
@@ -843,8 +869,14 @@ export default function Dashboard() {
           {activeTab === "watchlist" && (
             <WatchlistView
               watchlist={watchlist}
+              customWatchlists={customWatchlists}
               onSelectStock={handleSelectStock}
               onRemoveItem={removeFromWatchlist}
+              onCreateCustomWatchlist={createCustomWatchlist}
+              onRenameCustomWatchlist={renameCustomWatchlist}
+              onDeleteCustomWatchlist={deleteCustomWatchlist}
+              onAddStockToCustomWatchlist={addStockToCustomWatchlist}
+              onRemoveStockFromCustomWatchlist={removeStockFromCustomWatchlist}
             />
           )}
 

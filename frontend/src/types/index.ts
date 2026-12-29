@@ -705,3 +705,94 @@ export interface RiskAnalysisResponse {
   provenance: Provenance;
   notes: string[];
 }
+
+export interface CustomWatchlistItem {
+  id: number;
+  watchlist_id: number;
+  ticker: string;
+  company_name: string;
+  market: Market;
+  created_at: string;
+}
+
+export interface CustomWatchlist {
+  id: number;
+  name: string;
+  description: string | null;
+  created_at: string;
+  items: CustomWatchlistItem[];
+}
+
+export interface StockComparisonPoint {
+  date: string;
+  return_pct: number;
+  close: number;
+}
+
+export interface StockComparisonItem {
+  market: Market;
+  ticker: string;
+  symbol: string;
+  company_name: string;
+  sector: string | null;
+  industry: string | null;
+  currency: string;
+  latest_close: number | null;
+  day_change_pct: number | null;
+  period_return_pct: number | null;
+  composite_score: number | null;
+  scores: {
+    technical: number | null;
+    fundamental: number | null;
+    sentiment: number | null;
+    risk: number | null;
+    technical_signal: string | null;
+    fundamental_stance: string | null;
+    sentiment_label: string | null;
+    risk_label: string | null;
+  };
+  fundamentals: {
+    market_cap: number | null;
+    trailing_pe: number | null;
+    price_to_book: number | null;
+    roe: number | null;
+    net_margin: number | null;
+    revenue_growth: number | null;
+    debt_to_equity: number | null;
+  };
+  technical: {
+    rsi14: number | null;
+    macd_hist: number | null;
+    sma50: number | null;
+    sma200: number | null;
+  };
+  risk: {
+    annual_volatility: number | null;
+    max_drawdown: number | null;
+    var95_1d: number | null;
+    beta: number | null;
+    sharpe_ratio: number | null;
+  };
+  return_series: StockComparisonPoint[];
+  warnings: string[];
+}
+
+export interface ComparisonHighlight {
+  ticker: string;
+  market: Market;
+  company_name: string;
+  value: number;
+}
+
+export interface StockComparisonResponse {
+  period: string;
+  generated_at: string;
+  stocks: StockComparisonItem[];
+  highlights: {
+    top_return: ComparisonHighlight | null;
+    highest_composite: ComparisonHighlight | null;
+    strongest_fundamentals: ComparisonHighlight | null;
+    lowest_volatility: ComparisonHighlight | null;
+    lowest_pe: ComparisonHighlight | null;
+  };
+}

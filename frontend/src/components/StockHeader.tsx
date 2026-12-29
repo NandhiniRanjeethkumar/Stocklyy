@@ -1,6 +1,12 @@
-import React from "react";
-import { IconStar, IconTrendingDown, IconTrendingUp } from "./Icons";
-import type { CompanyProfile, Market, PricePoint, TechnicalAnalysis } from "../types";
+import React, { useEffect, useRef, useState } from "react";
+import { IconCheck, IconChevronDown, IconStar, IconTrendingDown, IconTrendingUp } from "./Icons";
+import type {
+  CompanyProfile,
+  CustomWatchlist,
+  Market,
+  PricePoint,
+  TechnicalAnalysis,
+} from "../types";
 
 interface StockHeaderProps {
   profile: CompanyProfile | null;
@@ -12,6 +18,8 @@ interface StockHeaderProps {
   isWatchlisted: boolean;
   onToggleWatchlist: () => void;
   watchlistLoading?: boolean;
+  customWatchlists?: CustomWatchlist[];
+  onToggleCustomWatchlistItem?: (watchlist: CustomWatchlist) => void;
 }
 
 export function formatCurrency(amount: number | null | undefined, market: Market, decimals = 2): string {
@@ -37,7 +45,22 @@ export function StockHeader({
   isWatchlisted,
   onToggleWatchlist,
   watchlistLoading = false,
+  customWatchlists = [],
+  onToggleCustomWatchlistItem,
 }: StockHeaderProps) {
+  const [listPickerOpen, setListPickerOpen] = useState(false);
+  const listPickerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!listPickerOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (listPickerRef.current && !listPickerRef.current.contains(e.target as Node)) {
+        setListPickerOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [listPickerOpen]);
   const latestRow = priceRows.length > 0 ? priceRows[priceRows.length - 1] : null;
   const prevRow = priceRows.length > 1 ? priceRows[priceRows.length - 2] : null;
 
@@ -78,6 +101,39 @@ export function StockHeader({
               />
             </button>
             <span className={`market-tag market-${market.toLowerCase()}`}>{market}</span>
+            {customWatchlists.length > 0 && onToggleCustomWatchlistItem && (
+              <div className="custom-list-picker-wrap" ref={listPickerRef}>
+                <button
+                  type="button"
+                  className="btn-save-to-list-pill"
+                  onClick={() => setListPickerOpen((prev) => !prev)}
+                  title="Add or remove from custom watchlists"
+                >
+                  <span>Lists</span>
+                  <IconChevronDown size={12} />
+                </button>
+                {listPickerOpen && (
+                  <div className="custom-list-picker-menu">
+                    {customWatchlists.map((wl) => {
+                      const inList = wl.items.some(
+                        (i) => i.ticker.toUpperCase() === ticker.toUpperCase() && i.market === market
+                      );
+                      return (
+                        <button
+                          key={wl.id}
+                          type="button"
+                          className={`custom-list-picker-item ${inList ? "in-list" : ""}`}
+                          onClick={() => onToggleCustomWatchlistItem(wl)}
+                        >
+                          <span className="picker-check-box">{inList && <IconCheck size={11} />}</span>
+                          <span>{wl.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="stock-subtitle-row">

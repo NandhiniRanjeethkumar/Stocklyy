@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { marketApi, preferencesApi, researchApi, watchlistApi } from "../api";
+import {
+  customWatchlistsApi,
+  marketApi,
+  preferencesApi,
+  researchApi,
+  watchlistApi,
+} from "../api";
 import type {
+  CustomWatchlist,
   DataRetrievalLogItem,
+  Market,
   ResearchTask,
   StockSearchResult,
   UserPreferences,
@@ -9,11 +17,12 @@ import type {
 } from "../types";
 
 /**
- * Manages persisted user workspace data: watchlist, background research tasks
- * (with automatic polling), data retrieval logs, and user preferences.
+ * Manages persisted user workspace data: watchlist, custom named watchlists,
+ * background research tasks (with automatic polling), data retrieval logs, and preferences.
  */
 export function useWorkspaceData(onDefaultPeriod?: (period: string) => void) {
   const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
+  const [customWatchlists, setCustomWatchlists] = useState<CustomWatchlist[]>([]);
   const [tasks, setTasks] = useState<ResearchTask[]>([]);
   const [retrievals, setRetrievals] = useState<DataRetrievalLogItem[]>([]);
   const [preferences, setPreferences] = useState<UserPreferences | null>(null);
@@ -22,6 +31,12 @@ export function useWorkspaceData(onDefaultPeriod?: (period: string) => void) {
   const loadWatchlist = useCallback(async () => {
     try {
       setWatchlist(await watchlistApi.list());
+    } catch {}
+  }, []);
+
+  const loadCustomWatchlists = useCallback(async () => {
+    try {
+      setCustomWatchlists(await customWatchlistsApi.list());
     } catch {}
   }, []);
 
@@ -49,10 +64,11 @@ export function useWorkspaceData(onDefaultPeriod?: (period: string) => void) {
 
   useEffect(() => {
     loadWatchlist();
+    loadCustomWatchlists();
     loadTasks();
     loadRetrievals();
     loadPreferences();
-  }, [loadWatchlist, loadTasks, loadRetrievals, loadPreferences]);
+  }, [loadWatchlist, loadCustomWatchlists, loadTasks, loadRetrievals, loadPreferences]);
 
   const hasActiveTasks = tasks.some(
     (t) => t.status === "pending" || t.status === "processing"
@@ -102,8 +118,59 @@ export function useWorkspaceData(onDefaultPeriod?: (period: string) => void) {
     }
   }, []);
 
+  const createCustomWatchlist = useCallback(
+    async (name: string, description?: string): Promise<CustomWatchlist> => {
+      const created = await customWatchlistsApi.create({ name, description });
+      setCustomWatchlists((prev) => [created, ...prev]);
+      return created;
+    },
+    []
+  );
+
+  const renameCustomWatchlist = useCallback(
+    async (id: number, name: string, description?: string): Promise<CustomWatchlist> => {
+      const updated = await customWatchlistsApi.update(id, { name, description });
+      setCustomWatchlists((prev) => prev.map((w) => (w.id === id ? updated : w)));
+      return updated;
+    },
+    []
+  );
+
+  const deleteCustomWatchlist = useCallback(async (id: number) => {
+    await customWatchlistsApi.remove(id);
+    setCustomWatchlists((prev) => prev.filter((w) => w.id !== id));
+  }, []);
+
+  const addStockToCustomWatchlist = useCallback(
+    async (watchlistId: number, stock: { ticker: string; market: Market }) => {
+      const added = await customWatchlistsApi.addItem(watchlistId, stock);
+      setCustomWatchlists((prev) =>
+        prev.map((w) =>
+          w.id === watchlistId ? { ...w, items: [added, ...w.items] } : w
+        )
+      );
+      return added;
+    },
+    []
+  );
+
+  const removeStockFromCustomWatchlist = useCallback(
+    async (watchlistId: number, itemId: number) => {
+      await customWatchlistsApi.removeItem(watchlistId, itemId);
+      setCustomWatchlists((prev) =>
+        prev.map((w) =>
+          w.id === watchlistId
+            ? { ...w, items: w.items.filter((i) => i.id !== itemId) }
+            : w
+        )
+      );
+    },
+    []
+  );
+
   return {
     watchlist,
+    customWatchlists,
     tasks,
     retrievals,
     preferences,
@@ -113,5 +180,10 @@ export function useWorkspaceData(onDefaultPeriod?: (period: string) => void) {
     loadRetrievals,
     toggleWatchlistStock,
     removeFromWatchlist,
+    createCustomWatchlist,
+    renameCustomWatchlist,
+    deleteCustomWatchlist,
+    addStockToCustomWatchlist,
+    removeStockFromCustomWatchlist,
   };
 }

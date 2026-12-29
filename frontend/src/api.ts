@@ -1,6 +1,8 @@
 // Typed API Client for FastAPI backend with Cookie Auth and CSRF Protection
 import type {
   CompanyProfile,
+  CustomWatchlist,
+  CustomWatchlistItem,
   DataRetrievalLogItem,
   FinancialsResponse,
   FundamentalAnalysis,
@@ -10,6 +12,7 @@ import type {
   ResearchChartResponse,
   ResearchTask,
   RiskAnalysisResponse,
+  StockComparisonResponse,
   StockSearchResult,
   TechnicalAnalysisResponse,
   UserPreferences,
@@ -183,6 +186,59 @@ export const watchlistApi = {
   remove: (id: number): Promise<void> => {
     return api<void>(`/watchlist/${id}`, {
       method: "DELETE",
+    });
+  },
+};
+
+// Custom Named Watchlists & Side-by-Side Comparison API
+export const customWatchlistsApi = {
+  list: (): Promise<CustomWatchlist[]> => {
+    return api<CustomWatchlist[]>("/watchlists");
+  },
+
+  create: (payload: { name: string; description?: string }): Promise<CustomWatchlist> => {
+    return api<CustomWatchlist>("/watchlists", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  update: (id: number, payload: { name: string; description?: string }): Promise<CustomWatchlist> => {
+    return api<CustomWatchlist>(`/watchlists/${id}`, {
+      method: "PATCH",
+      body: payload,
+    });
+  },
+
+  remove: (id: number): Promise<void> => {
+    return api<void>(`/watchlists/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  addItem: (
+    watchlistId: number,
+    item: { ticker: string; market: Market }
+  ): Promise<CustomWatchlistItem> => {
+    return api<CustomWatchlistItem>(`/watchlists/${watchlistId}/items`, {
+      method: "POST",
+      body: { ticker: item.ticker, market: item.market },
+    });
+  },
+
+  removeItem: (watchlistId: number, itemId: number): Promise<void> => {
+    return api<void>(`/watchlists/${watchlistId}/items/${itemId}`, {
+      method: "DELETE",
+    });
+  },
+
+  compare: (
+    items: Array<{ ticker: string; market: Market }>,
+    period = "6 months"
+  ): Promise<StockComparisonResponse> => {
+    return api<StockComparisonResponse>("/stocks/compare", {
+      method: "POST",
+      body: { items, period },
     });
   },
 };

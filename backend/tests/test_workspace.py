@@ -166,3 +166,128 @@ def test_research_ticker_format_is_checked_per_market(client):
         assert r.status_code == 422 and "ticker" in r.json()["errors"], (market, ticker)
     ok = client.post("/api/research", json={**base, "market": "BSE", "ticker": "500325"}, headers=h)
     assert ok.status_code == 201
+
+
+# ---------- custom watchlists & multi-company comparison ----------
+
+
+def test_custom_watchlists_crud_items_and_privacy(client):
+    ha = sign_up_and_in(client, "alice@example.com", "Alice")
+    r = client.post(
+        "/api/watchlists",
+        json={"name": "Tech Leaders", "description": "Core AI & cloud stocks"},
+        headers=ha,
+    )
+    assert r.status_code == 201
+    wl = r.json()
+    wl_id = wl["id"]
+    assert wl["name"] == "Tech Leaders" and wl["items"] == []
+
+    # Duplicate name rejected
+    dup = client.post("/api/watchlists", json={"name": "Tech Leaders"}, headers=ha)
+    assert dup.status_code == 409
+
+    # Add stocks (server-side company name resolution) & reject duplicate stock
+    a1 = client.post(
+        f"/api/watchlists/{wl_id}/items",
+        json={"ticker": "AAPL", "market": "NASDAQ"},
+        headers=ha,
+    )
+    assert a1.status_code == 201 and a1.json()["company_name"] == "Apple Inc."
+    assert (
+        client.post(
+            f"/api/watchlists/{wl_id}/items",
+            json={"ticker": "AAPL", "market": "NASDAQ"},
+            headers=ha,
+        ).status_code
+        == 409
+    )
+
+    a2 = client.post(
+        f"/api/watchlists/{wl_id}/items",
+        json={"ticker": "RELIANCE.NS", "market": "NSE"},
+        headers=ha,
+    )
+    assert a2.status_code == 201 and a2.json()["ticker"] == "RELIANCE"
+
+    # Rename
+    renamed = client.patch(
+        f"/api/watchlists/{wl_id}",
+        json={"name": "Global Core", "description": "US + NSE"},
+        headers=ha,
+    )
+    assert renamed.status_code == 200
+    assert renamed.json()["name"] == "Global Core"
+    assert len(renamed.json()["items"]) == 2
+
+    # Bob cannot see or modify Alice's custom watchlist
+    hb = sign_up_and_in(client, "bob@example.com", "Bob")
+    assert client.get("/api/watchlists").json() == []
+    assert client.delete(f"/api/watchlists/{wl_id}", headers=hb).status_code == 404
+    assert (
+        client.post(
+            f"/api/watchlists/{wl_id}/items",
+            json={"ticker": "MSFT", "market": "NASDAQ"},
+            headers=hb,
+        ).status_code
+        == 404
+    )
+
+    # Alice deletes item & watchlist
+    ha = sign_up_and_in(client, "alice@example.com", "Alice")
+    assert (
+        client.delete(f"/api/watchlists/{wl_id}/items/{a1.json()['id']}", headers=ha).status_code
+        == 204
+    )
+    assert len(client.get("/api/watchlists").json()[0]["items"]) == 1
+    assert client.delete(f"/api/watchlists/{wl_id}", headers=ha).status_code == 204
+    assert client.get("/api/watchlists").json() == []
+
+
+def test_compare_stocks_across_markets_and_validation(client):
+    h = sign_up_and_in(client, "cmp@example.com")
+
+    # Duplicate single listing deduplicates to < 2 -> 422
+    bad = client.post(
+        "/api/stocks/compare",
+        json={
+            "items": [
+                {"ticker": "AAPL", "market": "NASDAQ"},
+                {"ticker": "AAPL", "market": "NASDAQ"},
+            ],
+            "period": "6 months",
+        },
+        headers=h,
+    )
+    assert bad.status_code == 422
+
+    # Valid cross-market comparison
+    res = client.post(
+        "/api/stocks/compare",
+        json={
+            "items": [
+                {"ticker": "AAPL", "market": "NASDAQ"},
+                {"ticker": "MSFT", "market": "NASDAQ"},
+                {"ticker": "TCS", "market": "NSE"},
+            ],
+            "period": "6 months",
+        },
+        headers=h,
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["period"] == "6 months"
+    assert len(body["stocks"]) == 3
+    tickers = [s["ticker"] for s in body["stocks"]]
+    assert tickers == ["AAPL", "MSFT", "TCS"]
+    for stock in body["stocks"]:
+        assert stock["latest_close"] is not None
+        assert stock["period_return_pct"] is not None
+        assert len(stock["return_series"]) >= 2
+        assert stock["composite_score"] is not None
+        assert "trailing_pe" in stock["fundamentals"]
+        assert "annual_volatility" in stock["risk"]
+        assert "rsi14" in stock["technical"]
+    assert body["highlights"]["top_return"] is not None
+    assert body["highlights"]["highest_composite"] is not None
+

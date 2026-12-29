@@ -133,6 +133,48 @@ class SavedStock(Base):
     )
 
 
+class CustomWatchlist(Base):
+    """User-created named watchlist folder (e.g. 'Tech Leaders', 'NIFTY Core')."""
+
+    __tablename__ = "custom_watchlists"
+    __table_args__ = (
+        UniqueConstraint("user_id", "name", name="uq_custom_watchlist_user_name"),
+    )
+
+    id: Mapped[int] = mapped_column("watchlist_id", Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.user_id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(60), nullable=False)
+    description: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class CustomWatchlistItem(Base):
+    """A stock assigned to a user's custom watchlist."""
+
+    __tablename__ = "custom_watchlist_items"
+    __table_args__ = (
+        UniqueConstraint("watchlist_id", "market", "ticker", name="uq_watchlist_item_list_market_ticker"),
+    )
+
+    id: Mapped[int] = mapped_column("item_id", Integer, primary_key=True)
+    watchlist_id: Mapped[int] = mapped_column(
+        ForeignKey("custom_watchlists.watchlist_id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.user_id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    ticker: Mapped[str] = mapped_column(String(12), nullable=False)
+    company_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    market: Mapped[str] = mapped_column(String(20), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class UserPreference(Base):
     """At most one row per user (user_id is the primary key)."""
 
