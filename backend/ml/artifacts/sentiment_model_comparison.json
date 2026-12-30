@@ -1,0 +1,122 @@
+{
+  "trained_at_utc": "2026-12-08T04:35:29.615009+00:00",
+  "preprocessing": {
+    "cleaning": "Lowercasing, URL stripping, financial punctuation normalization",
+    "normalization": "L2-Normalized TF-IDF (fit strictly on Train split)",
+    "split_strategy": "Stratified 80% Train / 10% Validation / 10% Test",
+    "vocab_size": 8000,
+    "train_rows": 2758,
+    "val_rows": 345,
+    "test_rows": 345
+  },
+  "dataset": {
+    "dataset_name": "Financial PhraseBank (75agree)",
+    "citation": "Malo et al., Aalto University (takala/financial_phrasebank)",
+    "collected_at_utc": "2026-12-08T04:34:04.601934+00:00",
+    "total_rows": 3448,
+    "label_distribution": {
+      "neutral": 2141,
+      "positive": 887,
+      "negative": 420
+    },
+    "csv_path": "C:\\Users\\Sahithi Redrouthu\\OneDrive\\Documents\\infosys_spring_board\\backend\\ml\\data\\financial_sentiment_dataset.csv"
+  },
+  "selected_keras_model": {
+    "model_name": "Keras Bi-LSTM Sequence Classifier",
+    "artifact_path": "backend/ml/artifacts/best_sentiment_model.keras",
+    "input_mode": "raw_text_sequence",
+    "accuracy_pct": 86.38,
+    "exceeds_80_pct_threshold": true
+  },
+  "selected_sklearn_model": {
+    "model_name": "TF-IDF + Logistic Regression",
+    "artifact_path": "backend/ml/artifacts/best_sentiment_sklearn.joblib",
+    "accuracy_pct": 88.12
+  },
+  "overall_best_model": {
+    "model_name": "TF-IDF + Logistic Regression",
+    "framework": "scikit-learn",
+    "features": "L2-Normalized TF-IDF (1-2 grams)",
+    "test_samples": 345,
+    "accuracy_pct": 88.12,
+    "macro_f1_pct": 84.29,
+    "weighted_f1_pct": 87.8,
+    "per_class_f1": {
+      "negative": 78.87,
+      "neutral": 91.93,
+      "positive": 82.08
+    }
+  },
+  "models_compared": [
+    {
+      "model_name": "TF-IDF + Logistic Regression",
+      "framework": "scikit-learn",
+      "features": "L2-Normalized TF-IDF (1-2 grams)",
+      "test_samples": 345,
+      "accuracy_pct": 88.12,
+      "macro_f1_pct": 84.29,
+      "weighted_f1_pct": 87.8,
+      "per_class_f1": {
+        "negative": 78.87,
+        "neutral": 91.93,
+        "positive": 82.08
+      }
+    },
+    {
+      "model_name": "TF-IDF + LinearSVC (Calibrated)",
+      "framework": "scikit-learn",
+      "features": "L2-Normalized TF-IDF (1-2 grams)",
+      "test_samples": 345,
+      "accuracy_pct": 87.54,
+      "macro_f1_pct": 81.82,
+      "weighted_f1_pct": 86.97,
+      "per_class_f1": {
+        "negative": 71.64,
+        "neutral": 92.2,
+        "positive": 81.61
+      }
+    },
+    {
+      "model_name": "Keras Bi-LSTM Sequence Classifier",
+      "framework": "TensorFlow / Keras",
+      "features": "Token Embedding + Bidirectional LSTM",
+      "test_samples": 345,
+      "accuracy_pct": 86.38,
+      "macro_f1_pct": 80.1,
+      "weighted_f1_pct": 85.84,
+      "per_class_f1": {
+        "negative": 68.66,
+        "neutral": 91.65,
+        "positive": 80.0
+      }
+    },
+    {
+      "model_name": "Keras Dense Neural Network (TF-IDF)",
+      "framework": "TensorFlow / Keras",
+      "features": "L2-Normalized TF-IDF (8000 dims)",
+      "test_samples": 345,
+      "accuracy_pct": 85.8,
+      "macro_f1_pct": 79.03,
+      "weighted_f1_pct": 85.09,
+      "per_class_f1": {
+        "negative": 66.67,
+        "neutral": 91.11,
+        "positive": 79.31
+      }
+    },
+    {
+      "model_name": "TF-IDF + Complement Naive Bayes",
+      "framework": "scikit-learn",
+      "features": "L2-Normalized TF-IDF (1-2 grams)",
+      "test_samples": 345,
+      "accuracy_pct": 84.64,
+      "macro_f1_pct": 78.82,
+      "weighted_f1_pct": 84.28,
+      "per_class_f1": {
+        "negative": 68.49,
+        "neutral": 90.0,
+        "positive": 77.97
+      }
+    }
+  ]
+}

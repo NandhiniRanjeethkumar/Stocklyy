@@ -1,0 +1,12 @@
+{
+  "dataset_name": "Financial PhraseBank (75agree)",
+  "citation": "Malo et al., Aalto University (takala/financial_phrasebank)",
+  "collected_at_utc": "2026-12-08T04:34:04.601934+00:00",
+  "total_rows": 3448,
+  "label_distribution": {
+    "neutral": 2141,
+    "positive": 887,
+    "negative": 420
+  },
+  "csv_path": "C:\\Users\\Sahithi Redrouthu\\OneDrive\\Documents\\infosys_spring_board\\backend\\ml\\data\\financial_sentiment_dataset.csv"
+}

@@ -183,3 +183,310 @@ class FundamentalAnalysisSummary(BaseModel):
     retrieved_at: datetime
 
 
+# Agent 4: Technical Analysis Schemas
+ALLOWED_TECH_PERIODS = ["3 Months", "6 Months", "1 Year", "2 Years"]
+
+
+class TechnicalAnalyzeRequest(BaseModel):
+    ticker: str = Field(..., min_length=1, max_length=20)
+    market: str = Field(..., description="NSE, BSE, NASDAQ, or NYSE")
+    company_name: Optional[str] = None
+    period: Optional[str] = "1 Year"
+    include_forecast: Optional[bool] = True
+    forecast_days: Optional[int] = Field(default=14, ge=0, le=60)
+
+    @field_validator("market")
+    @classmethod
+    def validate_market(cls, v):
+        v_upper = v.upper()
+        if v_upper not in ALLOWED_MARKETS:
+            raise ValueError(f"Market must be one of {ALLOWED_MARKETS}")
+        return v_upper
+
+    @field_validator("period")
+    @classmethod
+    def validate_tech_period(cls, v):
+        if v and v not in ALLOWED_TECH_PERIODS:
+            raise ValueError(f"Period must be one of {ALLOWED_TECH_PERIODS}")
+        return v or "1 Year"
+
+
+class TechnicalTagSeriesRequest(BaseModel):
+    ticker: str = Field(..., min_length=1, max_length=20)
+    market: str = Field(..., description="NSE, BSE, NASDAQ, or NYSE")
+    company_name: Optional[str] = None
+    period: Optional[str] = "1 Year"
+    include_forecast: Optional[bool] = True
+    forecast_days: Optional[int] = Field(default=14, ge=0, le=60)
+
+    @field_validator("market")
+    @classmethod
+    def validate_market(cls, v):
+        v_upper = v.upper()
+        if v_upper not in ALLOWED_MARKETS:
+            raise ValueError(f"Market must be one of {ALLOWED_MARKETS}")
+        return v_upper
+
+    @field_validator("period")
+    @classmethod
+    def validate_tech_period(cls, v):
+        if v and v not in ALLOWED_TECH_PERIODS:
+            raise ValueError(f"Period must be one of {ALLOWED_TECH_PERIODS}")
+        return v or "1 Year"
+
+
+class TechnicalAnalysisSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    analysis_id: str
+    ticker: str
+    company_name: Optional[str] = None
+    market: str
+    currency: str
+    period: str
+    forecast_days: int
+    overall_signal: str
+    technical_score: float
+    data_source: str
+    retrieved_at: datetime
+
+
+# Agent 5: News & Sentiment Analysis Schemas
+class NewsSentimentAnalyzeRequest(BaseModel):
+    ticker: str = Field(..., min_length=1, max_length=20)
+    market: str = Field(..., description="NSE, BSE, NASDAQ, or NYSE")
+    company_name: Optional[str] = None
+    max_articles: Optional[int] = Field(default=20, ge=5, le=40)
+
+    @field_validator("market")
+    @classmethod
+    def validate_market(cls, v):
+        v_upper = v.upper()
+        if v_upper not in ALLOWED_MARKETS:
+            raise ValueError(f"Market must be one of {ALLOWED_MARKETS}")
+        return v_upper
+
+
+class NewsSentimentSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    analysis_id: str
+    ticker: str
+    company_name: Optional[str] = None
+    market: str
+    overall_sentiment: str
+    sentiment_score: float
+    article_count: int
+    data_sources: str
+    retrieved_at: datetime
+
+
+# Module 7: LangGraph Supervisor Agent Schemas
+class SupervisorOrchestrateRequest(BaseModel):
+    prompt: Optional[str] = Field(
+        default=None,
+        max_length=1000,
+        description="Optional natural-language research request (e.g., 'Analyze TCS on NSE for 1 Year including news and risk')",
+    )
+    ticker: Optional[str] = Field(default=None, max_length=20)
+    market: Optional[str] = Field(default=None, description="NSE, BSE, NASDAQ, or NYSE")
+    company_name: Optional[str] = None
+    period: Optional[str] = "1 Year"
+    max_retries: int = Field(default=2, ge=0, le=3)
+    requested_agents: Optional[List[str]] = None
+
+    @field_validator("market")
+    @classmethod
+    def validate_optional_market(cls, v):
+        if v is None or not str(v).strip():
+            return None
+        v_upper = v.strip().upper()
+        if v_upper not in ALLOWED_MARKETS:
+            raise ValueError(f"Market must be one of {ALLOWED_MARKETS}")
+        return v_upper
+
+    @field_validator("period")
+    @classmethod
+    def validate_sup_period(cls, v):
+        if v and v not in ALLOWED_TECH_PERIODS:
+            raise ValueError(f"Period must be one of {ALLOWED_TECH_PERIODS}")
+        return v or "1 Year"
+
+
+class SupervisorRunSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    run_id: str
+    ticker: str
+    company_name: Optional[str] = None
+    market: str
+    period: str
+    status: str
+    max_retries: int
+    request_prompt: Optional[str] = None
+    retrieved_at: datetime
+
+
+# Module 8: AI-Powered Unified Research Report Generation Schemas
+class UnifiedReportGenerateRequest(BaseModel):
+    ticker: str = Field(..., min_length=1, max_length=20)
+    market: str = Field(..., description="NSE, BSE, NASDAQ, or NYSE")
+    company_name: Optional[str] = None
+    period: Optional[str] = "1 Year"
+    prompt: Optional[str] = Field(default=None, max_length=1000)
+    supervisor_run_id: Optional[str] = None
+    max_retries: int = Field(default=2, ge=0, le=3)
+
+    @field_validator("market")
+    @classmethod
+    def validate_market(cls, v):
+        v_upper = v.strip().upper()
+        if v_upper not in ALLOWED_MARKETS:
+            raise ValueError(f"Market must be one of {ALLOWED_MARKETS}")
+        return v_upper
+
+    @field_validator("period")
+    @classmethod
+    def validate_report_period(cls, v):
+        if v and v not in ALLOWED_TECH_PERIODS:
+            raise ValueError(f"Period must be one of {ALLOWED_TECH_PERIODS}")
+        return v or "1 Year"
+
+
+class UnifiedReportSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    report_id: str
+    ticker: str
+    company_name: Optional[str] = None
+    market: str
+    period: str
+    status: str
+    executive_takeaway: Optional[str] = None
+    retrieved_at: datetime
+
+
+# Agent 6: Risk & Reliability Analysis Schemas
+class RiskAnalyzeRequest(BaseModel):
+    ticker: str = Field(..., min_length=1, max_length=20)
+    market: str = Field(..., description="NSE, BSE, NASDAQ, or NYSE")
+    company_name: Optional[str] = None
+    period: Optional[str] = "1 Year"
+
+    @field_validator("market")
+    @classmethod
+    def validate_market(cls, v):
+        v_upper = v.upper()
+        if v_upper not in ALLOWED_MARKETS:
+            raise ValueError(f"Market must be one of {ALLOWED_MARKETS}")
+        return v_upper
+
+    @field_validator("period")
+    @classmethod
+    def validate_risk_period(cls, v):
+        if v and v not in ALLOWED_TECH_PERIODS:
+            raise ValueError(f"Period must be one of {ALLOWED_TECH_PERIODS}")
+        return v or "1 Year"
+
+
+class RiskAnalysisSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    analysis_id: str
+    ticker: str
+    company_name: Optional[str] = None
+    market: str
+    period: str
+    overall_risk_level: str
+    risk_score: float
+    reliability_score: float
+    reliability_grade: str
+    data_sources: str
+    retrieved_at: datetime
+
+
+# Module 7: LangGraph Supervisor Agent Schemas
+class SupervisorOrchestrateRequest(BaseModel):
+    prompt: Optional[str] = Field(
+        default=None,
+        max_length=1000,
+        description="Optional natural-language research request (e.g., 'Analyze TCS on NSE for 1 Year including news and risk')",
+    )
+    ticker: Optional[str] = Field(default=None, max_length=20)
+    market: Optional[str] = Field(default=None, description="NSE, BSE, NASDAQ, or NYSE")
+    company_name: Optional[str] = None
+    period: Optional[str] = "1 Year"
+    max_retries: int = Field(default=2, ge=0, le=3)
+    requested_agents: Optional[List[str]] = None
+
+    @field_validator("market")
+    @classmethod
+    def validate_optional_market(cls, v):
+        if v is None or not str(v).strip():
+            return None
+        v_upper = v.strip().upper()
+        if v_upper not in ALLOWED_MARKETS:
+            raise ValueError(f"Market must be one of {ALLOWED_MARKETS}")
+        return v_upper
+
+    @field_validator("period")
+    @classmethod
+    def validate_sup_period(cls, v):
+        if v and v not in ALLOWED_TECH_PERIODS:
+            raise ValueError(f"Period must be one of {ALLOWED_TECH_PERIODS}")
+        return v or "1 Year"
+
+
+class SupervisorRunSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    run_id: str
+    ticker: str
+    company_name: Optional[str] = None
+    market: str
+    period: str
+    status: str
+    max_retries: int
+    request_prompt: Optional[str] = None
+    retrieved_at: datetime
+
+
+# Module 8: AI-Powered Unified Research Report Generation Schemas
+class UnifiedReportGenerateRequest(BaseModel):
+    ticker: str = Field(..., min_length=1, max_length=20)
+    market: str = Field(..., description="NSE, BSE, NASDAQ, or NYSE")
+    company_name: Optional[str] = None
+    period: Optional[str] = "1 Year"
+    prompt: Optional[str] = Field(default=None, max_length=1000)
+    supervisor_run_id: Optional[str] = None
+    max_retries: int = Field(default=2, ge=0, le=3)
+
+    @field_validator("market")
+    @classmethod
+    def validate_market(cls, v):
+        v_upper = v.strip().upper()
+        if v_upper not in ALLOWED_MARKETS:
+            raise ValueError(f"Market must be one of {ALLOWED_MARKETS}")
+        return v_upper
+
+    @field_validator("period")
+    @classmethod
+    def validate_report_period(cls, v):
+        if v and v not in ALLOWED_TECH_PERIODS:
+            raise ValueError(f"Period must be one of {ALLOWED_TECH_PERIODS}")
+        return v or "1 Year"
+
+
+class UnifiedReportSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    report_id: str
+    ticker: str
+    company_name: Optional[str] = None
+    market: str
+    period: str
+    status: str
+    executive_takeaway: Optional[str] = None
+    retrieved_at: datetime
+
+

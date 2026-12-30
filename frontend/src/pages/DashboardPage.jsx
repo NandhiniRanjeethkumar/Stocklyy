@@ -4,11 +4,17 @@ import { useAuth } from '../context/AuthContext';
 import ReportVisualizer from '../components/ReportVisualizer';
 import MarketDataCollectionTab from '../components/MarketDataCollectionTab';
 import FundamentalAnalysisTab from '../components/FundamentalAnalysisTab';
+import TechnicalAnalysisTab from '../components/TechnicalAnalysisTab';
+import NewsSentimentTab from '../components/NewsSentimentTab';
+import RiskReliabilityTab from '../components/RiskReliabilityTab';
+import SupervisorOrchestrationTab from '../components/SupervisorOrchestrationTab';
+import UnifiedReportTab from '../components/UnifiedReportTab';
+import { DashboardOverviewHub, UnifiedResearchHistoryArchive } from '../components/DashboardHubSection';
 import { 
   Bookmark, Trash2, Search, Sliders, History, 
   PlayCircle, FileText, CheckCircle, Clock, AlertTriangle,
   X, ExternalLink, ChevronRight, Sparkles, Building2, TrendingUp, AlertCircle, Printer,
-  Plus, Check, Eye, Database, Brain
+  Plus, Check, Eye, Database, Brain, Activity, Newspaper, ShieldAlert, Workflow
 } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -29,7 +35,19 @@ export default function DashboardPage() {
   const [watchlist, setWatchlist] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [searchingStocks, setSearchingStocks] = useState(false);
   const [watchlistError, setWatchlistError] = useState('');
+  const searchDebounceRef = useRef(null);
+  const searchAbortRef = useRef(null);
+  const latestSearchReqIdRef = useRef(0);
+  const addingWatchlistRef = useRef(new Set());
+
+  const normalizeTicker = (t) => (t || '').trim().toUpperCase().replace(/\.(NS|BO)$/, '');
+  const isStockInWatchlist = (ticker) => {
+    const target = normalizeTicker(ticker);
+    if (!target) return false;
+    return watchlist.some((w) => normalizeTicker(w.ticker) === target);
+  };
 
   // Research Tasks History State
   const [tasks, setTasks] = useState([]);
@@ -50,11 +68,15 @@ export default function DashboardPage() {
   const activeQueryRef = useRef('');
   const latestRequestIdRef = useRef(0);
   const abortControllerRef = useRef(null);
-  const marketCompaniesCacheRef = useRef({});
 
   // Selected Report Modal State
   const [selectedReport, setSelectedReport] = useState(null);
   const [loadingReport, setLoadingReport] = useState(false);
+
+  // Module 9: Consolidated Dashboard & Research History State
+  const [dashboardSummary, setDashboardSummary] = useState(null);
+  const [hubData, setHubData] = useState(null);
+  const [loadingHub, setLoadingHub] = useState(false);
 
   // Confirmation Dialog State
   const [confirmModal, setConfirmModal] = useState({
@@ -79,18 +101,33 @@ export default function DashboardPage() {
     loadPreferences();
     loadWatchlist();
     loadTasks();
-    preloadExchangeCompanies(directMarket);
+    loadDashboardSummary();
   }, []);
 
-  const preloadExchangeCompanies = async (market) => {
-    if (!market || marketCompaniesCacheRef.current[market]) return;
+  const loadDashboardSummary = async () => {
     try {
-      const res = await api.get('/watchlist/companies', {
-        params: { market }
-      });
-      marketCompaniesCacheRef.current[market] = res.data;
+      setLoadingHub(true);
+      const res = await api.get('/dashboard/summary');
+      setDashboardSummary(res.data);
     } catch (err) {
-      console.error('Failed to preload exchange companies:', err);
+      console.error('Failed to load dashboard summary:', err);
+    } finally {
+      setLoadingHub(false);
+    }
+  };
+
+  const handleSelectStockPair = async (ticker, market) => {
+    if (!ticker || !market) return;
+    try {
+      setLoadingHub(true);
+      const res = await api.get('/dashboard/stock-hub', {
+        params: { ticker, market }
+      });
+      setHubData(res.data);
+    } catch (err) {
+      console.error('Failed to load stock hub:', err);
+    } finally {
+      setLoadingHub(false);
     }
   };
 
@@ -113,7 +150,6 @@ export default function DashboardPage() {
       setPreferences(res.data);
       if (res.data.preferred_market) {
         setDirectMarket(res.data.preferred_market);
-        preloadExchangeCompanies(res.data.preferred_market);
       }
       if (res.data.default_analysis_period) setDirectPeriod(res.data.default_analysis_period);
     } catch (err) {
@@ -141,42 +177,93 @@ export default function DashboardPage() {
   const loadWatchlist = async () => {
     try {
       const res = await api.get('/watchlist');
-      setWatchlist(res.data);
+      const seen = new Set();
+      const unique = [];
+      for (const item of res.data || []) {
+        const key = normalizeTicker(item.ticker);
+        if (key && !seen.has(key)) {
+          seen.add(key);
+          unique.push(item);
+        }
+      }
+      setWatchlist(unique);
     } catch (err) {
       console.error('Failed to load watchlist:', err);
     }
   };
 
-  const handleSearchStocks = async (val) => {
+  const handleSearchStocks = (val) => {
     setSearchQuery(val);
-    if (!val.trim()) {
+    const trimmed = val.trim();
+
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    if (searchAbortRef.current) searchAbortRef.current.abort();
+
+    if (!trimmed) {
+      latestSearchReqIdRef.current += 1;
       setSearchResults([]);
+      setSearchingStocks(false);
       return;
     }
-    try {
-      const res = await api.get(`/watchlist/search?q=${encodeURIComponent(val)}&market=${preferences.preferred_market}`);
-      setSearchResults(res.data);
-    } catch (err) {
-      console.error('Stock search failed:', err);
-    }
+
+    const reqId = ++latestSearchReqIdRef.current;
+    const controller = new AbortController();
+    searchAbortRef.current = controller;
+    setSearchResults([]);
+    setSearchingStocks(true);
+
+    searchDebounceRef.current = setTimeout(async () => {
+      try {
+        const res = await api.get('/watchlist/search', {
+          params: { q: trimmed, market: preferences.preferred_market },
+          signal: controller.signal
+        });
+        if (reqId !== latestSearchReqIdRef.current) return;
+        setSearchResults(res.data || []);
+      } catch (err) {
+        if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+          console.error('Stock search failed:', err);
+          if (reqId === latestSearchReqIdRef.current) setSearchResults([]);
+        }
+      } finally {
+        if (reqId === latestSearchReqIdRef.current) {
+          setSearchingStocks(false);
+        }
+      }
+    }, 150);
   };
 
   const handleAddToWatchlist = async (stock) => {
     setWatchlistError('');
+    const norm = normalizeTicker(stock?.ticker);
+    if (!norm) return;
+
+    if (isStockInWatchlist(norm)) {
+      const msg = `${norm} is already present in your watchlist.`;
+      setWatchlistError(msg);
+      showNotification(msg, 'error');
+      return;
+    }
+
+    if (addingWatchlistRef.current.has(norm)) return;
+    addingWatchlistRef.current.add(norm);
+
     try {
       await api.post('/watchlist', {
-        ticker: stock.ticker,
+        ticker: norm,
         company_name: stock.name || stock.company_name,
         market: stock.market
       });
       setSearchQuery('');
       setSearchResults([]);
       await loadWatchlist();
-      showNotification(`${stock.ticker} added to your personal watchlist!`, 'success');
+      showNotification(`${norm} added to your personal watchlist!`, 'success');
     } catch (err) {
       const msg = err.response?.data?.detail || 'Failed to add stock.';
       setWatchlistError(msg);
       showNotification(msg, 'error');
+    } finally {
+      addingWatchlistRef.current.delete(norm);
     }
   };
 
@@ -301,21 +388,6 @@ export default function DashboardPage() {
     setCompanySuggestions([]);
     setShowSuggestions(false);
     setLoadingSuggestions(false);
-
-    preloadExchangeCompanies(newMarket);
-  };
-
-  const isMatchingCompany = (comp, q) => {
-    if (!q) return true;
-    const cleanQ = q.trim().toLowerCase();
-    const t = (comp.ticker || '').toLowerCase();
-    const n = (comp.name || '').toLowerCase();
-    if (t.startsWith(cleanQ) || n.startsWith(cleanQ)) return true;
-    if (cleanQ.length >= 3) {
-      const words = n.replace(/[,.()\-]/g, ' ').split(/\s+/).filter(w => !['inc', 'ltd', 'limited', 'corporation', 'corp', 'company'].includes(w));
-      return words.some(w => w.startsWith(cleanQ));
-    }
-    return false;
   };
 
   const handleCompanyInputChange = (e) => {
@@ -335,29 +407,18 @@ export default function DashboardPage() {
       abortControllerRef.current.abort();
     }
 
-    // Clear outdated suggestions when a new search begins
+    // Clear outdated suggestions immediately when a new search begins
     setCompanySuggestions([]);
 
     if (!query) {
+      latestRequestIdRef.current += 1;
       setShowSuggestions(false);
       setLoadingSuggestions(false);
       return;
     }
 
     setShowSuggestions(true);
-
-    // Ensure suggestions update immediately from cached preloaded exchange data
-    const cached = marketCompaniesCacheRef.current[directMarket];
-    if (cached && cached.length > 0) {
-      const immediateMatches = cached.filter(comp =>
-        comp.market.toUpperCase() === directMarket.toUpperCase() &&
-        isMatchingCompany(comp, query)
-      );
-      setCompanySuggestions(immediateMatches);
-      setLoadingSuggestions(false);
-    } else {
-      setLoadingSuggestions(true);
-    }
+    setLoadingSuggestions(true);
 
     // Prevent stale or asynchronous API responses from overwriting newer search results
     const reqId = ++latestRequestIdRef.current;
@@ -379,23 +440,19 @@ export default function DashboardPage() {
           return;
         }
 
-        // Apply strict exchange-specific prefix and symbol matching
-        const strictMatches = (res.data || []).filter(comp =>
-          comp.market.toUpperCase() === directMarket.toUpperCase() &&
-          isMatchingCompany(comp, query)
-        );
-
-        setCompanySuggestions(strictMatches);
+        // Display exact matching results returned by the backend API
+        setCompanySuggestions(res.data || []);
       } catch (err) {
         if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
           console.error('Failed to fetch company suggestions:', err);
+          if (reqId === latestRequestIdRef.current) setCompanySuggestions([]);
         }
       } finally {
         if (reqId === latestRequestIdRef.current) {
           setLoadingSuggestions(false);
         }
       }
-    }, 100);
+    }, 150);
   };
 
   const handleSelectCompany = (comp) => {
@@ -506,7 +563,7 @@ export default function DashboardPage() {
       </div>
 
       {/* View Switcher Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
         <button
           onClick={() => setActiveTab('overview')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
@@ -541,6 +598,61 @@ export default function DashboardPage() {
           <span>Fundamental Analysis Agent</span>
         </button>
         <button
+          onClick={() => setActiveTab('technical')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
+            activeTab === 'technical'
+              ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30'
+              : 'bg-slate-900/80 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800'
+          }`}
+        >
+          <Activity size={14} />
+          <span>Technical Analysis Agent</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('news-sentiment')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
+            activeTab === 'news-sentiment'
+              ? 'bg-teal-600 text-white shadow-lg shadow-teal-600/30'
+              : 'bg-slate-900/80 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800'
+          }`}
+        >
+          <Newspaper size={14} />
+          <span>News & Sentiment Agent</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('risk-reliability')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
+            activeTab === 'risk-reliability'
+              ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30'
+              : 'bg-slate-900/80 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800'
+          }`}
+        >
+          <ShieldAlert size={14} />
+          <span>Risk & Reliability Agent</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('supervisor')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
+            activeTab === 'supervisor'
+              ? 'bg-violet-600 text-white shadow-lg shadow-violet-600/30'
+              : 'bg-slate-900/80 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800'
+          }`}
+        >
+          <Workflow size={14} />
+          <span>Supervisor Orchestrator (LangGraph)</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('unified-report')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
+            activeTab === 'unified-report'
+              ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
+              : 'bg-slate-900/80 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800'
+          }`}
+        >
+          <FileText size={14} />
+          <span>AI Research Report</span>
+        </button>
+        <button
           onClick={() => setActiveTab('history')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
             activeTab === 'history'
@@ -563,6 +675,30 @@ export default function DashboardPage() {
           <span>Dedicated Watchlist ({watchlist.length})</span>
         </button>
       </div>
+
+      {/* VIEW: Dashboard Overview Command Hub */}
+      {activeTab === 'overview' && (
+        <DashboardOverviewHub
+          summary={dashboardSummary}
+          hubData={hubData}
+          loadingHub={loadingHub}
+          onSelectStockPair={handleSelectStockPair}
+          onNavigateTab={(tab) => setActiveTab(tab)}
+          onRefreshSummary={loadDashboardSummary}
+          watchlist={watchlist}
+          tasks={tasks}
+        />
+      )}
+
+      {/* VIEW: Unified Research History Archive */}
+      {activeTab === 'history' && (
+        <UnifiedResearchHistoryArchive
+          summary={dashboardSummary}
+          onNavigateTab={(tab) => setActiveTab(tab)}
+          onRefreshSummary={loadDashboardSummary}
+          onSelectStockPair={handleSelectStockPair}
+        />
+      )}
 
       {/* VIEW 1 & 2: Main Grid or Full History View */}
       {(activeTab === 'overview' || activeTab === 'history') && (
@@ -656,47 +792,62 @@ export default function DashboardPage() {
                   <Search size={16} className="absolute left-3 top-2.5 text-slate-500" />
 
                   {/* Autocomplete Dropdown */}
-                  {searchResults.length > 0 && (
+                  {searchQuery.trim().length > 0 && (
                     <div className="absolute z-20 w-full mt-1.5 bg-slate-900 border border-slate-700 rounded-xl max-h-64 overflow-y-auto shadow-2xl divide-y divide-slate-800">
-                      {searchResults.map((s) => (
-                        <div
-                          key={`${s.market}-${s.ticker}`}
-                          className="px-3 py-2 hover:bg-slate-850 flex items-center justify-between gap-2 transition"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-white font-semibold text-xs">{s.ticker}</span>
-                              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-blue-950 text-blue-300 border border-blue-900">
-                                {s.market}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-slate-400 truncate">{s.name}</p>
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => handleAddToWatchlist(s)}
-                              className="px-2 py-1 text-[11px] font-medium bg-slate-800 hover:bg-emerald-950 text-slate-300 hover:text-emerald-400 border border-slate-700 hover:border-emerald-800 rounded transition"
-                              title="Save to Watchlist"
-                            >
-                              + Watchlist
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                handleLaunchResearch(s.ticker, s.name, s.market);
-                                setSearchQuery('');
-                                setSearchResults([]);
-                              }}
-                              className="px-2 py-1 text-[11px] font-medium bg-blue-950 hover:bg-blue-900 text-blue-300 border border-blue-800 rounded flex items-center gap-1 transition"
-                              title="Run Research Now"
-                            >
-                              <PlayCircle size={12} />
-                              <span>Research</span>
-                            </button>
-                          </div>
+                      {searchingStocks ? (
+                        <div className="p-3 text-center text-xs text-slate-400">
+                          Searching {preferences.preferred_market}...
                         </div>
-                      ))}
+                      ) : searchResults.length === 0 ? (
+                        <div className="p-3 text-center text-xs text-slate-400">
+                          No matching companies found.
+                        </div>
+                      ) : (
+                        searchResults.map((s) => (
+                          <div
+                            key={`${s.market}-${s.ticker}`}
+                            className="px-3 py-2 hover:bg-slate-850 flex items-center justify-between gap-2 transition"
+                          >
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-white font-semibold text-xs">{s.ticker}</span>
+                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-blue-950 text-blue-300 border border-blue-900">
+                                  {s.market}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-400 truncate">{s.name}</p>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                disabled={isStockInWatchlist(s.ticker)}
+                                onClick={() => handleAddToWatchlist(s)}
+                                className={`px-2 py-1 text-[11px] font-medium border rounded transition ${
+                                  isStockInWatchlist(s.ticker)
+                                    ? 'bg-slate-800/60 text-slate-500 border-slate-700 cursor-not-allowed'
+                                    : 'bg-slate-800 hover:bg-emerald-950 text-slate-300 hover:text-emerald-400 border-slate-700 hover:border-emerald-800'
+                                }`}
+                                title={isStockInWatchlist(s.ticker) ? 'Already in Watchlist' : 'Save to Watchlist'}
+                              >
+                                {isStockInWatchlist(s.ticker) ? 'In Watchlist' : '+ Watchlist'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleLaunchResearch(s.ticker, s.name, s.market);
+                                  setSearchQuery('');
+                                  setSearchResults([]);
+                                }}
+                                className="px-2 py-1 text-[11px] font-medium bg-blue-950 hover:bg-blue-900 text-blue-300 border border-blue-800 rounded flex items-center gap-1 transition"
+                                title="Run Research Now"
+                              >
+                                <PlayCircle size={12} />
+                                <span>Research</span>
+                              </button>
+                            </div>
+                          </div>
+                        ))
+                      )}
                     </div>
                   )}
                 </div>
@@ -849,7 +1000,7 @@ export default function DashboardPage() {
                           </div>
                         ) : companySuggestions.length === 0 ? (
                           <div className="p-3 text-center text-xs text-slate-400">
-                            No results found.
+                            No matching companies found.
                           </div>
                         ) : (
                           companySuggestions.map((s) => (
@@ -997,6 +1148,46 @@ export default function DashboardPage() {
         />
       )}
 
+      {/* VIEW: Technical Analysis Agent */}
+      {activeTab === 'technical' && (
+        <TechnicalAnalysisTab
+          onAddToWatchlist={handleAddToWatchlist}
+          watchlist={watchlist}
+        />
+      )}
+
+      {/* VIEW: News & Sentiment Analysis Agent */}
+      {activeTab === 'news-sentiment' && (
+        <NewsSentimentTab
+          onAddToWatchlist={handleAddToWatchlist}
+          watchlist={watchlist}
+        />
+      )}
+
+      {/* VIEW: Risk & Reliability Agent */}
+      {activeTab === 'risk-reliability' && (
+        <RiskReliabilityTab
+          onAddToWatchlist={handleAddToWatchlist}
+          watchlist={watchlist}
+        />
+      )}
+
+      {/* VIEW: Module 7 Supervisor Agent */}
+      {activeTab === 'supervisor' && (
+        <SupervisorOrchestrationTab
+          onAddToWatchlist={handleAddToWatchlist}
+          watchlist={watchlist}
+        />
+      )}
+
+      {/* VIEW: Module 8 AI-Powered Research Report Studio */}
+      {activeTab === 'unified-report' && (
+        <UnifiedReportTab
+          onAddToWatchlist={handleAddToWatchlist}
+          watchlist={watchlist}
+        />
+      )}
+
       {/* VIEW 4: Dedicated Watchlist View */}
       {activeTab === 'watchlist' && (
         <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-6 shadow-xl space-y-6">
@@ -1027,9 +1218,13 @@ export default function DashboardPage() {
 
               {searchQuery.trim().length > 0 && (
                 <div className="absolute z-30 w-full mt-1.5 bg-slate-900 border border-slate-700 rounded-xl max-h-64 overflow-y-auto shadow-2xl divide-y divide-slate-800">
-                  {searchResults.length === 0 ? (
+                  {searchingStocks ? (
                     <div className="p-3 text-center text-xs text-slate-400">
-                      No results found.
+                      Searching {preferences.preferred_market}...
+                    </div>
+                  ) : searchResults.length === 0 ? (
+                    <div className="p-3 text-center text-xs text-slate-400">
+                      No matching companies found.
                     </div>
                   ) : (
                     searchResults.map((s) => (
@@ -1048,10 +1243,15 @@ export default function DashboardPage() {
                         </div>
                         <button
                           type="button"
+                          disabled={isStockInWatchlist(s.ticker)}
                           onClick={() => handleAddToWatchlist(s)}
-                          className="px-2 py-1 text-[11px] font-medium bg-slate-800 hover:bg-emerald-950 text-slate-300 hover:text-emerald-400 border border-slate-700 hover:border-emerald-800 rounded transition"
+                          className={`px-2 py-1 text-[11px] font-medium border rounded transition ${
+                            isStockInWatchlist(s.ticker)
+                              ? 'bg-slate-800/60 text-slate-500 border-slate-700 cursor-not-allowed'
+                              : 'bg-slate-800 hover:bg-emerald-950 text-slate-300 hover:text-emerald-400 border-slate-700 hover:border-emerald-800'
+                          }`}
                         >
-                          + Watchlist
+                          {isStockInWatchlist(s.ticker) ? 'In Watchlist' : '+ Watchlist'}
                         </button>
                       </div>
                     ))
@@ -1263,6 +1463,23 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+
+      {/* Global Persistent Disclaimer Footer across all modules */}
+      <div
+        role="alert"
+        className="mt-8 p-4 rounded-2xl bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 flex items-start gap-3 shadow-lg"
+      >
+        <AlertTriangle size={16} className="shrink-0 text-amber-400 mt-0.5" />
+        <div>
+          <strong className="uppercase tracking-wider text-amber-300 text-[11px] block mb-0.5">
+            Important Disclaimer — AI Research & Historical Predictions
+          </strong>
+          <span>
+            This is not guaranteed data; it is AI-generated analysis based on past market data and historical predictions.
+            Treat all metrics, forecasts, scenarios, and research reports for informational purposes only, not financial advice.
+          </span>
+        </div>
+      </div>
 
       {/* Toast Notification Banner */}
       {notification.message && (

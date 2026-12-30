@@ -155,13 +155,18 @@ def test_fundamental_analysis_api_lifecycle(client, auth_headers):
     assert data["market"] == "NASDAQ"
     assert "health_score" in data
 
-    # 2. Retrieve Analysis History
+    # 2. Re-running same company (AAPL on NASDAQ) updates rather than duplicating
+    rerun_resp = client.post("/api/fundamental/analyze", json=analyze_payload, headers=auth_headers)
+    assert rerun_resp.status_code == 201
+    assert rerun_resp.json()["analysis_id"] == analysis_id
+
+    # 3. Retrieve Analysis History (strictly 1 entry for AAPL on NASDAQ)
     hist_resp = client.get("/api/fundamental/history", headers=auth_headers)
     assert hist_resp.status_code == 200
     history_items = hist_resp.json()
-    assert len(history_items) >= 1
-    found = any(item["analysis_id"] == analysis_id for item in history_items)
-    assert found is True
+    aapl_items = [item for item in history_items if item["ticker"] == "AAPL" and item["market"] == "NASDAQ"]
+    assert len(aapl_items) == 1
+    assert aapl_items[0]["analysis_id"] == analysis_id
 
     # 3. Retrieve Analysis by ID
     detail_resp = client.get(f"/api/fundamental/{analysis_id}", headers=auth_headers)

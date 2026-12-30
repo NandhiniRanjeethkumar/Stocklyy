@@ -84,8 +84,8 @@ def login(login_in: UserLoginRequest, response: Response, db: Session = Depends(
         key=settings.SESSION_COOKIE_NAME,
         value=session_token,
         httponly=True,
-        samesite="lax",
-        secure=settings.SESSION_COOKIE_SECURE,
+        samesite=settings.effective_cookie_samesite,
+        secure=settings.effective_cookie_secure,
         path="/"
     )
 
@@ -186,8 +186,8 @@ def continue_with_google(google_in: GoogleAuthRequest, response: Response, db: S
         key=settings.SESSION_COOKIE_NAME,
         value=session_token,
         httponly=True,
-        samesite="lax",
-        secure=settings.SESSION_COOKIE_SECURE,
+        samesite=settings.effective_cookie_samesite,
+        secure=settings.effective_cookie_secure,
         path="/"
     )
 
@@ -218,7 +218,8 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
         key=settings.SESSION_COOKIE_NAME,
         path="/",
         httponly=True,
-        samesite="lax"
+        samesite=settings.effective_cookie_samesite,
+        secure=settings.effective_cookie_secure,
     )
     return {"status": "ok", "message": "Session invalidated successfully."}
 

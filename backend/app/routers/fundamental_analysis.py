@@ -57,33 +57,61 @@ def perform_fundamental_analysis(
     health = analysis_data.get("health_score", {})
     score = health.get("score", 50.0)
     verdict = health.get("verdict", "Moderate Financial Performance")
+    now_utc = datetime.now(timezone.utc)
 
-    db_entry = FundamentalAnalysis(
-        user_id=current_user.user_id,
-        ticker=analysis_data["ticker"],
-        company_name=analysis_data["company_name"],
-        market=analysis_data["market"],
-        currency=analysis_data["currency"],
-        reporting_period=analysis_data["reporting_period"],
-        data_source=analysis_data["data_source"],
-        retrieved_at=datetime.now(timezone.utc),
-        overall_score=score,
-        overall_verdict=verdict,
-        metrics=json.dumps({
-            "revenue_earnings_analysis": analysis_data["revenue_earnings_analysis"],
-            "profitability_analysis": analysis_data["profitability_analysis"],
-            "debt_stability_analysis": analysis_data["debt_stability_analysis"],
-            "valuation_analysis": analysis_data["valuation_analysis"],
-        }),
-        historical_trends=json.dumps(analysis_data["historical_trends"]),
-        peer_comparison=json.dumps(analysis_data["peer_comparison"]),
-        risk_observations=json.dumps(analysis_data["debt_stability_analysis"]["financial_risks"]),
-        missing_data_audit=json.dumps(analysis_data["missing_data_audit"]),
-        executive_summary=analysis_data["executive_summary"],
-        created_at=datetime.now(timezone.utc)
-    )
+    # Upsert: update existing report for (user, ticker, market) and remove any duplicate rows
+    existing_rows = db.query(FundamentalAnalysis).filter(
+        FundamentalAnalysis.user_id == current_user.user_id,
+        FundamentalAnalysis.ticker == analysis_data["ticker"],
+        FundamentalAnalysis.market == analysis_data["market"]
+    ).order_by(FundamentalAnalysis.retrieved_at.desc()).all()
 
-    db.add(db_entry)
+    metrics_json = json.dumps({
+        "revenue_earnings_analysis": analysis_data["revenue_earnings_analysis"],
+        "profitability_analysis": analysis_data["profitability_analysis"],
+        "debt_stability_analysis": analysis_data["debt_stability_analysis"],
+        "valuation_analysis": analysis_data["valuation_analysis"],
+    })
+
+    if existing_rows:
+        db_entry = existing_rows[0]
+        for dup in existing_rows[1:]:
+            db.delete(dup)
+        db_entry.company_name = analysis_data["company_name"]
+        db_entry.currency = analysis_data["currency"]
+        db_entry.reporting_period = analysis_data["reporting_period"]
+        db_entry.data_source = analysis_data["data_source"]
+        db_entry.retrieved_at = now_utc
+        db_entry.overall_score = score
+        db_entry.overall_verdict = verdict
+        db_entry.metrics = metrics_json
+        db_entry.historical_trends = json.dumps(analysis_data["historical_trends"])
+        db_entry.peer_comparison = json.dumps(analysis_data["peer_comparison"])
+        db_entry.risk_observations = json.dumps(analysis_data["debt_stability_analysis"]["financial_risks"])
+        db_entry.missing_data_audit = json.dumps(analysis_data["missing_data_audit"])
+        db_entry.executive_summary = analysis_data["executive_summary"]
+    else:
+        db_entry = FundamentalAnalysis(
+            user_id=current_user.user_id,
+            ticker=analysis_data["ticker"],
+            company_name=analysis_data["company_name"],
+            market=analysis_data["market"],
+            currency=analysis_data["currency"],
+            reporting_period=analysis_data["reporting_period"],
+            data_source=analysis_data["data_source"],
+            retrieved_at=now_utc,
+            overall_score=score,
+            overall_verdict=verdict,
+            metrics=metrics_json,
+            historical_trends=json.dumps(analysis_data["historical_trends"]),
+            peer_comparison=json.dumps(analysis_data["peer_comparison"]),
+            risk_observations=json.dumps(analysis_data["debt_stability_analysis"]["financial_risks"]),
+            missing_data_audit=json.dumps(analysis_data["missing_data_audit"]),
+            executive_summary=analysis_data["executive_summary"],
+            created_at=now_utc
+        )
+        db.add(db_entry)
+
     db.commit()
     db.refresh(db_entry)
 
@@ -97,11 +125,19 @@ def get_fundamental_analysis_history(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Retrieves all past fundamental analyses run by the authenticated user."""
+    """Retrieves latest unique fundamental analyses per (ticker, market) for the authenticated user."""
     records = db.query(FundamentalAnalysis).filter(
         FundamentalAnalysis.user_id == current_user.user_id
     ).order_by(FundamentalAnalysis.retrieved_at.desc()).all()
-    return records
+
+    seen = set()
+    unique_records = []
+    for r in records:
+        key = (r.ticker.strip().upper(), r.market.strip().upper())
+        if key not in seen:
+            seen.add(key)
+            unique_records.append(r)
+    return unique_records
 
 @router.get("/{analysis_id}")
 def get_fundamental_analysis_detail(

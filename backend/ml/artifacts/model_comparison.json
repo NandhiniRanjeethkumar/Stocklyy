@@ -1,0 +1,172 @@
+{
+  "trained_at_utc": "2026-12-02T18:10:51.787783+00:00",
+  "preprocessing": {
+    "normalization": "StandardScaler (fit strictly on chronological Train split)",
+    "split_strategy": "Chronological 75% Train / 10% Validation / 15% Test per ticker",
+    "sequence_length": 20,
+    "feature_count": 15,
+    "features": [
+      "ret_1d",
+      "ret_3d",
+      "ret_5d",
+      "ret_10d",
+      "ret_20d",
+      "dist_sma20",
+      "dist_sma50",
+      "dist_sma200",
+      "ema_spread_pct",
+      "rsi_norm",
+      "macd_pct",
+      "macd_hist_pct",
+      "volatility_20d",
+      "hl_range_pct",
+      "vol_ratio"
+    ],
+    "train_rows": 19722,
+    "val_rows": 2640,
+    "test_rows": 3952,
+    "stocks_included": 22
+  },
+  "dataset": {
+    "source": "Yahoo Finance (yfinance API)",
+    "period": "5y",
+    "collected_at_utc": "2026-12-02T18:00:03.087798+00:00",
+    "total_rows": 27414,
+    "stock_count": 22,
+    "stocks": [
+      "TCS (NSE)",
+      "INFY (NSE)",
+      "RELIANCE (NSE)",
+      "HDFCBANK (NSE)",
+      "ICICIBANK (NSE)",
+      "WIPRO (NSE)",
+      "SBIN (NSE)",
+      "ITC (NSE)",
+      "BHARTIARTL (BSE)",
+      "MARUTI (BSE)",
+      "AAPL (NASDAQ)",
+      "MSFT (NASDAQ)",
+      "GOOGL (NASDAQ)",
+      "AMZN (NASDAQ)",
+      "NVDA (NASDAQ)",
+      "META (NASDAQ)",
+      "COST (NASDAQ)",
+      "ADBE (NASDAQ)",
+      "JPM (NYSE)",
+      "V (NYSE)",
+      "JNJ (NYSE)",
+      "WMT (NYSE)"
+    ],
+    "failed": [
+      "LT.BSE",
+      "SUNPHARMA.BSE"
+    ],
+    "date_min": "2021-12-02",
+    "date_max": "2026-12-02",
+    "exchanges": [
+      "BSE",
+      "NASDAQ",
+      "NSE",
+      "NYSE"
+    ],
+    "csv_path": "C:\\Users\\Sahithi Redrouthu\\OneDrive\\Documents\\infosys_spring_board\\backend\\ml\\data\\stock_technical_dataset.csv"
+  },
+  "selected_keras_model": {
+    "model_name": "Keras GRU Sequence Model",
+    "artifact_path": "backend/ml/artifacts/bestmodel.keras",
+    "input_type": "20-Day Temporal Sequence",
+    "price_accuracy_pct": 98.62,
+    "exceeds_80_pct_threshold": true
+  },
+  "selected_sklearn_model": {
+    "model_name": "Ridge Regression (L2)",
+    "artifact_path": "backend/ml/artifacts/best_sklearn_model.joblib",
+    "price_accuracy_pct": 98.61
+  },
+  "overall_best_model": {
+    "model_name": "Keras GRU Sequence Model",
+    "framework": "TensorFlow / Keras",
+    "input_type": "20-Day Temporal Sequence",
+    "test_samples": 3534,
+    "price_accuracy_pct": 98.62,
+    "mape_pct": 1.38,
+    "r2_price": 0.9997,
+    "mae_return_pct": 1.378,
+    "rmse_return_pct": 1.942,
+    "directional_accuracy_pct": 49.86
+  },
+  "models_compared": [
+    {
+      "model_name": "Keras GRU Sequence Model",
+      "framework": "TensorFlow / Keras",
+      "input_type": "20-Day Temporal Sequence",
+      "test_samples": 3534,
+      "price_accuracy_pct": 98.62,
+      "mape_pct": 1.38,
+      "r2_price": 0.9997,
+      "mae_return_pct": 1.378,
+      "rmse_return_pct": 1.942,
+      "directional_accuracy_pct": 49.86
+    },
+    {
+      "model_name": "Ridge Regression (L2)",
+      "framework": "scikit-learn",
+      "input_type": "Tabular Normalized Indicators",
+      "test_samples": 3952,
+      "price_accuracy_pct": 98.61,
+      "mape_pct": 1.39,
+      "r2_price": 0.9996,
+      "mae_return_pct": 1.384,
+      "rmse_return_pct": 1.942,
+      "directional_accuracy_pct": 51.44
+    },
+    {
+      "model_name": "HistGradientBoosting Regressor",
+      "framework": "scikit-learn",
+      "input_type": "Tabular Normalized Indicators",
+      "test_samples": 3952,
+      "price_accuracy_pct": 98.61,
+      "mape_pct": 1.39,
+      "r2_price": 0.9996,
+      "mae_return_pct": 1.387,
+      "rmse_return_pct": 1.947,
+      "directional_accuracy_pct": 49.82
+    },
+    {
+      "model_name": "Random Forest Regressor",
+      "framework": "scikit-learn",
+      "input_type": "Tabular Normalized Indicators",
+      "test_samples": 3952,
+      "price_accuracy_pct": 98.61,
+      "mape_pct": 1.39,
+      "r2_price": 0.9996,
+      "mae_return_pct": 1.392,
+      "rmse_return_pct": 1.951,
+      "directional_accuracy_pct": 50.08
+    },
+    {
+      "model_name": "Keras LSTM Sequence Model",
+      "framework": "TensorFlow / Keras",
+      "input_type": "20-Day Temporal Sequence",
+      "test_samples": 3534,
+      "price_accuracy_pct": 98.61,
+      "mape_pct": 1.39,
+      "r2_price": 0.9997,
+      "mae_return_pct": 1.391,
+      "rmse_return_pct": 1.955,
+      "directional_accuracy_pct": 50.2
+    },
+    {
+      "model_name": "Keras Dense MLP",
+      "framework": "TensorFlow / Keras",
+      "input_type": "Tabular Normalized Indicators",
+      "test_samples": 3952,
+      "price_accuracy_pct": 98.58,
+      "mape_pct": 1.42,
+      "r2_price": 0.9996,
+      "mae_return_pct": 1.413,
+      "rmse_return_pct": 1.981,
+      "directional_accuracy_pct": 50.56
+    }
+  ]
+}

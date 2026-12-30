@@ -1,0 +1,16 @@
+backend/venv/
+venv/
+frontend/node_modules/
+node_modules/
+frontend/dist/
+__pycache__/
+**/__pycache__/
+*.db
+*.sqlite
+*.sqlite3
+.env
+backend/.env
+frontend/.env
+.pytest_cache/
+ml_models/
+*.log

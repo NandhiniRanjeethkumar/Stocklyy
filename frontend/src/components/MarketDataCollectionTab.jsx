@@ -41,6 +41,8 @@ export default function MarketDataCollectionTab({ onAddToWatchlist, watchlist = 
   const [showSuggestions, setShowSuggestions] = useState(false);
   const autocompleteRef = useRef(null);
   const debounceTimerRef = useRef(null);
+  const abortControllerRef = useRef(null);
+  const latestRequestIdRef = useRef(0);
 
   // Date and Interval State
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
@@ -91,23 +93,48 @@ export default function MarketDataCollectionTab({ onAddToWatchlist, watchlist = 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Fetch Autocomplete Suggestions with Debouncing
+  // Fetch Autocomplete Suggestions with Debouncing & Stale-Response Protection
   useEffect(() => {
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    if (abortControllerRef.current) abortControllerRef.current.abort();
+
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      latestRequestIdRef.current += 1;
+      setSuggestions([]);
+      setLoadingSuggestions(false);
+      return;
+    }
+
+    const reqId = ++latestRequestIdRef.current;
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    setLoadingSuggestions(true);
 
     debounceTimerRef.current = setTimeout(async () => {
       try {
-        setLoadingSuggestions(true);
-        const res = await api.get(`/market-data/search?market=${selectedExchange}&q=${encodeURIComponent(searchQuery)}`);
+        const res = await api.get(
+          `/market-data/search?market=${selectedExchange}&q=${encodeURIComponent(trimmed)}`,
+          { signal: controller.signal }
+        );
+        if (reqId !== latestRequestIdRef.current) return;
         setSuggestions(res.data || []);
       } catch (err) {
-        console.error('Failed to query company search suggestions:', err);
+        if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+          console.error('Failed to query company search suggestions:', err);
+          if (reqId === latestRequestIdRef.current) setSuggestions([]);
+        }
       } finally {
-        setLoadingSuggestions(false);
+        if (reqId === latestRequestIdRef.current) {
+          setLoadingSuggestions(false);
+        }
       }
-    }, 200);
+    }, 150);
 
-    return () => clearTimeout(debounceTimerRef.current);
+    return () => {
+      clearTimeout(debounceTimerRef.current);
+      controller.abort();
+    };
   }, [searchQuery, selectedExchange]);
 
   // Load Past Collections History from DB
@@ -140,19 +167,17 @@ export default function MarketDataCollectionTab({ onAddToWatchlist, watchlist = 
     setEndDate(end.toISOString().split('T')[0]);
   };
 
-  // Switch Exchange & reset search query
+  // Switch Exchange & clear previously selected company and stale suggestions
   const handleSelectExchange = (exch) => {
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    if (abortControllerRef.current) abortControllerRef.current.abort();
+    latestRequestIdRef.current += 1;
     setSelectedExchange(exch);
     setSearchQuery('');
+    setSelectedCompany(null);
+    setSuggestions([]);
     setShowSuggestions(false);
-    // Set default company for that exchange
-    const defaultSecurities = {
-      NSE: { ticker: 'INFY', name: 'Infosys Limited', market: 'NSE', country: 'India' },
-      BSE: { ticker: 'TCS', name: 'Tata Consultancy Services Ltd', market: 'BSE', country: 'India' },
-      NASDAQ: { ticker: 'AAPL', name: 'Apple Inc.', market: 'NASDAQ', country: 'United States' },
-      NYSE: { ticker: 'JNJ', name: 'Johnson & Johnson', market: 'NYSE', country: 'United States' }
-    };
-    setSelectedCompany(defaultSecurities[exch] || { ticker: 'AAPL', name: 'Apple Inc.', market: exch, country: 'United States' });
+    setLoadingSuggestions(false);
   };
 
   // Perform Market Data Collection
@@ -401,9 +426,12 @@ export default function MarketDataCollectionTab({ onAddToWatchlist, watchlist = 
                   const val = e.target.value;
                   setSearchQuery(val);
                   setSelectedCompany(null);
-                  setShowSuggestions(true);
+                  setSuggestions([]);
+                  setShowSuggestions(val.trim().length > 0);
                 }}
-                onFocus={() => setShowSuggestions(true)}
+                onFocus={() => {
+                  if (searchQuery.trim().length > 0) setShowSuggestions(true);
+                }}
                 placeholder={`Search ${selectedExchange} by company name or ticker (e.g. ${selectedExchange === 'NSE' ? 'INFY, RELIANCE' : 'AAPL, MSFT'})...`}
                 className="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
               />
@@ -415,9 +443,13 @@ export default function MarketDataCollectionTab({ onAddToWatchlist, watchlist = 
             </div>
 
             {/* Suggestions Dropdown */}
-            {showSuggestions && (
+            {showSuggestions && searchQuery.trim().length > 0 && (
               <div className="absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 max-h-64 overflow-y-auto divide-y divide-slate-800/80">
-                {suggestions.length > 0 ? (
+                {loadingSuggestions ? (
+                  <div className="p-4 text-center text-xs text-slate-400">
+                    Searching {selectedExchange}...
+                  </div>
+                ) : suggestions.length > 0 ? (
                   suggestions.map((c, i) => (
                     <button
                       key={i}
@@ -445,7 +477,7 @@ export default function MarketDataCollectionTab({ onAddToWatchlist, watchlist = 
                   ))
                 ) : (
                   <div className="p-4 text-center text-xs text-slate-400">
-                    No results found.
+                    No matching companies found.
                   </div>
                 )}
               </div>
@@ -580,7 +612,10 @@ export default function MarketDataCollectionTab({ onAddToWatchlist, watchlist = 
               </div>
 
               {/* Add to Watchlist */}
-              {onAddToWatchlist && (
+              {onAddToWatchlist && (() => {
+                const norm = (t) => (t || '').trim().toUpperCase().replace(/\.(NS|BO)$/, '');
+                const alreadySaved = watchlist.some(w => norm(w.ticker) === norm(collectionResult.ticker));
+                return (
                 <button
                   type="button"
                   onClick={() => onAddToWatchlist({
@@ -588,17 +623,18 @@ export default function MarketDataCollectionTab({ onAddToWatchlist, watchlist = 
                     name: collectionResult.company_name,
                     market: collectionResult.market
                   })}
-                  disabled={watchlist.some(w => w.ticker === collectionResult.ticker)}
+                  disabled={alreadySaved}
                   className={`px-3 py-1.5 text-xs rounded-lg font-semibold flex items-center gap-1.5 transition ${
-                    watchlist.some(w => w.ticker === collectionResult.ticker)
+                    alreadySaved
                       ? 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed'
                       : 'bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800'
                   }`}
                 >
-                  <Bookmark size={13} className={watchlist.some(w => w.ticker === collectionResult.ticker) ? 'fill-slate-400' : ''} />
-                  <span>{watchlist.some(w => w.ticker === collectionResult.ticker) ? 'In Watchlist' : '+ Watchlist'}</span>
+                  <Bookmark size={13} className={alreadySaved ? 'fill-slate-400' : ''} />
+                  <span>{alreadySaved ? 'In Watchlist' : '+ Watchlist'}</span>
                 </button>
-              )}
+                );
+              })()}
 
               {/* Export CSV */}
               <button

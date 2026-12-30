@@ -224,41 +224,39 @@ DEFAULT_TICKERS = [
 
 def is_company_match(company: Dict[str, Any], query: str) -> bool:
     """
-    Evaluates whether a company matches the query string according to strict exchange-specific rules:
-    1. Case-insensitive prefix match on registered ticker symbol (e.g., 'TCS' -> TCS, 'INF' -> INFY, 'REL' -> RELIANCE)
-    2. Case-insensitive prefix match on official company name (e.g., 'REL' -> Reliance Industries, 'TAT' -> Tata Motors)
-    3. For queries >= 3 characters, match significant word prefixes in company name (e.g., 'MOTORS' -> Tata Motors)
-    Strictly excludes arbitrary non-prefix internal characters (e.g., 'P' will never match 'Apple' or 'Meta Platforms').
+    Strict, case-insensitive prefix matching on ticker symbol or company name ONLY.
+    - Trims leading/trailing whitespace.
+    - Returns False for empty/whitespace queries (no default/popular suggestions).
+    - Matches ONLY if ticker.startswith(q) or name.startswith(q).
+    - Never matches middle or end substrings/words (e.g., 'MOTORS' will not match 'Tata Motors',
+      'P' will not match 'Apple' or 'Meta Platforms').
     """
-    q = query.strip().lower()
+    q = (query or "").strip().lower()
     if not q:
-        return True
+        return False
 
-    t = (company.get("ticker") or "").lower()
-    n = (company.get("name") or "").lower()
+    t = (company.get("ticker") or "").strip().lower()
+    n = (company.get("name") or "").strip().lower()
 
-    if t.startswith(q) or n.startswith(q):
-        return True
-
-    if len(q) >= 3:
-        words = [w for w in re.split(r'[\s\-&.,()]+', n) if w and w not in ['inc', 'ltd', 'limited', 'corporation', 'corp', 'company']]
-        if any(w.startswith(q) for w in words):
-            return True
-
-    return False
+    return t.startswith(q) or n.startswith(q)
 
 def search_companies_by_market(market: str, query: str = "") -> List[Dict[str, Any]]:
     """
     Dynamically searches and returns companies strictly listed on the specified exchange market.
-    Matches companies based on ticker symbol prefix, company name prefix, or significant word prefixes.
-    Never returns companies belonging to unselected exchange markets.
-    If no matches are found, returns an empty list. Never substitutes or fabricates fake companies.
+    Applies strict, case-insensitive prefix matching on ticker symbol or company name.
+    Returns an empty list for empty queries, unsupported markets, or non-matching queries.
+    Never mixes exchanges and never substitutes or fabricates unrelated companies.
     """
     if not market:
         return []
 
     market_upper = market.strip().upper()
-    q = query.strip().lower()
+    if market_upper not in MARKET_SUFFIX:
+        return []
+
+    q = (query or "").strip()
+    if not q:
+        return []
 
     # Strictly filter candidates belonging ONLY to the selected exchange
     market_stocks = [s for s in DEFAULT_TICKERS if s["market"].upper() == market_upper]

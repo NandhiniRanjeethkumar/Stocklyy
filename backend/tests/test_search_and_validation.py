@@ -136,3 +136,88 @@ def test_fundamental_analysis_validation(client, auth_headers):
     }, headers=auth_headers)
     assert invalid_res.status_code == 400
     assert "not listed on the NSE exchange" in invalid_res.json()["detail"]
+
+
+def test_strict_prefix_only_acceptance_matrix(client):
+    """
+    Tests every acceptance scenario:
+    - T, TCS, INF, P, XYZ123, Meta
+    - Rejects middle/end word matches (e.g., MOTORS, Platforms, Limited)
+    - Empty/whitespace input returns [] (no popular/default suggestions)
+    - Trimming & case-insensitivity ('  tcs  ' == 'TCS')
+    - Cross-exchange isolation across NSE, BSE, NASDAQ, NYSE
+    """
+    # 1. 'T' on NSE -> ONLY companies whose name or ticker starts with 'T'
+    r_t = client.get("/api/market-data/search", params={"market": "NSE", "q": "T"})
+    assert r_t.status_code == 200
+    t_data = r_t.json()
+    assert len(t_data) > 0
+    for c in t_data:
+        assert c["market"] == "NSE"
+        assert c["ticker"].lower().startswith("t") or c["name"].lower().startswith("t")
+
+    # 2. 'Meta' on NASDAQ vs NSE/BSE/NYSE
+    r_meta_nasdaq = client.get("/api/market-data/search", params={"market": "NASDAQ", "q": "Meta"})
+    assert r_meta_nasdaq.status_code == 200
+    assert any(c["ticker"] == "META" and "Meta Platforms" in c["name"] for c in r_meta_nasdaq.json())
+    assert client.get("/api/market-data/search", params={"market": "NSE", "q": "Meta"}).json() == []
+    assert client.get("/api/market-data/search", params={"market": "NYSE", "q": "Meta"}).json() == []
+
+    # 3. Reject middle or end words / substrings
+    assert client.get("/api/market-data/search", params={"market": "NSE", "q": "MOTORS"}).json() == []
+    assert client.get("/api/market-data/search", params={"market": "NSE", "q": "Limited"}).json() == []
+    assert client.get("/api/market-data/search", params={"market": "NASDAQ", "q": "Platforms"}).json() == []
+    assert client.get("/api/watchlist/search", params={"market": "NYSE", "q": "Chase"}).json() == []
+
+    # 4. Empty and whitespace queries must return [] (no default/popular stocks)
+    for endpoint in ["/api/market-data/search", "/api/watchlist/companies", "/api/watchlist/search"]:
+        assert client.get(endpoint, params={"market": "NSE", "q": ""}).json() == []
+        assert client.get(endpoint, params={"market": "NASDAQ", "q": "   "}).json() == []
+
+    # 5. Case-insensitivity and whitespace trimming
+    r_lower_pad = client.get("/api/watchlist/search", params={"market": "NSE", "q": "  tcs  "})
+    r_upper = client.get("/api/watchlist/search", params={"market": "NSE", "q": "TCS"})
+    assert r_lower_pad.status_code == 200
+    assert r_lower_pad.json() == r_upper.json()
+    assert any(c["ticker"] == "TCS" for c in r_upper.json())
+
+    # 6. Partial ticker across exchanges (BSE, NYSE)
+    r_bse_s = client.get("/api/market-data/search", params={"market": "BSE", "q": "sb"})
+    assert any(c["ticker"] == "SBIN" for c in r_bse_s.json())
+    assert all(c["market"] == "BSE" for c in r_bse_s.json())
+
+    r_nyse_j = client.get("/api/market-data/search", params={"market": "NYSE", "q": "jp"})
+    assert any(c["ticker"] == "JPM" for c in r_nyse_j.json())
+    assert all(c["market"] == "NYSE" for c in r_nyse_j.json())
+
+
+def test_watchlist_duplicate_prevention(client, auth_headers):
+    """
+    Verifies duplicate stocks (exact, lowercase/padded, or .NS/.BO suffixed)
+    cannot be added twice to a user's watchlist.
+    """
+    client.delete("/api/watchlist/TCS", headers=auth_headers)
+
+    r1 = client.post(
+        "/api/watchlist",
+        headers=auth_headers,
+        json={"ticker": "TCS", "company_name": "Tata Consultancy Services Ltd", "market": "NSE"},
+    )
+    assert r1.status_code == 201
+    assert r1.json()["ticker"] == "TCS"
+
+    for dup_ticker in ["TCS", " tcs ", "TCS.NS", "tcs.bo"]:
+        dup_resp = client.post(
+            "/api/watchlist",
+            headers=auth_headers,
+            json={"ticker": dup_ticker, "company_name": "Tata Consultancy Services Ltd", "market": "NSE"},
+        )
+        assert dup_resp.status_code == 400, f"Expected 400 for duplicate '{dup_ticker}', got {dup_resp.status_code}"
+        assert "already present" in dup_resp.json()["detail"].lower()
+
+    w_list = client.get("/api/watchlist", headers=auth_headers)
+    assert w_list.status_code == 200
+    tcs_entries = [item for item in w_list.json() if item["ticker"].upper().startswith("TCS")]
+    assert len(tcs_entries) == 1
+
+    client.delete("/api/watchlist/TCS", headers=auth_headers)

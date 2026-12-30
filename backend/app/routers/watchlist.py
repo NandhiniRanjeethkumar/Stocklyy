@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.database import get_db
@@ -16,6 +18,13 @@ from app.services.market_data import (
 router = APIRouter(prefix="/api/watchlist", tags=["Saved Stocks & Watchlists"])
 
 POPULAR_STOCKS = DEFAULT_TICKERS
+
+
+def _normalize_ticker(ticker: str) -> str:
+    clean = (ticker or "").strip().upper()
+    if clean.endswith(".NS") or clean.endswith(".BO"):
+        clean = clean[:-3]
+    return clean
 
 @router.get("/companies")
 def get_exchange_companies(
@@ -39,21 +48,26 @@ def get_live_quote(ticker: str, market: Optional[str] = Query("NASDAQ")):
 
 @router.get("/search")
 def search_stocks(
-    q: str = Query(..., min_length=1),
+    q: str = Query("", description="Company name or ticker prefix query"),
     market: Optional[str] = Query(None),
     strict: bool = Query(False)
 ):
     """
-    Searches for stocks matching ticker symbol or company name prefix.
+    Searches for stocks matching ticker symbol or company name prefix (strictly case-insensitive).
+    Returns [] for empty/whitespace queries.
     When 'market' is specified, strictly isolates suggestions to that exchange only.
     Never mixes other markets, and never fabricates or auto-substitutes fake companies.
     """
+    clean_q = (q or "").strip()
+    if not clean_q:
+        return []
+
     if market:
-        return search_companies_by_market(market, q)
+        return search_companies_by_market(market, clean_q)
 
     matches = []
     for s in POPULAR_STOCKS:
-        if is_company_match(s, q):
+        if is_company_match(s, clean_q):
             matches.append({
                 "ticker": s["ticker"],
                 "name": s["name"],
@@ -71,9 +85,14 @@ def get_user_watchlist(
         SavedStock.user_id == current_user.user_id
     ).order_by(SavedStock.created_at.desc()).all()
 
-    # Enrich saved stocks with dynamic market data quotes
+    # Enrich saved stocks with dynamic market data quotes (deduplicated defensively)
     results = []
+    seen_tickers = set()
     for s in saved:
+        norm_t = _normalize_ticker(s.ticker)
+        if norm_t in seen_tickers:
+            continue
+        seen_tickers.add(norm_t)
         item = WatchlistItemResponse(
             saved_stock_id=s.saved_stock_id,
             ticker=s.ticker,
@@ -98,12 +117,18 @@ def add_to_watchlist(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    ticker_clean = stock_in.ticker.strip().upper()
+    ticker_clean = _normalize_ticker(stock_in.ticker)
+    if not ticker_clean:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Stock ticker cannot be empty."
+        )
 
-    # Prevent duplicate entries for the same user and ticker
+    # Prevent duplicate entries for the same user across case, whitespace, or .NS/.BO suffixes
+    candidate_variants = {ticker_clean, f"{ticker_clean}.NS", f"{ticker_clean}.BO"}
     existing = db.query(SavedStock).filter(
         SavedStock.user_id == current_user.user_id,
-        SavedStock.ticker == ticker_clean
+        func.upper(func.trim(SavedStock.ticker)).in_(candidate_variants)
     ).first()
 
     if existing:
@@ -127,9 +152,16 @@ def add_to_watchlist(
         company_name=company_name or ticker_clean,
         market=market or "NASDAQ"
     )
-    db.add(new_stock)
-    db.commit()
-    db.refresh(new_stock)
+    try:
+        db.add(new_stock)
+        db.commit()
+        db.refresh(new_stock)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"{ticker_clean} is already present in your watchlist."
+        )
     return new_stock
 
 @router.delete("/{stock_identifier}", status_code=status.HTTP_204_NO_CONTENT)
@@ -138,10 +170,12 @@ def remove_from_watchlist(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    identifier_clean = stock_identifier.strip().upper()
+    identifier_clean = _normalize_ticker(stock_identifier)
+    candidate_variants = {identifier_clean, f"{identifier_clean}.NS", f"{identifier_clean}.BO"}
     stock = db.query(SavedStock).filter(
         SavedStock.user_id == current_user.user_id,
-        (SavedStock.saved_stock_id == stock_identifier) | (SavedStock.ticker == identifier_clean)
+        (SavedStock.saved_stock_id == stock_identifier)
+        | func.upper(func.trim(SavedStock.ticker)).in_(candidate_variants)
     ).first()
 
     if not stock:

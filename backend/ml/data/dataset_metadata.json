@@ -1,0 +1,44 @@
+{
+  "source": "Yahoo Finance (yfinance API)",
+  "period": "5y",
+  "collected_at_utc": "2026-12-02T18:00:03.087798+00:00",
+  "total_rows": 27414,
+  "stock_count": 22,
+  "stocks": [
+    "TCS (NSE)",
+    "INFY (NSE)",
+    "RELIANCE (NSE)",
+    "HDFCBANK (NSE)",
+    "ICICIBANK (NSE)",
+    "WIPRO (NSE)",
+    "SBIN (NSE)",
+    "ITC (NSE)",
+    "BHARTIARTL (BSE)",
+    "MARUTI (BSE)",
+    "AAPL (NASDAQ)",
+    "MSFT (NASDAQ)",
+    "GOOGL (NASDAQ)",
+    "AMZN (NASDAQ)",
+    "NVDA (NASDAQ)",
+    "META (NASDAQ)",
+    "COST (NASDAQ)",
+    "ADBE (NASDAQ)",
+    "JPM (NYSE)",
+    "V (NYSE)",
+    "JNJ (NYSE)",
+    "WMT (NYSE)"
+  ],
+  "failed": [
+    "LT.BSE",
+    "SUNPHARMA.BSE"
+  ],
+  "date_min": "2021-12-02",
+  "date_max": "2026-12-02",
+  "exchanges": [
+    "BSE",
+    "NASDAQ",
+    "NSE",
+    "NYSE"
+  ],
+  "csv_path": "C:\\Users\\Sahithi Redrouthu\\OneDrive\\Documents\\infosys_spring_board\\backend\\ml\\data\\stock_technical_dataset.csv"
+}
