@@ -222,6 +222,23 @@ def test_all_api_endpoints_and_access_controls(client, m10_auth_headers):
     assert client.get("/api/auth/me", headers=m10_auth_headers).status_code == 401
 
 
+def test_google_auth_blocks_unverified_login_in_production(client, monkeypatch):
+    """Ensures /api/auth/google strictly rejects unverified email-only or invalid-token logins in production."""
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    r_unverified = client.post(
+        "/api/auth/google",
+        json={"email": "spoofed@gmail.com", "full_name": "Spoof User"},
+    )
+    assert r_unverified.status_code == 401
+
+    r_bad_token = client.post(
+        "/api/auth/google",
+        json={"credential": "fake.invalid.token", "email": "spoofed@gmail.com"},
+    )
+    assert r_bad_token.status_code == 401
+    monkeypatch.setattr(settings, "ENVIRONMENT", "development")
+
+
 def test_cors_https_redirect_langgraph_and_vercel_configs(client, monkeypatch):
     """Verifies CORS origin headers for Vercel, HTTPS redirect toggle, LangGraph nodes, and Vercel manifests."""
     # 1. CORS header validation for a Vercel preview/production domain

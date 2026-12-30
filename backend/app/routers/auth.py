@@ -99,43 +99,75 @@ def login(login_in: UserLoginRequest, response: Response, db: Session = Depends(
 def continue_with_google(google_in: GoogleAuthRequest, response: Response, db: Session = Depends(get_db)):
     """
     Authenticate or automatically register a user via 'Continue with Google'.
-    Accepts a Google credential (ID Token) or verified Google email and profile details.
+    Cryptographically verifies Google ID/access tokens against Google OAuth endpoints.
+    Unverified email-only payloads are strictly blocked in production.
     """
     email = None
     full_name = None
 
-    # 1. If Google credential is provided, verify via Google tokeninfo or userinfo endpoint
+    # 1. If Google credential is provided, strictly verify via Google tokeninfo or userinfo endpoint
     if google_in.credential:
         try:
-            with httpx.Client(timeout=5.0) as client:
+            with httpx.Client(timeout=8.0) as client:
                 # Check if it's an ID token
                 res = client.get(f"https://oauth2.googleapis.com/tokeninfo?id_token={google_in.credential}")
                 if res.status_code == 200:
                     info = res.json()
+                    if str(info.get("email_verified", "true")).lower() == "false":
+                        raise HTTPException(
+                            status_code=status.HTTP_401_UNAUTHORIZED,
+                            detail="Google account email is not verified."
+                        )
+                    if settings.GOOGLE_CLIENT_ID and info.get("aud") and info.get("aud") != settings.GOOGLE_CLIENT_ID:
+                        raise HTTPException(
+                            status_code=status.HTTP_401_UNAUTHORIZED,
+                            detail="Google token audience mismatch."
+                        )
                     email = info.get("email")
                     full_name = info.get("name")
                 else:
-                    # Check if it's an access token
+                    # Check if it's an OAuth2 access token
                     res2 = client.get(
                         "https://www.googleapis.com/oauth2/v3/userinfo",
                         headers={"Authorization": f"Bearer {google_in.credential}"}
                     )
                     if res2.status_code == 200:
                         info2 = res2.json()
+                        if info2.get("email_verified") is False:
+                            raise HTTPException(
+                                status_code=status.HTTP_401_UNAUTHORIZED,
+                                detail="Google account email is not verified."
+                            )
                         email = info2.get("email")
                         full_name = info2.get("name")
+        except HTTPException:
+            raise
         except Exception:
-            pass
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Failed to verify token with Google OAuth servers."
+            )
 
-    # 2. Fall back to passed email and full_name
+        if not email:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired Google credential token."
+            )
+
+    # 2. Only allow email-only fallback in local development/test mode (NEVER in production)
     if not email and google_in.email:
+        if settings.is_production:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Verified Google OAuth token is required. Unverified Google sign-in is disabled in production."
+            )
         email = str(google_in.email)
         full_name = google_in.full_name or email.split("@")[0].title()
 
     if not email:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Valid Google account email or token credential is required."
+            detail="Valid Google OAuth credential is required."
         )
 
     email_clean = email.lower().strip()
