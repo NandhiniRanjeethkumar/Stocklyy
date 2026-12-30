@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../api/axios';
 import {
   FileSpreadsheet,
@@ -226,6 +226,15 @@ const WeeklyPredictionChart = ({ prediction, symbol }) => {
 const MultiAgentHub = ({ data, loading, symbol, onRefresh }) => {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'fundamental' | 'technical' | 'news' | 'risk'
   const [exportingPdf, setExportingPdf] = useState(false);
+
+  useEffect(() => {
+    if (!data?.parsed_request) return;
+    if (data.parsed_request.research_scope === 'focused') {
+      setActiveTab('report');
+    } else if (data.parsed_request.research_scope === 'comprehensive') {
+      setActiveTab('overview');
+    }
+  }, [data]);
 
   if (loading) {
     const pipelineStages = [

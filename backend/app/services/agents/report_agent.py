@@ -30,6 +30,7 @@ from app.schemas.agent_schemas import (
     InvestmentReportSection,
     ReportSourceLink,
     ReportGenerationResponse,
+    ParsedResearchRequest,
 )
 from app.services.gemini_service import generate_gemini_content
 
@@ -565,55 +566,99 @@ def generate_investment_report(
     composite_score: float,
     risk_adjusted_conviction: float,
     weekly_prediction: Optional[WeeklyPredictionSummary] = None,
+    parsed_request: Optional[ParsedResearchRequest] = None,
 ) -> ReportGenerationResponse:
     """
     Produces a structured, multi-format institutional equity research report separating
-    Factual Data, Calculated Metrics, and AI-Generated Interpretations across all 9 report domains.
+    Factual Data, Calculated Metrics, and AI-Generated Interpretations across requested report domains.
     """
     clean_symbol = symbol.strip().upper()
     now_iso = datetime.now(timezone.utc).isoformat()
     current_price = fundamental.current_price if fundamental.current_price is not None else technical.current_price
     overview = _fetch_company_overview(clean_symbol, fundamental.company_name or clean_symbol, current_price)
     company_name = overview["company_name"]
-    report_title = f"Institutional Equity Research Report: {company_name} ({clean_symbol})"
 
-    target_1w = weekly_prediction.predicted_price_1w if weekly_prediction else None
-    change_1w = weekly_prediction.expected_change_pct if weekly_prediction else None
+    is_focused = parsed_request is not None and parsed_request.research_scope == "focused"
+    focus_set = set(parsed_request.focus_areas) if (is_focused and parsed_request) else {
+        "fundamental", "technical", "news_sentiment", "risk", "forecast"
+    }
+    scope_labels_map = {
+        "fundamental": "Fundamental Analysis",
+        "technical": "Technical Analysis",
+        "news_sentiment": "News & Sentiment",
+        "risk": "Risk Assessment",
+        "forecast": "1-Week Forecast",
+    }
+    if is_focused and parsed_request:
+        chosen_labels = [scope_labels_map.get(a, a.title()) for a in parsed_request.focus_areas]
+        report_title = f"Focused Institutional Equity Research Report ({', '.join(chosen_labels)}): {company_name} ({clean_symbol})"
+    else:
+        report_title = f"Institutional Equity Research Report: {company_name} ({clean_symbol})"
+
+    target_1w = weekly_prediction.predicted_price_1w if (weekly_prediction and "forecast" in focus_set) else None
+    change_1w = weekly_prediction.expected_change_pct if (weekly_prediction and "forecast" in focus_set) else None
 
     r = fundamental.ratios
     ind = technical.indicators
 
-    agent_timestamps = {
-        "Fundamental Agent": fundamental.timestamp,
-        "Technical Agent": technical.timestamp,
-        "News & Sentiment Agent": news_sentiment.timestamp,
-        "Risk Agent": risk.timestamp,
-        "Validation Agent": validation_report.timestamp,
-        "Report Generation Agent": now_iso,
-    }
+    agent_timestamps: Dict[str, str] = {}
+    if "fundamental" in focus_set:
+        agent_timestamps["Fundamental Agent"] = fundamental.timestamp
+    if "technical" in focus_set:
+        agent_timestamps["Technical Agent"] = technical.timestamp
+    if "news_sentiment" in focus_set:
+        agent_timestamps["News & Sentiment Agent"] = news_sentiment.timestamp
+    if "risk" in focus_set:
+        agent_timestamps["Risk Agent"] = risk.timestamp
+    agent_timestamps["Validation Agent"] = validation_report.timestamp
+    agent_timestamps["Report Generation Agent"] = now_iso
 
-    # Key highlights & risks
-    key_highlights = (
-        list(fundamental.strengths[:3])
-        + list(technical.bullish_signals[:2])
-    )
-    if news_sentiment.availability_status == "Available" and news_sentiment.overall_sentiment == "Positive":
+    # Key highlights & risks scoped to active focus areas
+    key_highlights: List[str] = []
+    if "fundamental" in focus_set:
+        key_highlights.extend(list(fundamental.strengths[:3]))
+    if "technical" in focus_set:
+        key_highlights.extend(list(technical.bullish_signals[:2]))
+    if "news_sentiment" in focus_set and news_sentiment.availability_status == "Available" and news_sentiment.overall_sentiment == "Positive":
         key_highlights.append(
             f"Positive market sentiment ({news_sentiment.overall_score:+.2f}) across {news_sentiment.positive_count} supportive articles."
         )
     if not key_highlights:
         key_highlights.append(f"Balanced quantitative profile with composite score {composite_score:.1f}/100.")
 
-    key_risks = (
-        list(fundamental.weaknesses[:2])
-        + list(risk.market_risks[:2])
-        + [f"[{cf.severity}] {cf.title}: {cf.description}" for cf in validation_report.conflicting_findings[:2]]
-    )
+    key_risks: List[str] = []
+    if "fundamental" in focus_set:
+        key_risks.extend(list(fundamental.weaknesses[:2]))
+    if "risk" in focus_set:
+        key_risks.extend(list(risk.market_risks[:2]))
+    key_risks.extend(f"[{cf.severity}] {cf.title}: {cf.description}" for cf in validation_report.conflicting_findings[:2])
     if not key_risks:
         key_risks.append("Standard equity market and sector cyclical risks apply.")
 
     # Executive Narrative (Gemini AI with deterministic structured fallback)
-    exec_prompt = f"""
+    if is_focused:
+        focused_facts = []
+        if "fundamental" in focus_set:
+            focused_facts.append(
+                f"Fundamental Health: {fundamental.financial_health_score:.1f}/100 | Revenue: {_fmt_currency_large(fundamental.revenue)} | "
+                f"Net Income: {_fmt_currency_large(fundamental.net_income)} | P/E: {r.pe_ratio} | ROE: {r.roe}% | Net Margin: {r.net_profit_margin}%"
+            )
+        if "technical" in focus_set:
+            focused_facts.append(f"Technical Signal: {technical.overall_signal} ({technical.signal_score:+.0f}) | RSI(14): {ind.rsi_14}")
+        if "news_sentiment" in focus_set:
+            focused_facts.append(f"News Sentiment: {news_sentiment.overall_sentiment} ({news_sentiment.overall_score:+.2f}) across {len(news_sentiment.articles)} articles")
+        if "risk" in focus_set:
+            focused_facts.append(f"Risk Profile: {risk.risk_level} ({risk.volatility_annualized:.1f}% ann. volatility, Max Drawdown {risk.max_drawdown:.1f}%)")
+
+        exec_prompt = f"""
+Author a crisp 3-4 sentence focused equity research executive summary strictly on {', '.join(focus_set)} for {company_name} ({clean_symbol}).
+Current Price: {f'${current_price:.2f}' if current_price is not None else 'N/A'} | Verdict: {composite_verdict} ({composite_score:.1f}/100)
+Facts:
+{chr(10).join('- ' + f for f in focused_facts)}
+Keep strictly grounded in these metrics.
+"""
+    else:
+        exec_prompt = f"""
 Author a crisp 4-sentence institutional equity research executive summary for {company_name} ({clean_symbol}).
 Facts:
 - Composite Rating: {composite_verdict} ({composite_score:.1f}/100), Conviction: {risk_adjusted_conviction:.1f}/100
@@ -629,19 +674,47 @@ Keep strictly grounded in these metrics.
         prompt=exec_prompt,
         system_instruction="You are a Senior Equity Research Analyst authoring an institutional research report.",
     )
-    executive_summary = ai_exec or (
-        f"{company_name} ({clean_symbol}) earns a '{composite_verdict}' rating with a composite score of {composite_score:.1f}/100 "
-        f"and risk-adjusted conviction of {risk_adjusted_conviction:.1f}/100. "
-        f"Fundamental health stands at {fundamental.financial_health_score:.1f}/100 (ROE: {f'{r.roe:.1f}%' if r.roe is not None else 'N/A'}, "
-        f"Net Margin: {f'{r.net_profit_margin:.1f}%' if r.net_profit_margin is not None else 'N/A'}), paired with a '{technical.overall_signal}' "
-        f"technical posture and {news_sentiment.overall_sentiment.lower()} media sentiment ({news_sentiment.overall_score:+.2f}). "
-        f"Market risk is classified as {risk.risk_level} ({risk.volatility_annualized:.1f}% annualized volatility)"
-        + (
-            f", while our LangGraph 1-week forecast targets ${target_1w:.2f} ({change_1w:+.2f}%)."
-            if target_1w is not None and change_1w is not None
-            else "."
+    if ai_exec:
+        executive_summary = ai_exec
+    elif is_focused:
+        focused_clauses: List[str] = []
+        if "fundamental" in focus_set:
+            focused_clauses.append(
+                f"Fundamental health stands at {fundamental.financial_health_score:.1f}/100 "
+                f"(Revenue: {_fmt_currency_large(fundamental.revenue)}, Net Income: {_fmt_currency_large(fundamental.net_income)}, "
+                f"P/E: {f'{r.pe_ratio:.2f}x' if r.pe_ratio is not None else 'N/A'}, ROE: {f'{r.roe:.1f}%' if r.roe is not None else 'N/A'}, "
+                f"Net Margin: {f'{r.net_profit_margin:.1f}%' if r.net_profit_margin is not None else 'N/A'}) — {fundamental.financial_health_summary}"
+            )
+        if "technical" in focus_set:
+            focused_clauses.append(
+                f"Technical posture is '{technical.overall_signal}' (score {technical.signal_score:+.0f}/100, RSI-14: {f'{ind.rsi_14:.1f}' if ind.rsi_14 else 'N/A'}) — {technical.summary}"
+            )
+        if "news_sentiment" in focus_set:
+            focused_clauses.append(
+                f"News & market sentiment is {news_sentiment.overall_sentiment} ({news_sentiment.overall_score:+.2f}) across {len(news_sentiment.articles)} articles"
+            )
+        if "risk" in focus_set:
+            focused_clauses.append(
+                f"Quantitative risk is {risk.risk_level} ({risk.risk_score:.0f}/100, annualized volatility {risk.volatility_annualized:.1f}%, max drawdown {risk.max_drawdown:.1f}%)"
+            )
+        executive_summary = (
+            f"Focused {scope_labels_map.get(next(iter(focus_set)), 'Research')} report for {company_name} ({clean_symbol}) "
+            f"(Score: {composite_score:.1f}/100, Rating: '{composite_verdict}'). " + " ".join(focused_clauses)
         )
-    )
+    else:
+        executive_summary = (
+            f"{company_name} ({clean_symbol}) earns a '{composite_verdict}' rating with a composite score of {composite_score:.1f}/100 "
+            f"and risk-adjusted conviction of {risk_adjusted_conviction:.1f}/100. "
+            f"Fundamental health stands at {fundamental.financial_health_score:.1f}/100 (ROE: {f'{r.roe:.1f}%' if r.roe is not None else 'N/A'}, "
+            f"Net Margin: {f'{r.net_profit_margin:.1f}%' if r.net_profit_margin is not None else 'N/A'}), paired with a '{technical.overall_signal}' "
+            f"technical posture and {news_sentiment.overall_sentiment.lower()} media sentiment ({news_sentiment.overall_score:+.2f}). "
+            f"Market risk is classified as {risk.risk_level} ({risk.volatility_annualized:.1f}% annualized volatility)"
+            + (
+                f", while our LangGraph 1-week forecast targets ${target_1w:.2f} ({change_1w:+.2f}%)."
+                if target_1w is not None and change_1w is not None
+                else "."
+            )
+        )
 
     # 1. Company Overview Section
     w52_str = (
@@ -695,6 +768,11 @@ Keep strictly grounded in these metrics.
             f"Identified Strengths: {'; '.join(fundamental.strengths) if fundamental.strengths else 'None flagged.'}",
             f"Identified Weaknesses: {'; '.join(fundamental.weaknesses) if fundamental.weaknesses else 'None flagged.'}",
         ]
+        if fundamental.ai_generated_report and is_focused:
+            clean_ai_rep = " ".join(str(fundamental.ai_generated_report).split())
+            if len(clean_ai_rep) > 650:
+                clean_ai_rep = clean_ai_rep[:650].rsplit(" ", 1)[0] + "..."
+            fund_ai.append(f"Detailed Analyst Report: {clean_ai_rep}")
     fund_section = InvestmentReportSection(
         section_key="fundamental",
         title="2. Fundamental Analysis",
@@ -918,32 +996,64 @@ Keep strictly grounded in these metrics.
         for warn in chk.warnings:
             data_limitations.append(f"{chk.agent_name}: {warn}")
 
+    if is_focused and parsed_request:
+        excluded_labels = [
+            scope_labels_map[k]
+            for k in ["fundamental", "technical", "news_sentiment", "risk"]
+            if k not in focus_set
+        ]
+        if excluded_labels:
+            data_limitations.insert(
+                0,
+                f"Focused Request Scope ('{parsed_request.raw_query}'): Generated specifically for "
+                f"{', '.join(scope_labels_map.get(a, a) for a in parsed_request.focus_areas)}; "
+                f"{', '.join(excluded_labels)} were intentionally skipped per user instruction.",
+            )
+
     limitation_lines_txt = "\n".join(f"- {lim}" for lim in data_limitations)
 
-    sections = [
-        overview_section,
-        fund_section,
-        tech_section,
-        news_section,
-        risk_section,
-        validation_section,
-        forecast_section,
-        InvestmentReportSection(
-            section_key="sources",
-            title="8. Source Links & Data References",
-            content=source_lines_txt,
-            factual_data=[
-                f"[{sl.category}] {sl.title} ({sl.source}) — {sl.url} | Published: {sl.published_at or 'N/A'} | Retrieved: {sl.retrieved_at or now_iso}"
-                for sl in source_links
-            ],
-        ),
-        InvestmentReportSection(
-            section_key="limitations",
-            title="9. Data Limitations & Methodology Caveats",
-            content=limitation_lines_txt,
-            factual_data=list(data_limitations),
-        ),
-    ]
+    source_section = InvestmentReportSection(
+        section_key="sources",
+        title="Source Links & Data References" if is_focused else "8. Source Links & Data References",
+        content=source_lines_txt,
+        factual_data=[
+            f"[{sl.category}] {sl.title} ({sl.source}) — {sl.url} | Published: {sl.published_at or 'N/A'} | Retrieved: {sl.retrieved_at or now_iso}"
+            for sl in source_links
+        ],
+    )
+    limitation_section = InvestmentReportSection(
+        section_key="limitations",
+        title="Data Limitations & Scope" if is_focused else "9. Data Limitations & Methodology Caveats",
+        content=limitation_lines_txt,
+        factual_data=list(data_limitations),
+    )
+
+    if is_focused:
+        sections: List[InvestmentReportSection] = [overview_section]
+        if "fundamental" in focus_set:
+            sections.append(fund_section)
+        if "technical" in focus_set:
+            sections.append(tech_section)
+        if "news_sentiment" in focus_set:
+            sections.append(news_section)
+        if "risk" in focus_set:
+            sections.append(risk_section)
+        sections.append(validation_section)
+        if "forecast" in focus_set:
+            sections.append(forecast_section)
+        sections.extend([source_section, limitation_section])
+    else:
+        sections = [
+            overview_section,
+            fund_section,
+            tech_section,
+            news_section,
+            risk_section,
+            validation_section,
+            forecast_section,
+            source_section,
+            limitation_section,
+        ]
 
     # Full Markdown Document with clear epistemic sub-headers
     md_sections_list = []

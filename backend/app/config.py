@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     # Deployment, CORS & HTTPS Security settings
     ENVIRONMENT: str = "development"  # "development" | "production"
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000"
+    CORS_ORIGIN_REGEX: str = r"https://.*\.vercel\.app"
     ENABLE_HTTPS_REDIRECT: bool = False
     TRUSTED_HOSTS: str = "*"
 

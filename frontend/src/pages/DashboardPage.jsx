@@ -529,7 +529,7 @@ const DashboardPage = () => {
                           type="text"
                           value={nlQuery}
                           onChange={(e) => setNlQuery(e.target.value)}
-                          placeholder="Ask Supervisor Agent (e.g., 'Analyze AAPL fundamentals and risk' or 'Full NVDA research')"
+                          placeholder="Ask Supervisor AI (e.g., 'aapl fundamental' for focused report, or 'aapl all' for full multi-agent report)"
                           className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/50"
                         />
                       </div>

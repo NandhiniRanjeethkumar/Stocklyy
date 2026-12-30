@@ -70,11 +70,12 @@ _COMPANY_ALIAS_TO_TICKER = {
 
 _STOP_WORDS = {
     "ANALYZE", "ANALYSIS", "CHECK", "EVALUATE", "RESEARCH", "REPORT", "GENERATE",
-    "STOCK", "SHARE", "PRICE", "FULL", "COMPLETE", "COMPREHENSIVE", "ONLY", "AND",
-    "THE", "FOR", "WITH", "ABOUT", "RISK", "NEWS", "SENTIMENT", "TECHNICAL",
-    "TECHNICALS", "FUNDAMENTAL", "FUNDAMENTALS", "VALUATION", "FORECAST", "PREDICTION",
-    "WEEK", "SHOW", "TELL", "GIVE", "ME", "ON", "OF", "IN", "TO", "PLEASE", "AI",
-    "AGENT", "AGENTS", "WHAT", "IS", "ARE", "HOW", "THIS", "THAT", "HEALTH", "RATIOS",
+    "STOCK", "SHARE", "PRICE", "FULL", "ALL", "COMPLETE", "COMPREHENSIVE", "EVERYTHING",
+    "DEEP", "ENTIRE", "OVERALL", "ONLY", "AND", "THE", "FOR", "WITH", "ABOUT", "RISK",
+    "NEWS", "SENTIMENT", "TECHNICAL", "TECHNICALS", "FUNDAMENTAL", "FUNDAMENTALS",
+    "VALUATION", "FORECAST", "PREDICTION", "WEEK", "SHOW", "TELL", "GIVE", "ME",
+    "ON", "OF", "IN", "TO", "PLEASE", "AI", "AGENT", "AGENTS", "WHAT", "IS", "ARE",
+    "HOW", "THIS", "THAT", "HEALTH", "RATIOS", "SUMMARY", "OVERVIEW",
 }
 
 
@@ -88,13 +89,15 @@ def parse_research_request(
 ) -> ParsedResearchRequest:
     """
     Understands the user's research request: resolves ticker symbol,
-    identifies focus areas, and classifies research scope.
+    identifies focus areas, and classifies research scope ('focused' vs 'comprehensive').
     """
     raw_query = (query or symbol or "").strip()
-    resolved_sym = (symbol or "").strip().upper()
+    fallback_sym = (symbol or "").strip().upper()
+    resolved_sym = ""
 
-    # 1. Resolve ticker symbol from natural language query if not explicitly supplied
-    if not resolved_sym and raw_query:
+    # 1. Always try resolving ticker or company name from raw_query FIRST
+    # so switching tickers (e.g. 'aapl fundamental' while viewing MSFT) works naturally.
+    if raw_query:
         lower_q = raw_query.lower()
         for alias, tkr in _COMPANY_ALIAS_TO_TICKER.items():
             if re.search(rf"\b{re.escape(alias)}\b", lower_q):
@@ -109,6 +112,9 @@ def parse_research_request(
                 resolved_sym = up
                 break
 
+    if not resolved_sym and fallback_sym:
+        resolved_sym = fallback_sym
+
     if not resolved_sym:
         raise ValueError("Could not resolve a valid stock ticker symbol from the research request.")
 
@@ -119,7 +125,7 @@ def parse_research_request(
     q_low = raw_query.lower()
     focus_map = {
         "fundamental": ["fundamental", "financial", "ratio", "eps", "roe", "debt", "revenue", "profit", "valuation", "health", "balance sheet"],
-        "technical": ["technical", "chart", "sma", "ema", "rsi", "macd", "trend", "momentum", "price action"],
+        "technical": ["technical", "chart", "sma", "ema", "rsi", "macd", "trend", "momentum", "price action", "indicator"],
         "news_sentiment": ["news", "sentiment", "headline", "media", "press", "catalyst", "article"],
         "risk": ["risk", "volatility", "beta", "drawdown", "var", "downside", "safety"],
         "forecast": ["forecast", "predict", "prediction", "future", "1 week", "1-week", "target", "outlook"],
@@ -127,10 +133,10 @@ def parse_research_request(
 
     matched_focus = [
         area for area, kws in focus_map.items()
-        if any(kw in q_low for kw in kws)
+        if any(re.search(rf"\b{re.escape(kw)}s?\b", q_low) for kw in kws)
     ]
 
-    explicit_full = any(w in q_low for w in ["full", "all", "complete", "comprehensive", "everything", "deep"])
+    explicit_full = bool(re.search(r"\b(full|all|complete|comprehensive|everything|deep|entire)\b", q_low))
     is_bare_ticker = raw_query.strip().upper() == resolved_sym
 
     if is_bare_ticker or explicit_full or not matched_focus:
@@ -141,16 +147,12 @@ def parse_research_request(
             f"technical indicators, news sentiment, quantitative risk, conflict validation, 1-week forecast, and final report."
         )
     else:
-        # Always include core validation/reporting; scope worker execution if explicitly narrowed (e.g. "only")
-        if "only" in q_low:
-            research_scope = "focused"
-            focus_areas = matched_focus
-        else:
-            research_scope = "comprehensive"
-            # Run full 4-agent suite while highlighting the user's explicit focus areas first
-            focus_areas = list(dict.fromkeys(matched_focus + ["fundamental", "technical", "news_sentiment", "risk", "forecast"]))
+        # User specified specific focus area(s) (e.g. "aapl fundamental", "nvda technical and risk"):
+        # Scope LangGraph workers strictly to the requested focus areas + report generation.
+        research_scope = "focused"
+        focus_areas = matched_focus
         intent_summary = (
-            f"{research_scope.capitalize()} research for {resolved_sym} prioritizing: {', '.join(matched_focus)}."
+            f"Focused research for {resolved_sym} covering ONLY: {', '.join(matched_focus)}."
         )
 
     return ParsedResearchRequest(
@@ -931,7 +933,15 @@ def consensus_synthesizer_node(state: SupervisorGraphState) -> Dict[str, Any]:
         severity_penalties.get(cf.severity, 3.0)
         for cf in validation_report.conflicting_findings
     )
-    unavailable_penalty = len(state.get("unavailable_agents", [])) * 4.0
+    parsed = state.get("parsed_request")
+    is_focused = parsed is not None and parsed.research_scope == "focused"
+    focus_set = set(parsed.focus_areas) if parsed else set()
+
+    failed_required_count = sum(
+        1 for st in plan
+        if st.get("required") and st.get("task_id", "").endswith("_agent") and st.get("status") == "unavailable"
+    )
+    unavailable_penalty = failed_required_count * 4.0
 
     if validation_report.conflicting_findings:
         conflicts = [
@@ -947,7 +957,7 @@ def consensus_synthesizer_node(state: SupervisorGraphState) -> Dict[str, Any]:
         resolutions = [
             "Supervisor Resolution: Maintain unified thesis weighting across available agent signals with standard portfolio risk controls."
         ]
-        alignment_bonus = 5.0 if not state.get("unavailable_agents") else 0.0
+        alignment_bonus = 5.0 if failed_required_count == 0 else 0.0
 
     risk_adjusted_conviction = round(
         max(5.0, min(95.0, composite_score + alignment_bonus - conviction_penalty - unavailable_penalty - (risk_drag - 5.0))),
@@ -967,7 +977,24 @@ def consensus_synthesizer_node(state: SupervisorGraphState) -> Dict[str, Any]:
 
     pe = fundamental.ratios.pe_ratio
     f_score = fundamental.financial_health_score
-    memo_prompt = f"""
+    if is_focused:
+        focus_bits = []
+        if "fundamental" in focus_set:
+            focus_bits.append(f"Fundamentals ({fundamental.availability_status}): Health Score {f_score:.1f}/100, P/E={pe}, ROE={fundamental.ratios.roe}%")
+        if "technical" in focus_set:
+            focus_bits.append(f"Technicals ({technical.availability_status}): {technical.overall_signal} (Score: {technical.signal_score:+.0f}), RSI(14)={technical.indicators.rsi_14}")
+        if "news_sentiment" in focus_set:
+            focus_bits.append(f"News & Sentiment ({news.availability_status}): {news.overall_sentiment} ({news.overall_score:+.2f}) across {len(news.articles)} articles")
+        if "risk" in focus_set:
+            focus_bits.append(f"Risk ({risk.availability_status}): {risk.risk_level} Risk ({risk.risk_score:.0f}/100), Vol={risk.volatility_annualized}%, Max DD={risk.max_drawdown}%")
+        memo_prompt = f"""
+You are the LangGraph Supervisor Agent compiling a FOCUSED research memo strictly on {', '.join(focus_set)} for {symbol} ({fundamental.company_name}).
+Verified findings:
+{chr(10).join('- ' + b for b in focus_bits)}
+Score: {composite_score}/100 ({composite_verdict})
+"""
+    else:
+        memo_prompt = f"""
 You are the LangGraph Supervisor Agent (Chief Investment Officer) compiling an institutional investment research memo for {symbol} ({fundamental.company_name}).
 Unavailable Agents (do NOT fabricate): {state.get('unavailable_agents', [])}
 
@@ -991,12 +1018,42 @@ Risk-Adjusted Conviction Score: {risk_adjusted_conviction}/100
     if not ai_memo:
         conflict_lines = "\n".join(f"- **Conflict:** {c}" for c in conflicts)
         res_lines = "\n".join(f"- **Resolution:** {r}" for r in resolutions)
-        unavail_banner = (
-            f"\n**Data Gaps Disclosed:** {', '.join(state.get('unavailable_agents', []))} marked Unavailable after retries (zero fabricated data).\n"
-            if state.get("unavailable_agents")
-            else ""
-        )
-        ai_memo = f"""### Institutional Research Memo: {fundamental.company_name or symbol} ({symbol})
+        if is_focused:
+            section_bullets = []
+            if "fundamental" in focus_set:
+                section_bullets.append(
+                    f"- **Fundamental Posture ({fundamental.availability_status}):** Health Score **{f_score:.1f}/100** — {fundamental.financial_health_summary}"
+                )
+            if "technical" in focus_set:
+                section_bullets.append(
+                    f"- **Technical Posture ({technical.availability_status}):** **{technical.overall_signal}** (Signal Score: {technical.signal_score:+.0f}) — RSI(14) at {f'{technical.indicators.rsi_14:.1f}' if technical.indicators.rsi_14 is not None else 'N/A'}."
+                )
+            if "news_sentiment" in focus_set:
+                section_bullets.append(
+                    f"- **News & Sentiment ({news.availability_status}):** **{news.overall_sentiment}** ({news.overall_score:+.2f}) across {len(news.articles)} live financial articles."
+                )
+            if "risk" in focus_set:
+                section_bullets.append(
+                    f"- **Risk Profile ({risk.availability_status}):** **{risk.risk_level} Risk** (Volatility: {risk.volatility_annualized:.1f}%, Beta: {f'{risk.beta:.2f}x' if risk.beta is not None else 'N/A'}, Max Drawdown: {risk.max_drawdown:.1f}%)."
+                )
+            ai_memo = f"""### Focused Research Memo: {fundamental.company_name or symbol} ({symbol})
+
+**Requested Scope:** {', '.join(focus_set)} | **Verdict:** {composite_verdict} ({composite_score:.1f}/100)
+
+#### 1. Focused Domain Analysis
+{chr(10).join(section_bullets)}
+
+#### 2. Validation & Watchpoints
+{conflict_lines}
+{res_lines}
+"""
+        else:
+            unavail_banner = (
+                f"\n**Data Gaps Disclosed:** {', '.join(state.get('unavailable_agents', []))} marked Unavailable after retries (zero fabricated data).\n"
+                if state.get("unavailable_agents")
+                else ""
+            )
+            ai_memo = f"""### Institutional Research Memo: {fundamental.company_name or symbol} ({symbol})
 
 **Composite Verdict:** {composite_verdict} ({composite_score:.1f}/100) | **Risk-Adjusted Conviction:** {risk_adjusted_conviction:.1f}/100{unavail_banner}
 
@@ -1014,17 +1071,32 @@ Risk-Adjusted Conviction Score: {risk_adjusted_conviction}/100
 Position sizing should reflect the **{risk_adjusted_conviction:.1f}/100** risk-adjusted conviction score and **{risk.risk_level}** volatility regime. Monitor upcoming earnings releases, moving average support levels, and shifting news sentiment catalysts.
 """
 
-    unavail_note = (
-        f" Note: {', '.join(state.get('unavailable_agents', []))} marked Unavailable (no synthetic data fabricated)."
-        if state.get("unavailable_agents")
-        else ""
-    )
-    exec_summary = (
-        f"LangGraph Supervisor consensus for {symbol}: '{composite_verdict}' "
-        f"(Composite Score: {composite_score:.1f}/100, Risk-Adjusted Conviction: {risk_adjusted_conviction:.1f}/100). "
-        f"Fundamentals ({fundamental.availability_status}) scored {f_score:.0f}/100 paired with '{technical.overall_signal}' technicals, "
-        f"{news.overall_sentiment.lower()} news sentiment ({news.overall_score:+.2f}), and {risk.risk_level} market risk.{unavail_note}"
-    )
+    if is_focused:
+        summary_parts = []
+        if "fundamental" in focus_set:
+            summary_parts.append(f"Fundamentals ({fundamental.availability_status}) scored {f_score:.0f}/100")
+        if "technical" in focus_set:
+            summary_parts.append(f"Technicals ({technical.availability_status}): '{technical.overall_signal}'")
+        if "news_sentiment" in focus_set:
+            summary_parts.append(f"News Sentiment ({news.availability_status}): {news.overall_sentiment.lower()} ({news.overall_score:+.2f})")
+        if "risk" in focus_set:
+            summary_parts.append(f"Risk ({risk.availability_status}): {risk.risk_level}")
+        exec_summary = (
+            f"Focused LangGraph Supervisor report for {symbol} ({', '.join(focus_set)}): '{composite_verdict}' "
+            f"(Score: {composite_score:.1f}/100). " + "; ".join(summary_parts) + "."
+        )
+    else:
+        unavail_note = (
+            f" Note: {', '.join(state.get('unavailable_agents', []))} marked Unavailable (no synthetic data fabricated)."
+            if state.get("unavailable_agents")
+            else ""
+        )
+        exec_summary = (
+            f"LangGraph Supervisor consensus for {symbol}: '{composite_verdict}' "
+            f"(Composite Score: {composite_score:.1f}/100, Risk-Adjusted Conviction: {risk_adjusted_conviction:.1f}/100). "
+            f"Fundamentals ({fundamental.availability_status}) scored {f_score:.0f}/100 paired with '{technical.overall_signal}' technicals, "
+            f"{news.overall_sentiment.lower()} news sentiment ({news.overall_score:+.2f}), and {risk.risk_level} market risk.{unavail_note}"
+        )
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
     latencies["consensus_synthesizer"] = elapsed_ms
@@ -1087,6 +1159,7 @@ def report_generator_node(state: SupervisorGraphState) -> Dict[str, Any]:
         composite_score=state["composite_score"],
         risk_adjusted_conviction=state["risk_adjusted_conviction"],
         weekly_prediction=state.get("weekly_prediction"),
+        parsed_request=state.get("parsed_request"),
     )
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)

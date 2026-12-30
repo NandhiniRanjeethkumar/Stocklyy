@@ -129,7 +129,19 @@ def test_parse_research_request_understanding():
     assert parsed_alias.resolved_symbol == "AAPL"
     assert "fundamental" in parsed_alias.focus_areas
     assert "risk" in parsed_alias.focus_areas
-    assert parsed_alias.research_scope == "comprehensive"
+    assert parsed_alias.research_scope == "focused"
+
+    # Explicit "aapl fundamental" (even when switching away from MSFT context) -> focused Fundamental
+    parsed_aapl_fund = parse_research_request("aapl fundamental", symbol="MSFT")
+    assert parsed_aapl_fund.resolved_symbol == "AAPL"
+    assert parsed_aapl_fund.research_scope == "focused"
+    assert parsed_aapl_fund.focus_areas == ["fundamental"]
+
+    # Explicit "aapl all" -> comprehensive full report
+    parsed_aapl_all = parse_research_request("aapl all", symbol="MSFT")
+    assert parsed_aapl_all.resolved_symbol == "AAPL"
+    assert parsed_aapl_all.research_scope == "comprehensive"
+    assert set(parsed_aapl_all.focus_areas) == {"fundamental", "technical", "news_sentiment", "risk", "forecast"}
 
     parsed_focused = parse_research_request("Check Microsoft technical and risk only")
     assert parsed_focused.resolved_symbol == "MSFT"
@@ -274,6 +286,66 @@ def test_supervisor_focused_plan_only_executes_requested_agents(monkeypatch):
     assert risk_step.status == "completed"
     assert tech_step.required is False
     assert tech_step.attempts == 0
+
+
+def test_aapl_fundamental_vs_aapl_all_orchestration(monkeypatch):
+    """
+    User requirement check:
+    - 'aapl fundamental' -> runs ONLY Fundamental Agent & outputs Focused Fundamental report
+    - 'aapl all' -> runs ALL 4 agents + forecast & outputs Full 9-section consolidated report
+    """
+    _patch_fast_core_agents(monkeypatch)
+    monkeypatch.setattr(
+        supervisor_agent,
+        "run_news_sentiment_analysis",
+        lambda sym: NewsSentimentResponse(
+            symbol=sym,
+            articles=[
+                NewsArticle(
+                    headline=f"{sym} quarterly update",
+                    description="Healthy margins.",
+                    source="Reuters",
+                    published_at="2026-12-29",
+                    url="https://example.com/aapl",
+                    sentiment="Positive",
+                    sentiment_score=0.5,
+                )
+            ],
+            overall_sentiment="Positive",
+            overall_score=0.5,
+            positive_count=1,
+            negative_count=0,
+            neutral_count=0,
+            executive_summary="Positive press.",
+        ),
+    )
+
+    # Case 1: "aapl fundamental" (even if dashboard was on MSFT)
+    res_fund = run_langgraph_supervisor(symbol="MSFT", research_request="aapl fundamental")
+    assert res_fund.symbol == "AAPL"
+    assert res_fund.parsed_request.research_scope == "focused"
+    assert res_fund.fundamental.availability_status == "Available"
+    assert res_fund.technical.availability_status == "Unavailable"
+    assert res_fund.news_sentiment.availability_status == "Unavailable"
+    assert res_fund.risk.availability_status == "Unavailable"
+    fund_sec_keys = [s.section_key for s in res_fund.generated_report.sections]
+    assert "fundamental" in fund_sec_keys
+    assert "technical" not in fund_sec_keys
+    assert "news_sentiment" not in fund_sec_keys
+    assert "risk" not in fund_sec_keys
+    assert "Focused" in res_fund.generated_report.report_title
+
+    # Case 2: "aapl all"
+    res_all = run_langgraph_supervisor(symbol="MSFT", research_request="aapl all")
+    assert res_all.symbol == "AAPL"
+    assert res_all.parsed_request.research_scope == "comprehensive"
+    assert res_all.fundamental.availability_status == "Available"
+    assert res_all.technical.availability_status == "Available"
+    assert res_all.news_sentiment.availability_status == "Available"
+    assert res_all.risk.availability_status == "Available"
+    assert len(res_all.generated_report.sections) == 9
+    all_sec_keys = [s.section_key for s in res_all.generated_report.sections]
+    assert all(k in all_sec_keys for k in ["company_overview", "fundamental", "technical", "news_sentiment", "risk", "conflicting_findings", "forecast"])
 
 
 def test_post_research_endpoint_and_history_persistence(monkeypatch):
