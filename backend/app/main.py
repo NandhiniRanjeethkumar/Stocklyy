@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.database import engine, Base
+from app.database import engine, Base, DB_FALLBACK_REASON
 from app.routers import auth, watchlist, history, preferences, stocks, market_data
 
 logging.basicConfig(level=logging.INFO)
@@ -70,5 +70,8 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"status": "healthy", "database": str(engine.url)}
+    payload = {"status": "healthy", "database": str(engine.url)}
+    if DB_FALLBACK_REASON:
+        payload["fallback_reason"] = DB_FALLBACK_REASON
+    return payload
 

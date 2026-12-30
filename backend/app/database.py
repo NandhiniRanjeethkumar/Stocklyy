@@ -11,14 +11,20 @@ logging.basicConfig(level=logging.INFO)
 
 
 def normalize_database_url(url: str) -> str:
-    """Normalize legacy postgres:// scheme to postgresql:// for SQLAlchemy 2.x."""
-    if url.startswith("postgres://"):
-        return "postgresql://" + url[len("postgres://"):]
-    return url
+    """Normalize pasted or legacy Postgres URLs for SQLAlchemy 2.x."""
+    cleaned = url.strip()
+    if cleaned.startswith("DATABASE_URL="):
+        cleaned = cleaned[len("DATABASE_URL="):].strip()
+    if (cleaned.startswith('"') and cleaned.endswith('"')) or (cleaned.startswith("'") and cleaned.endswith("'")):
+        cleaned = cleaned[1:-1].strip()
+    if cleaned.startswith("postgres://"):
+        cleaned = "postgresql://" + cleaned[len("postgres://"):]
+    return cleaned
 
 
 DATABASE_URL = normalize_database_url(settings.DATABASE_URL)
 engine = None
+DB_FALLBACK_REASON = None
 
 if DATABASE_URL.startswith("postgresql"):
     safe_url = str(make_url(DATABASE_URL))
@@ -33,8 +39,9 @@ if DATABASE_URL.startswith("postgresql"):
             logger.info(f"Successfully connected to PostgreSQL database ({safe_url})!")
         engine = temp_engine
     except Exception as e:
+        DB_FALLBACK_REASON = f"{type(e).__name__}: {e}"
         logger.warning(
-            f"PostgreSQL connection to {safe_url} failed ({e}). "
+            f"PostgreSQL connection to {safe_url} failed ({DB_FALLBACK_REASON}). "
             "Using SQLite database 'sqlite:///./stock_research.db' for continuous availability."
         )
         backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
