@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 import joblib
 import numpy as np
-import tensorflow as tf
 import yfinance as yf
 
 logger = logging.getLogger(__name__)
@@ -49,10 +48,13 @@ def _run_with_timeout(fn, timeout_sec: float = 6.0, *args, **kwargs):
             raise TimeoutError(f"Fundamental lookup timed out after {timeout_sec}s.") from exc
 
 
+# Remove: import tensorflow as tf
+
 def _get_model_and_scaler():
     global _ml_model, _ml_scaler
     if _ml_model is None and MODEL_PATH.exists():
         try:
+            import tensorflow as tf  # lazy-loaded only if fundamental_model.keras exists
             _ml_model = tf.keras.models.load_model(MODEL_PATH)
         except Exception as exc:
             logger.warning("Failed to load fundamental Keras model: %s", exc)
@@ -62,7 +64,6 @@ def _get_model_and_scaler():
         except Exception as exc:
             logger.warning("Failed to load fundamental scaler: %s", exc)
     return _ml_model, _ml_scaler
-
 
 def _format_ticker(ticker: str, market: str) -> str:
     clean = (ticker or "").strip().upper()

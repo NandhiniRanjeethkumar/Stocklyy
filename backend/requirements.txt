@@ -14,5 +14,4 @@ itsdangerous
 httpx
 joblib
 scikit-learn
-tensorflow
 langgraph
