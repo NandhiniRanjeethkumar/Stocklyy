@@ -2,28 +2,39 @@ import os
 os.environ["DISABLE_SQLALCHEMY_CEXT"] = "1"
 import logging
 from sqlalchemy import create_engine, event
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import declarative_base, sessionmaker
 from app.config import settings
 
 logger = logging.getLogger("stock_research.database")
 logging.basicConfig(level=logging.INFO)
 
-DATABASE_URL = settings.DATABASE_URL
+
+def normalize_database_url(url: str) -> str:
+    """Normalize legacy postgres:// scheme to postgresql:// for SQLAlchemy 2.x."""
+    if url.startswith("postgres://"):
+        return "postgresql://" + url[len("postgres://"):]
+    return url
+
+
+DATABASE_URL = normalize_database_url(settings.DATABASE_URL)
 engine = None
 
 if DATABASE_URL.startswith("postgresql"):
+    safe_url = str(make_url(DATABASE_URL))
     try:
         temp_engine = create_engine(
             DATABASE_URL,
             pool_pre_ping=True,
-            connect_args={"connect_timeout": 1}
+            pool_recycle=300,
+            connect_args={"connect_timeout": 10}
         )
         with temp_engine.connect() as conn:
-            logger.info("Successfully connected to PostgreSQL database!")
+            logger.info(f"Successfully connected to PostgreSQL database ({safe_url})!")
         engine = temp_engine
     except Exception as e:
         logger.warning(
-            f"PostgreSQL connection to {DATABASE_URL} failed ({e}). "
+            f"PostgreSQL connection to {safe_url} failed ({e}). "
             "Using SQLite database 'sqlite:///./stock_research.db' for continuous availability."
         )
         backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
