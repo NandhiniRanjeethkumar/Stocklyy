@@ -1,6 +1,7 @@
 # R-AIstock: Multi-Agent Equity Research Analyst
 
 An AI-powered equity research and risk intelligence platform that coordinates specialized analysis agents—**Fundamental**, **Technical**, **News & Sentiment**, and **Risk & Scenario Analysis**—to evaluate stocks across global and Indian markets (`NSE`, `BSE`, `NASDAQ`, `NYSE`) through an interactive web dashboard.
+Live link:https://stock-research-agent-7adu.vercel.app/
 
 ---
 
