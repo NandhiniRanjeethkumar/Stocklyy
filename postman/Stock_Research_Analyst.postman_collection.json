@@ -1,0 +1,326 @@
+{
+  "info": {
+    "name": "Multi-Agent Stock Research Analyst API (Modules 1-10)",
+    "_postman_id": "a7f3c9b1-1000-4888-9000-stockanalyst2026",
+    "description": "Complete Postman test collection for all backend modules: Auth, Preferences, Watchlist, Market Data, Fundamental, Technical, News Sentiment, Risk & Reliability, LangGraph Supervisor, Unified Reports (PDF & Markdown), and Dashboard Hub.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "access_token", "value": "" },
+    { "key": "report_id", "value": "" },
+    { "key": "run_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. System & Health",
+      "item": [
+        {
+          "name": "Root Metadata",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base_url}}/"
+          }
+        },
+        {
+          "name": "Health & DB Connectivity",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Authentication & Workspace",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Analyst\",\n  \"email\": \"postman.analyst@example.com\",\n  \"password\": \"Password123!\",\n  \"confirm_password\": \"Password123!\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login (Auto-Saves Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login returned 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.access_token) {",
+                  "  pm.collectionVariables.set('access_token', json.access_token);",
+                  "  pm.environment.set('access_token', json.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"postman.analyst@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": { "method": "GET", "url": "{{base_url}}/api/auth/me" }
+        },
+        {
+          "name": "Get Preferences",
+          "request": { "method": "GET", "url": "{{base_url}}/api/preferences" }
+        },
+        {
+          "name": "Get Watchlist",
+          "request": { "method": "GET", "url": "{{base_url}}/api/watchlist" }
+        },
+        {
+          "name": "Logout Session",
+          "request": { "method": "POST", "url": "{{base_url}}/api/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "2. Market Data Engine",
+      "item": [
+        {
+          "name": "Strict Exchange Prefix Search (NSE: TCS)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base_url}}/api/market-data/search?market=NSE&q=TCS"
+          }
+        },
+        {
+          "name": "Collect Historical OHLCV Dataset",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticker\": \"AAPL\",\n  \"market\": \"NASDAQ\",\n  \"period\": \"6 Months\"\n}"
+            },
+            "url": "{{base_url}}/api/market-data/collect"
+          }
+        },
+        {
+          "name": "List Market Data Collections",
+          "request": { "method": "GET", "url": "{{base_url}}/api/market-data/collections" }
+        }
+      ]
+    },
+    {
+      "name": "3. Fundamental Analysis Agent",
+      "item": [
+        {
+          "name": "Run Fundamental Analysis",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticker\": \"AAPL\",\n  \"market\": \"NASDAQ\",\n  \"company_name\": \"Apple Inc.\"\n}"
+            },
+            "url": "{{base_url}}/api/fundamental/analyze"
+          }
+        },
+        {
+          "name": "List Fundamental History",
+          "request": { "method": "GET", "url": "{{base_url}}/api/fundamental/history" }
+        }
+      ]
+    },
+    {
+      "name": "4. Technical Analysis Agent",
+      "item": [
+        {
+          "name": "Technical ML Model Benchmark Info",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base_url}}/api/technical/model-info"
+          }
+        },
+        {
+          "name": "Run Technical Analysis & Forecast",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticker\": \"AAPL\",\n  \"market\": \"NASDAQ\",\n  \"period\": \"1 Year\",\n  \"include_forecast\": true,\n  \"forecast_days\": 14\n}"
+            },
+            "url": "{{base_url}}/api/technical/analyze"
+          }
+        },
+        {
+          "name": "List Technical History",
+          "request": { "method": "GET", "url": "{{base_url}}/api/technical/history" }
+        }
+      ]
+    },
+    {
+      "name": "5. News & Sentiment Agent",
+      "item": [
+        {
+          "name": "NLP Sentiment Model Benchmark Info",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base_url}}/api/news-sentiment/model-info"
+          }
+        },
+        {
+          "name": "Run News & Sentiment Analysis",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticker\": \"AAPL\",\n  \"market\": \"NASDAQ\",\n  \"max_articles\": 20\n}"
+            },
+            "url": "{{base_url}}/api/news-sentiment/analyze"
+          }
+        },
+        {
+          "name": "List News Sentiment History",
+          "request": { "method": "GET", "url": "{{base_url}}/api/news-sentiment/history" }
+        }
+      ]
+    },
+    {
+      "name": "6. Risk & Reliability Agent",
+      "item": [
+        {
+          "name": "Run Risk, Drawdown & Conflict Audit",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticker\": \"AAPL\",\n  \"market\": \"NASDAQ\",\n  \"period\": \"1 Year\"\n}"
+            },
+            "url": "{{base_url}}/api/risk/analyze"
+          }
+        },
+        {
+          "name": "List Risk History",
+          "request": { "method": "GET", "url": "{{base_url}}/api/risk/history" }
+        }
+      ]
+    },
+    {
+      "name": "7. LangGraph Supervisor Orchestrator",
+      "item": [
+        {
+          "name": "Run LangGraph Multi-Agent Orchestration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.run_id) pm.collectionVariables.set('run_id', json.run_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"Perform complete multi-agent research on AAPL on NASDAQ over 6 Months\",\n  \"ticker\": \"AAPL\",\n  \"market\": \"NASDAQ\",\n  \"period\": \"6 Months\",\n  \"max_retries\": 2\n}"
+            },
+            "url": "{{base_url}}/api/supervisor/orchestrate"
+          }
+        },
+        {
+          "name": "List Supervisor Runs",
+          "request": { "method": "GET", "url": "{{base_url}}/api/supervisor/history" }
+        }
+      ]
+    },
+    {
+      "name": "8. Unified AI Research Reports & Exports",
+      "item": [
+        {
+          "name": "Generate Unified Research Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.report_id) pm.collectionVariables.set('report_id', json.report_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticker\": \"AAPL\",\n  \"market\": \"NASDAQ\",\n  \"period\": \"6 Months\",\n  \"max_retries\": 1\n}"
+            },
+            "url": "{{base_url}}/api/reports/generate"
+          }
+        },
+        {
+          "name": "Download Report as Markdown (.md)",
+          "request": { "method": "GET", "url": "{{base_url}}/api/reports/{{report_id}}/download/markdown" }
+        },
+        {
+          "name": "Download Report as PDF (.pdf)",
+          "request": { "method": "GET", "url": "{{base_url}}/api/reports/{{report_id}}/download/pdf" }
+        },
+        {
+          "name": "List Unified Reports History",
+          "request": { "method": "GET", "url": "{{base_url}}/api/reports/history" }
+        }
+      ]
+    },
+    {
+      "name": "9. Dashboard & Research History Hub",
+      "item": [
+        {
+          "name": "Get Consolidated Dashboard Summary",
+          "request": { "method": "GET", "url": "{{base_url}}/api/dashboard/summary" }
+        },
+        {
+          "name": "Get Consolidated Stock Hub (AAPL)",
+          "request": { "method": "GET", "url": "{{base_url}}/api/dashboard/stock-hub?ticker=AAPL&market=NASDAQ" }
+        }
+      ]
+    }
+  ]
+}

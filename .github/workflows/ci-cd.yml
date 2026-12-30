@@ -1,0 +1,113 @@
+name: CI/CD Pipeline - Multi-Agent Stock Research Analyst
+
+on:
+  push:
+    branches: ["main", "Sahithi"]
+  pull_request:
+    branches: ["main", "Sahithi"]
+
+jobs:
+  backend-tests:
+    name: Backend Unit, Security & API Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: stock_user
+          POSTGRES_PASSWORD: stock_password
+          POSTGRES_DB: stock_research_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+psycopg2://stock_user:stock_password@localhost:5432/stock_research_db
+      SECRET_KEY: ci-test-secret-key-not-for-production-use-64-characters-minimum
+      ENVIRONMENT: development
+      KERAS_HOME: /tmp/.keras
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: api/requirements.txt
+
+      - name: Install backend dependencies (CI lightweight ML + FastAPI stack)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r api/requirements.txt pytest
+
+      - name: Validate ASGI Vercel entrypoint & run offline deterministic test suite
+        run: |
+          pytest backend/tests/test_search_and_validation.py \
+                 backend/tests/test_company_autocomplete.py \
+                 backend/tests/test_dashboard_history.py \
+                 -v
+          pytest backend/tests/test_module10_integration_and_benchmarks.py \
+                 -k "test_independent_reference_financial_calculations or test_all_api_endpoints_and_access_controls or test_cors_https_redirect_langgraph_and_vercel_configs" \
+                 -v
+          pytest backend/tests/test_risk_agent.py \
+                 -k "test_volatility_and_max_drawdown_exact_math or test_cross_agent_conflict_and_outdated_audit or test_negative_trend_generates_positive_counter_scenario" \
+                 -v
+          pytest backend/tests/test_unified_reports.py \
+                 -k "test_unified_report_sections_evidence_tiers_and_pdf_rendering" \
+                 -v
+
+  frontend-build:
+    name: Frontend Production Build (React + Vite)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies and build production bundle
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Upload built frontend dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+  deploy-vercel:
+    name: Deploy to Vercel Production
+    needs: [backend-tests, frontend-build]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && vars.VERCEL_DEPLOY_ENABLED == 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Vercel CLI and deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npm install -g vercel@latest
+          vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+          vercel build --prod --token=$VERCEL_TOKEN
+          vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN

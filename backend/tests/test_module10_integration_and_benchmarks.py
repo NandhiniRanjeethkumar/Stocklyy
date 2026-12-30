@@ -271,6 +271,30 @@ def test_cors_https_redirect_langgraph_and_vercel_configs(client, monkeypatch):
     from api.index import app as vercel_asgi_app  # noqa: E402
     assert vercel_asgi_app is not None
 
+    # 5. Docker, GitHub Actions CI/CD, VS Code & Postman workspace artifacts verification
+    assert (repo_root / "backend" / "Dockerfile").exists()
+    assert (repo_root / "frontend" / "Dockerfile").exists()
+    assert (repo_root / "frontend" / "nginx.conf").exists()
+    compose_txt = (repo_root / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "backend:" in compose_txt and "frontend:" in compose_txt and "db:" in compose_txt
+
+    ci_txt = (repo_root / ".github" / "workflows" / "ci-cd.yml").read_text(encoding="utf-8")
+    assert "backend-tests:" in ci_txt and "frontend-build:" in ci_txt and "deploy-vercel:" in ci_txt
+
+    postman_col = json.loads(
+        (repo_root / "postman" / "Stock_Research_Analyst.postman_collection.json").read_text(encoding="utf-8")
+    )
+    assert len(postman_col["item"]) >= 9
+    postman_env = json.loads(
+        (repo_root / "postman" / "Stock_Research_Analyst.postman_environment.json").read_text(encoding="utf-8")
+    )
+    assert any(v["key"] == "base_url" for v in postman_env["values"])
+
+    vscode_tasks = json.loads((repo_root / ".vscode" / "tasks.json").read_text(encoding="utf-8"))
+    vscode_launch = json.loads((repo_root / ".vscode" / "launch.json").read_text(encoding="utf-8"))
+    assert len(vscode_tasks["tasks"]) >= 5
+    assert len(vscode_launch["configurations"]) >= 2
+
 
 def test_measure_completion_rate_latency_and_cost_per_report():
     """Measures live Task Completion Rate, Response Time, and Cost per Report on AAPL."""
