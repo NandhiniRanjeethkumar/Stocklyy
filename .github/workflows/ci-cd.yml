@@ -91,9 +91,22 @@ jobs:
           name: frontend-dist
           path: frontend/dist
 
+  docker-compose-validate:
+    name: Docker & Compose Build Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose configuration & build Frontend image
+        run: |
+          docker compose config -q
+          docker build -t stock-analyst-frontend ./frontend
+
   deploy-vercel:
     name: Deploy to Vercel Production
-    needs: [backend-tests, frontend-build]
+    needs: [backend-tests, frontend-build, docker-compose-validate]
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && vars.VERCEL_DEPLOY_ENABLED == 'true'
 

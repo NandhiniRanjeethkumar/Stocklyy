@@ -34,7 +34,15 @@ import numpy as np
 import yfinance as yf
 
 from app.services.market_data_collection import format_ticker_for_market
-from ml.train_sentiment_models import clean_financial_text
+
+
+def clean_financial_text(text: str) -> str:
+    """Normalizes financial headlines/sentences while keeping numbers & % cues intact."""
+    s = (text or "").lower().strip()
+    s = re.sub(r"https?://\S+", " ", s)
+    s = re.sub(r"[^a-z0-9%$€£₹.\-+\s]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent.parent.parent / "ml" / "artifacts"
 BEST_SENTIMENT_KERAS_PATH = ARTIFACTS_DIR / "best_sentiment_model.keras"
