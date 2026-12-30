@@ -3,11 +3,15 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../components/DashboardLayout";
 import {
+  downloadResearchReportMarkdown,
   getResearchHistory,
   getResearchReport,
   searchStocks,
   getPreferences,
 } from "../services/authService";
+import { listWatchlists } from "../services/technicalService";
+import { triggerBlobDownload } from "../utils/researchReportMarkdown";
+import { downloadPersistedReportPdf } from "../utils/researchReportPdf";
 
 /* ── tiny helper ── */
 const getStatusClass = (s) =>
@@ -69,7 +73,8 @@ function Dashboard() {
   const [selectedStock, setSelectedStock]       = useState(null);
 
   const [analysisPeriod, setAnalysisPeriod]     = useState("1y");
-  const [researchLoading, setResearchLoading]   = useState(false);
+  const [savedStocks, setSavedStocks]           = useState([]);
+  const [exportingMd, setExportingMd]           = useState(false);
 
   /* auth */
   const token  = sessionStorage.getItem("access_token");
@@ -113,6 +118,27 @@ function Dashboard() {
       }
     };
     loadPrefs();
+
+    const loadWatchlists = async () => {
+      try {
+        const lists = await listWatchlists();
+        const flattened = [];
+        const seen = new Set();
+        for (const wl of Array.isArray(lists) ? lists : []) {
+          for (const item of Array.isArray(wl.items) ? wl.items : []) {
+            const key = `${item.ticker}|${item.market}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              flattened.push({ ...item, watchlist_name: wl.name });
+            }
+          }
+        }
+        setSavedStocks(flattened);
+      } catch {
+        setSavedStocks([]);
+      }
+    };
+    loadWatchlists();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate, token, userId]);
 
@@ -187,8 +213,6 @@ function Dashboard() {
       }
       setError(err.response?.data?.detail || err.message || "Unable to start research.");
       setMessage("");
-    } finally {
-      setResearchLoading(false);
     }
   };
 
@@ -363,11 +387,8 @@ function Dashboard() {
                   <button
                     className="db-btn-launch"
                     onClick={handleStartResearch}
-                    disabled={researchLoading}
                   >
-                    {researchLoading ? (
-                      <><span className="db-spinner" /> Launching Research…</>
-                    ) : "🚀 Launch AI Research"}
+                    🚀 Launch AI Research
                   </button>
                 </div>
               )}
@@ -479,7 +500,7 @@ function Dashboard() {
                     key={a.label}
                     onClick={() => {
                       if (a.label === "Fundamental") navigate("/dashboard/fundamentals");
-                      if (a.label === "Technical") navigate("/dashboard/watchlist");
+                      if (a.label === "Technical") navigate("/dashboard/technical");
                       if (a.label === "News Sentiment") openNewsSentimentAgent();
                       if (a.label === "Risk Analysis") openRiskAnalysisAgent();
                     }}
@@ -524,16 +545,80 @@ function Dashboard() {
               </div>
             </div>
 
+            {/* Saved Watchlist Stocks */}
+            <div className="db-card">
+              <div className="db-card-header">
+                <div>
+                  <p className="db-eyebrow">SAVED STOCKS</p>
+                  <h2>Your Watchlists</h2>
+                  <p className="db-card-desc">
+                    {savedStocks.length} unique saved compan{savedStocks.length === 1 ? "y" : "ies"}
+                  </p>
+                </div>
+                <span className="db-card-icon">★</span>
+              </div>
+
+              {savedStocks.length === 0 ? (
+                <div className="db-empty" style={{ padding: "14px 0" }}>
+                  <p>No saved stocks yet. Add companies in Watchlists.</p>
+                  <button
+                    type="button"
+                    className="db-report-btn"
+                    style={{ marginTop: "8px" }}
+                    onClick={() => navigate("/dashboard/watchlist")}
+                  >
+                    Manage Watchlists
+                  </button>
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  {savedStocks.slice(0, 6).map((item) => (
+                    <button
+                      key={`${item.ticker}-${item.market}`}
+                      type="button"
+                      className="db-quick-btn"
+                      onClick={() => {
+                        const params = new URLSearchParams({
+                          symbol: item.ticker,
+                          market: item.market || "NSE",
+                          name: item.company_name || item.ticker,
+                        });
+                        navigate(`/dashboard/supervisor?${params.toString()}`);
+                      }}
+                    >
+                      <div className="db-quick-text">
+                        <strong>{item.company_name}</strong>
+                        <span>
+                          {item.ticker} · {item.market}
+                          {item.watchlist_name ? ` · ${item.watchlist_name}` : ""}
+                        </span>
+                      </div>
+                      <span className="db-quick-arrow">›</span>
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="db-report-btn"
+                    style={{ alignSelf: "flex-start", marginTop: "4px" }}
+                    onClick={() => navigate("/dashboard/watchlist")}
+                  >
+                    View All Watchlists
+                  </button>
+                </div>
+              )}
+            </div>
+
             {/* Quick links */}
             <div className="db-card db-quick-links">
               <p className="db-eyebrow">QUICK ACCESS</p>
               <h2>Navigate</h2>
               {[
-                { icon: "☆", label: "Watchlist",    path: "/dashboard/watchlist",    desc: "Watchlists, comparisons & Technical Agent" },
-                { icon: "▤", label: "Research",     path: "/dashboard/research",     desc: "Advanced research terminal" },
-                { icon: "◈", label: "Fundamentals", path: "/dashboard/fundamentals", desc: "Fundamental Agent analysis" },
-                { icon: "◷", label: "History",      path: "/dashboard/history",      desc: "Full research archive" },
-                { icon: "⚙", label: "Preferences",  path: "/dashboard/preferences",  desc: "Customise your workspace" },
+                { icon: "⚡", label: "Supervisor Agent", path: "/dashboard/supervisor",   desc: "Run complete 5-agent research report" },
+                { icon: "☆",  label: "Watchlist",        path: "/dashboard/watchlist",    desc: "Watchlists, comparisons & agent links" },
+                { icon: "▤",  label: "Research",         path: "/dashboard/research",     desc: "Company Research Workspace" },
+                { icon: "◈",  label: "Fundamentals",     path: "/dashboard/fundamentals", desc: "Fundamental Agent analysis" },
+                { icon: "◷",  label: "History",          path: "/dashboard/history",      desc: "Full research archive & activity log" },
+                { icon: "⚙",  label: "Preferences",      path: "/dashboard/preferences",  desc: "Customise your workspace" },
               ].map((l) => (
                 <button
                   key={l.label}
@@ -572,6 +657,44 @@ function Dashboard() {
             <p className="db-modal-date">
               Generated: {formatDate(selectedReport.created_at)}
             </p>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "12px" }}>
+              <button
+                type="button"
+                className="db-report-btn"
+                disabled={exportingMd}
+                onClick={async () => {
+                  try {
+                    setExportingMd(true);
+                    const { blob, filename } = await downloadResearchReportMarkdown(
+                      selectedReport.task_id
+                    );
+                    triggerBlobDownload(blob, filename);
+                  } catch (err) {
+                    setError(
+                      err.response?.data?.detail ||
+                        err.message ||
+                        "Unable to download Markdown report."
+                    );
+                  } finally {
+                    setExportingMd(false);
+                  }
+                }}
+              >
+                {exportingMd ? "Downloading..." : "Download Markdown"}
+              </button>
+              <button
+                type="button"
+                className="db-report-btn"
+                onClick={() => {
+                  const task =
+                    researchHistory.find((t) => t.task_id === selectedReport.task_id) ||
+                    null;
+                  downloadPersistedReportPdf(selectedReport, task);
+                }}
+              >
+                Download PDF
+              </button>
+            </div>
           </div>
         </div>
       )}

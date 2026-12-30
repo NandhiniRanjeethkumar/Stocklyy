@@ -29,6 +29,9 @@ function History() {
   const [activities, setActivities] = useState([]);
   const [activeTab, setActiveTab] = useState("reports");
   const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [marketFilter, setMarketFilter] = useState("ALL");
+  const [sortOrder, setSortOrder] = useState("newest");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedReport, setSelectedReport] = useState(null);
@@ -153,16 +156,27 @@ function History() {
 
   if (!user) return null;
 
-  const filteredHistory = history.filter((task) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase().trim();
-    return (
-      task.company_name?.toLowerCase().includes(q) ||
-      task.ticker?.toLowerCase().includes(q) ||
-      task.market?.toLowerCase().includes(q) ||
-      task.status?.toLowerCase().includes(q)
-    );
-  });
+  const filteredHistory = history
+    .filter((task) => {
+      const q = searchQuery.toLowerCase().trim();
+      const matchesQuery =
+        !q ||
+        task.company_name?.toLowerCase().includes(q) ||
+        task.ticker?.toLowerCase().includes(q) ||
+        task.market?.toLowerCase().includes(q) ||
+        task.status?.toLowerCase().includes(q);
+      const matchesStatus =
+        statusFilter === "ALL" || task.status === statusFilter;
+      const matchesMarket =
+        marketFilter === "ALL" ||
+        String(task.market || "").toUpperCase() === marketFilter;
+      return matchesQuery && matchesStatus && matchesMarket;
+    })
+    .sort((a, b) => {
+      const ta = new Date(a.started_at || 0).getTime();
+      const tb = new Date(b.started_at || 0).getTime();
+      return sortOrder === "oldest" ? ta - tb : tb - ta;
+    });
 
   const filteredActivities = activities.filter((act) => {
     if (!searchQuery.trim()) return true;
@@ -283,7 +297,16 @@ function History() {
         </div>
 
         {(history.length > 0 || activities.length > 0) && (
-          <div className="history-search-row" style={{ marginBottom: "16px" }}>
+          <div
+            className="history-search-row"
+            style={{
+              marginBottom: "16px",
+              display: "flex",
+              gap: "10px",
+              flexWrap: "wrap",
+              alignItems: "center",
+            }}
+          >
             <input
               type="search"
               autoComplete="off"
@@ -292,6 +315,7 @@ function History() {
               spellCheck="false"
               name="history-search"
               id="history-search"
+              style={{ flex: "1 1 240px", minWidth: "200px" }}
               placeholder={
                 activeTab === "reports"
                   ? "Search research reports by company name or ticker..."
@@ -300,6 +324,70 @@ function History() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+
+            {activeTab === "reports" && (
+              <>
+                <select
+                  aria-label="Filter by status"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  style={{
+                    height: "40px",
+                    background: "#0f172a",
+                    color: "#e2e8f0",
+                    border: "1px solid #1f2937",
+                    borderRadius: "8px",
+                    padding: "0 10px",
+                    fontSize: "13px",
+                  }}
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="PROCESSING">Processing</option>
+                  <option value="FAILED">Failed</option>
+                </select>
+
+                <select
+                  aria-label="Filter by market"
+                  value={marketFilter}
+                  onChange={(e) => setMarketFilter(e.target.value)}
+                  style={{
+                    height: "40px",
+                    background: "#0f172a",
+                    color: "#e2e8f0",
+                    border: "1px solid #1f2937",
+                    borderRadius: "8px",
+                    padding: "0 10px",
+                    fontSize: "13px",
+                  }}
+                >
+                  <option value="ALL">All Markets</option>
+                  <option value="NSE">NSE</option>
+                  <option value="BSE">BSE</option>
+                  <option value="NASDAQ">NASDAQ</option>
+                  <option value="NYSE">NYSE</option>
+                </select>
+
+                <select
+                  aria-label="Sort by research date"
+                  value={sortOrder}
+                  onChange={(e) => setSortOrder(e.target.value)}
+                  style={{
+                    height: "40px",
+                    background: "#0f172a",
+                    color: "#e2e8f0",
+                    border: "1px solid #1f2937",
+                    borderRadius: "8px",
+                    padding: "0 10px",
+                    fontSize: "13px",
+                  }}
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                </select>
+              </>
+            )}
           </div>
         )}
 
