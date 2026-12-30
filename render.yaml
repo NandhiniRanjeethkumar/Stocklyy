@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: stockpulse-backend
+    runtime: python
+    rootDir: backend
+    branch: Vishw-Kant
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ENABLE_LIVE_FINANCE_API
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
