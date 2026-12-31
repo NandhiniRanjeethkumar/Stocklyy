@@ -12,7 +12,7 @@ No financial values are invented or silently altered.
 import yfinance as yf
 import numpy as np
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Any, Dict, Literal
 
 
 # ---------------------------------------------------------------------------
@@ -231,6 +231,35 @@ def _validate_profile(profile: dict) -> list[str]:
 # Public API
 # ---------------------------------------------------------------------------
 
+def _fallback_info(stock: Any, yf_ticker: str) -> Dict[str, Any]:
+    """
+    Basic identity and price data for when Yahoo refuses `.info` (HTTP 401/429).
+    Uses the chart and search endpoints. Fields they lack stay missing.
+    """
+    info: Dict[str, Any] = {}
+    try:
+        stock.history(period="5d")
+        meta = stock.get_history_metadata() or {}
+        for key in ("longName", "shortName", "symbol", "currency", "fullExchangeName",
+                    "regularMarketPrice", "fiftyTwoWeekHigh", "fiftyTwoWeekLow"):
+            if meta.get(key) is not None:
+                info[key] = meta[key]
+    except Exception:
+        return {}
+
+    try:
+        for quote in yf.Search(yf_ticker, max_results=5).quotes:
+            if quote.get("symbol") == yf_ticker:
+                for key in ("sector", "industry"):
+                    if quote.get(key):
+                        info[key] = quote[key]
+                info.setdefault("longName", quote.get("longname"))
+                break
+    except Exception:
+        pass  # sector and industry are optional
+    return info
+
+
 def get_company_profile(ticker: str, market: str) -> dict:
     """
     Retrieve company profile information for a given stock.
@@ -259,7 +288,12 @@ def get_company_profile(ticker: str, market: str) -> dict:
 
     try:
         stock = yf.Ticker(yf_ticker)
-        info: dict = stock.info
+        try:
+            info: dict = stock.info or {}
+        except Exception:
+            info = {}
+        if not info.get("longName"):
+            info = _fallback_info(stock, yf_ticker) or info
     except Exception as exc:
         return {
             "success": False,
@@ -419,25 +453,6 @@ def get_financial_statements(
 
     try:
         stock = yf.Ticker(yf_ticker)
-
-        # Verify symbol exists (1-key dict means invalid ticker)
-        if len(stock.info) <= 1:
-            return {
-                "success": False,
-                "message": f"Symbol '{yf_ticker}' not found. "
-                           "It may be invalid or delisted.",
-                "ticker": yf_ticker,
-                "market": market.upper(),
-                "statement": statement,
-                "frequency": frequency,
-                "retrieved_at": retrieved_at,
-                "data_source": DATA_SOURCE,
-                "reporting_periods": [],
-                "data": None,
-                "validation_warnings": [
-                    f"Symbol '{yf_ticker}' returned no data"
-                ],
-            }
 
         # Map request to the correct DataFrame attribute
         attr_map = {
