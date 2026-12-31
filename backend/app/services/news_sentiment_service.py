@@ -423,10 +423,11 @@ def analyze_news_sentiment(
             })
 
     else:
-        try:
-            model_meta = get_finbert_predictor().get_model_metadata()
-        except Exception:
-            model_meta = {"model_version": "news-sentiment-v1.0", "status": "unavailable"}
+        model_meta = {
+            "model_version": "news-sentiment-v1.0",
+            "status": "not_loaded",
+            "reason": "No news articles available for classification",
+        }
 
     news_only = [it for it in deduped_items if it.get("source_type") == "news"]
     official_only = [it for it in deduped_items if it.get("source_type") in ("official_announcement", "investor_relations")]
